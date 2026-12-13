@@ -2,9 +2,9 @@ import 'dart:math' as math;
 
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:zhafir/core/design_system/app_colors.dart';
-import 'package:zhafir/core/design_system/app_layout.dart';
-import 'package:zhafir/core/design_system/app_theme.dart';
+import 'package:zhafir/core/theme/app_colors.dart';
+import 'package:zhafir/core/theme/app_layout.dart';
+import 'package:zhafir/core/theme/app_theme.dart';
 
 class WelcomeIsland extends StatelessWidget {
   const WelcomeIsland({

@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:zhafir/core/design_system/app_theme.dart';
+import 'package:zhafir/core/theme/app_theme.dart';
 import 'package:zhafir/features/onboarding/presentation/welcome_screen.dart';
 
 class ZhafirApp extends StatelessWidget {

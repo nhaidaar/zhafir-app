@@ -19,7 +19,7 @@ Read [README.md](README.md) for setup and [CONTEXT.md](CONTEXT.md) for product t
   - `domain/` owns entities, rules and repository contracts. Keep it pure Dart and independent of Flutter, storage and transport.
   - `data/` implements domain contracts and owns serialization, network access and local storage. Map external data to domain values here.
 - Keep dependencies pointing inward. Presentation and data can import domain. Domain imports neither. Keep concrete data sources out of widgets.
-- `lib/core/` holds shared code such as the [design system](lib/core/design_system/). It stays independent of features. Keep feature-specific helpers with their feature.
+- `lib/core/` holds shared code such as the [app theme](lib/core/theme/). It stays independent of features. Keep feature-specific helpers with their feature.
 - Mirror source paths under `test/`. Test visible behavior and public contracts.
 
 ## Design and content

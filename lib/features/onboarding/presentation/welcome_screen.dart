@@ -2,8 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:zhafir/core/design_system/app_colors.dart';
-import 'package:zhafir/core/design_system/app_layout.dart';
+import 'package:zhafir/core/theme/app_colors.dart';
+import 'package:zhafir/core/theme/app_layout.dart';
 
 import 'widgets/welcome_island.dart';
 
