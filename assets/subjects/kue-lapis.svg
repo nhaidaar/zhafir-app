@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="210" viewBox="0 0 220 210">
+<g id="Piring">
+<ellipse id="Tepi" cx="110" cy="139" rx="105" ry="60" fill="#299ce7"/>
+<ellipse id="Alas" cx="110" cy="132" rx="105" ry="61" fill="#d5f4ff"/>
+<ellipse id="Daun" cx="110" cy="130" rx="94" ry="51" fill="#557526"/>
+</g>
+<g id="Kue">
+<g id="Belakang" transform="translate(68 29) scale(0.88 0.88)">
+<path id="Dasar" d="M0 0L44 -22L96 0V69L45 93L0 71Z" fill="#557526"/>
+<g id="Lapis-0" transform="translate(0 6)">
+<path id="Kiri" d="M0 0L45 20V30L0 10Z" fill="#fa7487"/>
+<path id="Kanan" d="M45 20L96 0V10L45 30Z" fill="#f75070"/>
+</g>
+<g id="Lapis-1" transform="translate(0 15)">
+<path id="Kiri-2" d="M0 0L45 20V30L0 10Z" fill="#fff8e4"/>
+<path id="Kanan-2" d="M45 20L96 0V10L45 30Z" fill="#ffdc90"/>
+</g>
+<g id="Lapis-2" transform="translate(0 24)">
+<path id="Kiri-3" d="M0 0L45 20V30L0 10Z" fill="#a5c94d"/>
+<path id="Kanan-3" d="M45 20L96 0V10L45 30Z" fill="#81a334"/>
+</g>
+<g id="Lapis-3" transform="translate(0 33)">
+<path id="Kiri-4" d="M0 0L45 20V30L0 10Z" fill="#fff8e4"/>
+<path id="Kanan-4" d="M45 20L96 0V10L45 30Z" fill="#ffdc90"/>
+</g>
+<g id="Lapis-4" transform="translate(0 42)">
+<path id="Kiri-5" d="M0 0L45 20V30L0 10Z" fill="#fa7487"/>
+<path id="Kanan-5" d="M45 20L96 0V10L45 30Z" fill="#f75070"/>
+</g>
+<g id="Lapis-5" transform="translate(0 51)">
+<path id="Kiri-6" d="M0 0L45 20V30L0 10Z" fill="#fff8e4"/>
+<path id="Kanan-6" d="M45 20L96 0V10L45 30Z" fill="#ffdc90"/>
+</g>
+<path id="Atas" d="M0 1L47 -22L96 0L45 23Z" fill="#b1d444"/>
+<path id="Kiri-atas" d="M0 0L45 22V29L0 7Z" fill="#a5c94d"/>
+<path id="Kanan-atas" d="M45 22L96 0V7L45 29Z" fill="#81a334"/>
+<path id="Cahaya" d="M21 -4L43 -14" fill="none" stroke="#edf6c7" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="Kiri-7" transform="translate(18 52) scale(0.88 0.88)">
+<path id="Dasar-2" d="M0 0L44 -22L96 0V69L45 93L0 71Z" fill="#557526"/>
+<g id="Lapis-0-2" transform="translate(0 6)">
+<path id="Kiri-8" d="M0 0L45 20V30L0 10Z" fill="#fa7487"/>
+<path id="Kanan-7" d="M45 20L96 0V10L45 30Z" fill="#f75070"/>
+</g>
+<g id="Lapis-1-2" transform="translate(0 15)">
+<path id="Kiri-9" d="M0 0L45 20V30L0 10Z" fill="#fff8e4"/>
+<path id="Kanan-8" d="M45 20L96 0V10L45 30Z" fill="#ffdc90"/>
+</g>
+<g id="Lapis-2-2" transform="translate(0 24)">
+<path id="Kiri-10" d="M0 0L45 20V30L0 10Z" fill="#a5c94d"/>
+<path id="Kanan-9" d="M45 20L96 0V10L45 30Z" fill="#81a334"/>
+</g>
+<g id="Lapis-3-2" transform="translate(0 33)">
+<path id="Kiri-11" d="M0 0L45 20V30L0 10Z" fill="#fff8e4"/>
+<path id="Kanan-10" d="M45 20L96 0V10L45 30Z" fill="#ffdc90"/>
+</g>
+<g id="Lapis-4-2" transform="translate(0 42)">
+<path id="Kiri-12" d="M0 0L45 20V30L0 10Z" fill="#fa7487"/>
+<path id="Kanan-11" d="M45 20L96 0V10L45 30Z" fill="#f75070"/>
+</g>
+<g id="Lapis-5-2" transform="translate(0 51)">
+<path id="Kiri-13" d="M0 0L45 20V30L0 10Z" fill="#fff8e4"/>
+<path id="Kanan-12" d="M45 20L96 0V10L45 30Z" fill="#ffdc90"/>
+</g>
+<path id="Atas-2" d="M0 1L47 -22L96 0L45 23Z" fill="#b1d444"/>
+<path id="Kiri-atas-2" d="M0 0L45 22V29L0 7Z" fill="#a5c94d"/>
+<path id="Kanan-atas-2" d="M45 22L96 0V7L45 29Z" fill="#81a334"/>
+<path id="Cahaya-2" d="M21 -4L43 -14" fill="none" stroke="#edf6c7" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="Kanan-13" transform="translate(117 52) scale(0.88 0.88)">
+<path id="Dasar-3" d="M0 0L44 -22L96 0V69L45 93L0 71Z" fill="#557526"/>
+<g id="Lapis-0-3" transform="translate(0 6)">
+<path id="Kiri-14" d="M0 0L45 20V30L0 10Z" fill="#fa7487"/>
+<path id="Kanan-14" d="M45 20L96 0V10L45 30Z" fill="#f75070"/>
+</g>
+<g id="Lapis-1-3" transform="translate(0 15)">
+<path id="Kiri-15" d="M0 0L45 20V30L0 10Z" fill="#fff8e4"/>
+<path id="Kanan-15" d="M45 20L96 0V10L45 30Z" fill="#ffdc90"/>
+</g>
+<g id="Lapis-2-3" transform="translate(0 24)">
+<path id="Kiri-16" d="M0 0L45 20V30L0 10Z" fill="#a5c94d"/>
+<path id="Kanan-16" d="M45 20L96 0V10L45 30Z" fill="#81a334"/>
+</g>
+<g id="Lapis-3-3" transform="translate(0 33)">
+<path id="Kiri-17" d="M0 0L45 20V30L0 10Z" fill="#fff8e4"/>
+<path id="Kanan-17" d="M45 20L96 0V10L45 30Z" fill="#ffdc90"/>
+</g>
+<g id="Lapis-4-3" transform="translate(0 42)">
+<path id="Kiri-18" d="M0 0L45 20V30L0 10Z" fill="#fa7487"/>
+<path id="Kanan-18" d="M45 20L96 0V10L45 30Z" fill="#f75070"/>
+</g>
+<g id="Lapis-5-3" transform="translate(0 51)">
+<path id="Kiri-19" d="M0 0L45 20V30L0 10Z" fill="#fff8e4"/>
+<path id="Kanan-19" d="M45 20L96 0V10L45 30Z" fill="#ffdc90"/>
+</g>
+<path id="Atas-3" d="M0 1L47 -22L96 0L45 23Z" fill="#b1d444"/>
+<path id="Kiri-atas-3" d="M0 0L45 22V29L0 7Z" fill="#a5c94d"/>
+<path id="Kanan-atas-3" d="M45 22L96 0V7L45 29Z" fill="#81a334"/>
+<path id="Cahaya-3" d="M21 -4L43 -14" fill="none" stroke="#edf6c7" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="Depan" transform="translate(67 78) scale(0.88 0.88)">
+<path id="Dasar-4" d="M0 0L44 -22L96 0V69L45 93L0 71Z" fill="#557526"/>
+<g id="Lapis-0-4" transform="translate(0 6)">
+<path id="Kiri-20" d="M0 0L45 20V30L0 10Z" fill="#fa7487"/>
+<path id="Kanan-20" d="M45 20L96 0V10L45 30Z" fill="#f75070"/>
+</g>
+<g id="Lapis-1-4" transform="translate(0 15)">
+<path id="Kiri-21" d="M0 0L45 20V30L0 10Z" fill="#fff8e4"/>
+<path id="Kanan-21" d="M45 20L96 0V10L45 30Z" fill="#ffdc90"/>
+</g>
+<g id="Lapis-2-4" transform="translate(0 24)">
+<path id="Kiri-22" d="M0 0L45 20V30L0 10Z" fill="#a5c94d"/>
+<path id="Kanan-22" d="M45 20L96 0V10L45 30Z" fill="#81a334"/>
+</g>
+<g id="Lapis-3-4" transform="translate(0 33)">
+<path id="Kiri-23" d="M0 0L45 20V30L0 10Z" fill="#fff8e4"/>
+<path id="Kanan-23" d="M45 20L96 0V10L45 30Z" fill="#ffdc90"/>
+</g>
+<g id="Lapis-4-4" transform="translate(0 42)">
+<path id="Kiri-24" d="M0 0L45 20V30L0 10Z" fill="#fa7487"/>
+<path id="Kanan-24" d="M45 20L96 0V10L45 30Z" fill="#f75070"/>
+</g>
+<g id="Lapis-5-4" transform="translate(0 51)">
+<path id="Kiri-25" d="M0 0L45 20V30L0 10Z" fill="#fff8e4"/>
+<path id="Kanan-25" d="M45 20L96 0V10L45 30Z" fill="#ffdc90"/>
+</g>
+<path id="Atas-4" d="M0 1L47 -22L96 0L45 23Z" fill="#b1d444"/>
+<path id="Kiri-atas-4" d="M0 0L45 22V29L0 7Z" fill="#a5c94d"/>
+<path id="Kanan-atas-4" d="M45 22L96 0V7L45 29Z" fill="#81a334"/>
+<path id="Cahaya-4" d="M21 -4L43 -14" fill="none" stroke="#edf6c7" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</g>
+</svg>

@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320">
+<g id="Root" transform="translate(160 242) scale(0.99 0.99)">
+<g id="Leg_R" transform="translate(27 0) rotate(-14) scale(-1 1)">
+<path id="Thigh" d="M-15 -7Q-20 -20 5 -18Q21 -17 17 2L14 33L-16 34Z" fill="#d37100"/>
+<path id="Ankle" d="M-16 9L15 7L15 34L-15 34Z" fill="#ffad33"/>
+<g id="Foot_R" transform="translate(0 34) rotate(-14)">
+<path id="Claws" d="M-14 -7Q-19 -9 -26 2C-32 15 -22 17 -17 14C-14 23 -2 22 2 15C10 21 18 18 17 9L12 -6Z" fill="#ffad33"/>
+<path id="Toes" d="M-15 12L-12 4M2 14L2 6" fill="none" stroke="#d37100" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</g>
+<g id="Leg_L" transform="translate(-27 0) rotate(12)">
+<path id="Thigh_2" d="M-15 -7Q-20 -20 5 -18Q21 -17 17 2L14 33L-16 34Z" fill="#d37100"/>
+<path id="Ankle_2" d="M-16 9L15 7L15 34L-15 34Z" fill="#ffad33"/>
+<g id="Foot_L" transform="translate(0 34) rotate(-12)">
+<path id="Claws_2" d="M-14 -7Q-19 -9 -26 2C-32 15 -22 17 -17 14C-14 23 -2 22 2 15C10 21 18 18 17 9L12 -6Z" fill="#ffad33"/>
+<path id="Toes_2" d="M-15 12L-12 4M2 14L2 6" fill="none" stroke="#d37100" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</g>
+<g id="Spine" transform="translate(0 0) rotate(2)">
+<g id="Arm_L" transform="translate(-46 -54) rotate(23)">
+<path id="Upper-arm" d="M13 -5Q12 -20 -14 -17L-40 -14C-61 -13 -55 19 -35 15L-2 17Q17 15 13 -5" fill="#8057bb"/>
+<path id="Sunlit-edge" d="M7 -7Q4 -18 -14 -17L-39 -14Q-53 -10 -49 2L-1 8Z" fill="#a582e1"/>
+<g id="Forearm_L" transform="translate(-38 0) rotate(28)">
+<path id="Forearm" d="M9 -9Q7 -17 -6 -14L-32 -13L-35 11L-5 15Q13 17 13 -1Z" fill="#a582e1"/>
+<path id="Inner-edge" d="M-33 9L0 9Q4 10 10 6Q7 18 -4 15L-33 12Z" fill="#8057bb"/>
+<g id="Wingtip_L" transform="translate(-32 0)">
+<path id="Feathers" d="M9 0Q7 -23 -22 -22Q-41 -19 -26 -10Q-48 -10 -32 1Q-43 12 -22 10Q-30 23 -12 17Q7 15 9 0" fill="#8057bb"/>
+<path id="Light" d="M-17 -6Q-28 -5 -23 -10Q-17 -13 -4 -6Z" fill="#a582e1"/>
+</g>
+</g>
+</g>
+<g id="Arm_R" transform="translate(46 -54) rotate(-24) scale(-1 1)">
+<path id="Upper-arm_2" d="M13 -5Q12 -20 -14 -17L-40 -14C-61 -13 -55 19 -35 15L-2 17Q17 15 13 -5" fill="#8057bb"/>
+<path id="Sunlit-edge_2" d="M7 -7Q4 -18 -14 -17L-39 -14Q-53 -10 -49 2L-1 8Z" fill="#a582e1"/>
+<g id="Forearm_R" transform="translate(-38 0) rotate(26)">
+<path id="Forearm_2" d="M9 -9Q7 -17 -6 -14L-32 -13L-35 11L-5 15Q13 17 13 -1Z" fill="#a582e1"/>
+<path id="Inner-edge_2" d="M-33 9L0 9Q4 10 10 6Q7 18 -4 15L-33 12Z" fill="#8057bb"/>
+<g id="Wingtip_R" transform="translate(-32 0)">
+<path id="Feathers_2" d="M9 0Q7 -23 -22 -22Q-41 -19 -26 -10Q-48 -10 -32 1Q-43 12 -22 10Q-30 23 -12 17Q7 15 9 0" fill="#8057bb"/>
+<path id="Light_2" d="M-17 -6Q-28 -5 -23 -10Q-17 -13 -4 -6Z" fill="#a582e1"/>
+</g>
+</g>
+</g>
+<g id="Torso">
+<path id="Body-base" d="M-56 -14Q-56 -82 -24 -90L27 -90Q46 -85 53 -51L58 -13C58 24 -59 25 -56 -14Z" fill="#8057bb"/>
+<path id="Chest" d="M-54 -17Q-54 -86 -24 -90L27 -90Q47 -85 54 -47L57 -12Q51 5 -3 8Q-49 7 -54 -17Z" fill="#a582e1"/>
+<path id="Belly" d="M-33 -41Q-27 -65 -2 -62Q30 -66 37 -37C60 16 -54 22 -33 -41Z" fill="#fef6ff"/>
+<path id="Plumage" d="M-19 -32L-12 -27L-6 -32M8 -32L15 -27L21 -32M-6 -18L1 -13L8 -18" fill="none" stroke="#c7a5ef" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
+<g id="Scarf" transform="translate(1 -59)">
+<path id="Loose-end" d="M-18 -8L-35 19L-20 15L-17 27L-5 2Z" fill="#9e3751"/>
+<path id="Fold" d="M-51 -26Q-5 -5 47 -26L47 -12C28 -4 6 12 -10 5L-49 -9Z" fill="#9e3751"/>
+<path id="Wrap" d="M-53 -27Q-24 -16 1 -19Q35 -20 48 -28L46 -13Q29 -4 6 0Q-15 5 -50 -11Z" fill="#fa7487"/>
+<ellipse id="Pin-edge" cx="-19" cy="-4" rx="11" ry="11" fill="#9e3751"/>
+<ellipse id="Pin" cx="-19" cy="-5" rx="9.2" ry="9.2" fill="#ffad33"/>
+<g id="Pin-star" transform="translate(-19 -6) scale(0.52 0.52)">
+<path id="Face" d="M0 -12 Q2 -12 5 -5 L12 -4 Q14 -3 9 1 L6 4 L7 11 Q7 14 0 10 Q-7 14 -7 11 L-6 4 L-12 -2 Q-14 -4 -6 -5 L-5 -5 Q-2 -12 0 -12Z" fill="#fff8e4"/>
+</g>
+</g>
+</g>
+<g id="Head" transform="translate(0 -78) rotate(-8)">
+<g id="Tuft_L" transform="translate(0 0)">
+<path id="Crown" d="M-68 -66Q-78 -85 -82 -137Q-81 -149 -72 -144L-16 -115L-19 -89Z" fill="#8057bb"/>
+<path id="Plume" d="M-61 -97L-72 -130L-35 -107Z" fill="#c7a5ef"/>
+</g>
+<g id="Tuft_R" transform="translate(0 0) scale(-1 1)">
+<path id="Crown_2" d="M-68 -66Q-78 -85 -82 -137Q-81 -149 -72 -144L-16 -115L-19 -89Z" fill="#8057bb"/>
+<path id="Plume_2" d="M-61 -97L-72 -130L-35 -107Z" fill="#c7a5ef"/>
+</g>
+<path id="Skull" d="M-84 -70C-83 -116 -41 -127 0 -123C47 -129 81 -110 83 -69C106 30 -105 30 -84 -70" fill="#a582e1"/>
+<path id="Mask" d="M-77 -58C-77 -111 -27 -112 0 -82C29 -114 80 -103 78 -53Q76 -16 43 -11Q10 -8 0 1Q-17 -8 -46 -13Q-77 -19 -77 -58Z" fill="#fff1d7"/>
+<path id="Feather" d="M-9 -112L0 -99L10 -112L0 -108Z" fill="#c7a5ef"/>
+<g id="Eye_L" transform="translate(-37 -62) scale(1.1 1.1)">
+<path id="Lid" d="M-10 2Q-1 -12 10 2" fill="none" stroke="#342334" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="Eye_R" transform="translate(37 -62) scale(1.1 1.1)">
+<path id="Lid_2" d="M-10 2Q-1 -12 10 2" fill="none" stroke="#342334" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="Glasses">
+<path id="Bridge" d="M-8 -64Q0 -68 8 -64" fill="none" stroke="#d37100" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse id="Rim_L" cx="-37" cy="-62" rx="31" ry="32" fill="none" stroke="#D37100" stroke-width="5"/>
+<ellipse id="Rim_R" cx="37" cy="-62" rx="31" ry="32" fill="none" stroke="#D37100" stroke-width="5"/>
+<path id="Shine_L" d="M-62 -79Q-55 -90 -39 -92" fill="none" stroke="#fec265" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="Shine_R" d="M12 -79Q20 -90 35 -92" fill="none" stroke="#fec265" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="Cheeks">
+<ellipse id="Blush_L" cx="-53" cy="-24" rx="8.399999999999999" ry="4.199999999999999" fill="#ffbdab"/>
+<ellipse id="Blush_R" cx="53" cy="-25" rx="7.699999999999999" ry="4.199999999999999" fill="#ffbdab"/>
+</g>
+<g id="Mouth" transform="translate(0 -34)">
+<path id="Beak-bottom" d="M-11 -1Q0 -10 11 0L6 14Q0 23 -6 14Z" fill="#ce6822"/>
+<path id="Beak-top" d="M-12 -3Q-10 -13 0 -14Q12 -13 12 -3L0 3Z" fill="#ffad33"/>
+<path id="Bill-glow" d="M-7 -7L-2 -10" fill="none" stroke="#ffeec1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</g>
+</g>
+</g>
+</svg>

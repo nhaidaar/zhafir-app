@@ -1,0 +1,36 @@
+name: zhafir
+description: "Petualangan belajar untuk anak sekolah dasar di Indonesia."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.3
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_svg: ^2.3.0
+  material_ui: ^1.13.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  assets:
+    - assets/branding/
+    - assets/characters/
+    - assets/fonts/OFL.txt
+    - assets/icons/
+    - assets/levels/
+    - assets/objects/
+    - assets/rewards/
+    - assets/scenery/
+    - assets/subjects/
+  fonts:
+    - family: DM Sans
+      fonts:
+        - asset: assets/fonts/DMSans.ttf
+        - asset: assets/fonts/DMSans-Italic.ttf
+          style: italic

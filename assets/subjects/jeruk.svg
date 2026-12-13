@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="210" viewBox="0 0 220 210">
+<g id="Jeruk" transform="translate(110 126) rotate(-8) scale(1.7 1.7)">
+<ellipse id="Kulit" cx="0" cy="0" rx="43" ry="43" fill="#fe940f"/>
+<path id="Isi" d="M-42 -1Q-39 -42 1 -43Q29 -44 36 -19Q30 29 0 31Q-31 34 -42 -1" fill="#ffad33"/>
+<path id="Kilau" d="M-30 -7Q-29 -16 -21 -21" fill="none" stroke="#ffeec1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse id="Bintik" cx="17" cy="14" rx="3" ry="3" fill="#e57a22"/>
+<ellipse id="Bintik-2" cx="21" cy="7" rx="2" ry="2" fill="#e57a22"/>
+<ellipse id="Bintik-3" cx="10" cy="12" rx="2" ry="2" fill="#e57a22"/>
+<g id="Daun">
+<path id="Batang" d="M2 -33Q1 -44 -8 -54" fill="none" stroke="#3e691f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="Pucuk" d="M0 -40Q9 -76 46 -65Q38 -33 0 -40" fill="#81a334"/>
+<path id="Lipat" d="M0 -40Q16 -60 46 -65Q37 -36 0 -40" fill="#557526"/>
+<path id="Urat" d="M1 -41L26 -55" fill="none" stroke="#3e691f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</g>
+</svg>

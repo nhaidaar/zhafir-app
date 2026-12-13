@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="210" viewBox="0 0 220 210">
+<g id="Sepeda">
+<g id="Belakang" transform="translate(49 147)">
+<ellipse id="Roda" cx="0" cy="0" rx="44" ry="44" fill="#342334"/>
+<ellipse id="Pelek" cx="0" cy="0" rx="35" ry="35" fill="#d8caff"/>
+<ellipse id="Jari-jari" cx="0" cy="0" rx="32" ry="32" fill="#ecfaff"/>
+<path id="Poros" d="M-30 0H30M0 -30V30M-22 -22L22 22M-22 22L22 -22" fill="none" stroke="#d8caff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse id="Mur" cx="0" cy="0" rx="9" ry="9" fill="#9b5da5"/>
+</g>
+<g id="Depan" transform="translate(171 147)">
+<ellipse id="Roda-2" cx="0" cy="0" rx="44" ry="44" fill="#342334"/>
+<ellipse id="Pelek-2" cx="0" cy="0" rx="35" ry="35" fill="#d8caff"/>
+<ellipse id="Jari-jari-2" cx="0" cy="0" rx="32" ry="32" fill="#ecfaff"/>
+<path id="Poros-2" d="M-30 0H30M0 -30V30M-22 -22L22 22M-22 22L22 -22" fill="none" stroke="#d8caff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse id="Mur-2" cx="0" cy="0" rx="9" ry="9" fill="#9b5da5"/>
+</g>
+<g id="Rangka">
+<path id="Garpu" d="M171 147L137 44H163" fill="none" stroke="#bf4b00" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="Setang" d="M137 41H162" fill="none" stroke="#342334" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="Sadel" d="M75 63L101 146" fill="none" stroke="#6442cd" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="Bantalan" d="M53 62Q73 62 90 60" fill="none" stroke="#342334" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="Bodi" d="M83 87L49 147H104L148 74M87 87L148 74" fill="none" stroke="#ef792c" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="Kilau" d="M95 84L131 76" fill="none" stroke="#ffc79b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="Pedal">
+<ellipse id="Gerigi" cx="104" cy="147" rx="18" ry="18" fill="#6442cd"/>
+<ellipse id="Tutup" cx="104" cy="147" rx="13" ry="13" fill="#b39cff"/>
+<path id="Batang" d="M104 147L119 171" fill="none" stroke="#6442cd" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="Injakan" d="M108 171H128" fill="none" stroke="#342334" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="Keranjang">
+<path id="Badan" d="M156 52L210 46L202 85L169 90Z" fill="#ffad33"/>
+<path id="Tepi" d="M154 54L210 46" fill="none" stroke="#dc6d0a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="Rotan" d="M174 64L177 78M187 61L189 75M200 60L199 73" fill="none" stroke="#ffdc90" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<path id="Angin" d="M15 75H38M6 90H29" fill="none" stroke="#30abef" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</svg>

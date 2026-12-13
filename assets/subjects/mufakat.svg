@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="210" viewBox="0 0 220 210">
+<g id="Diskusi">
+<g id="Usul">
+<rect id="Balon" x="7" y="21" width="142" height="108" rx="32" fill="#6442cd"/>
+<path id="Ujung" d="M34 110L28 152L81 113Z" fill="#6442cd"/>
+<rect id="Pesan" x="7" y="14" width="142" height="105" rx="32" fill="#977afb"/>
+<g id="Gagasan" transform="translate(74 63) rotate(9) scale(2.9 2.9)">
+<path id="Face" d="M0 -12 Q2 -12 5 -5 L12 -4 Q14 -3 9 1 L6 4 L7 11 Q7 14 0 10 Q-7 14 -7 11 L-6 4 L-12 -2 Q-14 -4 -6 -5 L-5 -5 Q-2 -12 0 -12Z" fill="#ffffff"/>
+</g>
+</g>
+<g id="Tanggapan">
+<rect id="Sisi" x="80" y="79" width="131" height="99" rx="30" fill="#bf4b00"/>
+<path id="Arah" d="M135 170L188 197L180 152Z" fill="#bf4b00"/>
+<rect id="Pesan-2" x="80" y="73" width="131" height="96" rx="30" fill="#ffad33"/>
+<path id="Cek" d="M117 121L138 138L173 100" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="Aksen">
+<path id="Ide" d="M161 50L180 29M177 63L204 54" fill="none" stroke="#b673be" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</g>
+</svg>

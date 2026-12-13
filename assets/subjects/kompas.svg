@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="210" viewBox="0 0 220 210">
+<g id="Cincin">
+<ellipse id="Luar" cx="110" cy="29" rx="23" ry="23" fill="#bf4b00"/>
+<ellipse id="Dalam" cx="110" cy="29" rx="13" ry="13" fill="#fff8e4"/>
+<rect id="Gagang" x="98" y="34" width="24" height="23" rx="6" fill="#dc6d0a"/>
+</g>
+<g id="Jam">
+<ellipse id="Sisi" cx="110" cy="124" rx="79" ry="79" fill="#bf4b00"/>
+<ellipse id="Logam" cx="110" cy="118" rx="79" ry="79" fill="#ffad33"/>
+<ellipse id="Dalam-2" cx="110" cy="118" rx="65" ry="65" fill="#dc6d0a"/>
+<ellipse id="Cakram" cx="110" cy="120" rx="61" ry="61" fill="#ecfaff"/>
+<path id="Kilau" d="M56 71Q73 52 99 49" fill="none" stroke="#ffeec1" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<g id="Garis-1" transform="translate(110 120)">
+<path id="Tanda" d="M0 -54V-41" fill="none" stroke="#1076ac" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="Garis-2" transform="translate(110 120) rotate(30)">
+<path id="Tanda-2" d="M0 -54V-48" fill="none" stroke="#1076ac" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="Garis-3" transform="translate(110 120) rotate(60)">
+<path id="Tanda-3" d="M0 -54V-48" fill="none" stroke="#1076ac" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="Garis-4" transform="translate(110 120) rotate(90)">
+<path id="Tanda-4" d="M0 -54V-41" fill="none" stroke="#1076ac" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="Garis-5" transform="translate(110 120) rotate(120)">
+<path id="Tanda-5" d="M0 -54V-48" fill="none" stroke="#1076ac" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="Garis-6" transform="translate(110 120) rotate(150)">
+<path id="Tanda-6" d="M0 -54V-48" fill="none" stroke="#1076ac" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="Garis-7" transform="translate(110 120) rotate(180)">
+<path id="Tanda-7" d="M0 -54V-41" fill="none" stroke="#1076ac" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="Garis-8" transform="translate(110 120) rotate(210)">
+<path id="Tanda-8" d="M0 -54V-48" fill="none" stroke="#1076ac" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="Garis-9" transform="translate(110 120) rotate(240)">
+<path id="Tanda-9" d="M0 -54V-48" fill="none" stroke="#1076ac" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="Garis-10" transform="translate(110 120) rotate(270)">
+<path id="Tanda-10" d="M0 -54V-41" fill="none" stroke="#1076ac" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="Garis-11" transform="translate(110 120) rotate(300)">
+<path id="Tanda-11" d="M0 -54V-48" fill="none" stroke="#1076ac" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="Garis-12" transform="translate(110 120) rotate(330)">
+<path id="Tanda-12" d="M0 -54V-48" fill="none" stroke="#1076ac" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="Jarum" transform="translate(110 120) rotate(33)">
+<path id="Biru" d="M0 59L-18 0H18Z" fill="#30abef"/>
+<path id="Biru-gelap" d="M0 59V0H18Z" fill="#1076ac"/>
+<path id="Merah" d="M0 -59L-18 0H18Z" fill="#f75070"/>
+<path id="Merah-gelap" d="M0 -59V0H18Z" fill="#ae2849"/>
+<ellipse id="Titik" cx="0" cy="0" rx="12" ry="12" fill="#fe940f"/>
+<ellipse id="Kunci" cx="0" cy="0" rx="7" ry="7" fill="#ffffff"/>
+</g>
+</g>
+</svg>

@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="210" viewBox="0 0 220 210">
+<g id="Keranjang">
+<ellipse id="Bibir" cx="110" cy="103" rx="98" ry="31" fill="#956129"/>
+<g id="Anyaman">
+<path id="Dasar" d="M12 102L27 171Q30 201 110 201Q189 201 193 171L208 102Z" fill="#dc6d0a"/>
+<path id="Bilah" d="M16 113L22 137Q95 169 198 137L205 113Z" fill="#fec265"/>
+<path id="Bilah-bawah" d="M23 147L27 164Q87 197 192 164L197 147Q111 176 23 147" fill="#fec265"/>
+<path id="Bilah-terakhir" d="M30 175Q110 202 190 175Q140 220 30 175" fill="#fec265"/>
+<g id="Rotan-0" transform="translate(42 153.5) rotate(-11)">
+<path id="Jalinan" d="M0 -25V24" fill="none" stroke="#e57a22" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="Rotan-1" transform="translate(69 156.5) rotate(-6.6)">
+<path id="Jalinan-2" d="M0 -25V24" fill="none" stroke="#e57a22" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="Rotan-2" transform="translate(96 159.5) rotate(-2.1999999999999993)">
+<path id="Jalinan-3" d="M0 -25V24" fill="none" stroke="#e57a22" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="Rotan-3" transform="translate(123 159.5) rotate(2.200000000000001)">
+<path id="Jalinan-4" d="M0 -25V24" fill="none" stroke="#e57a22" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="Rotan-4" transform="translate(150 156.5) rotate(6.600000000000001)">
+<path id="Jalinan-5" d="M0 -25V24" fill="none" stroke="#e57a22" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="Rotan-5" transform="translate(177 153.5) rotate(11)">
+<path id="Jalinan-6" d="M0 -25V24" fill="none" stroke="#e57a22" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</g>
+<path id="Pegangan" d="M26 102Q110 -64 194 102" fill="none" stroke="#956129" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="Pegangan-atas" d="M26 98Q110 -68 194 98" fill="none" stroke="#fec265" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<g id="Isi">
+<g id="Kiri" transform="translate(70 87) rotate(-23) scale(0.84 0.84)">
+<ellipse id="Kulit" cx="0" cy="0" rx="43" ry="43" fill="#fe940f"/>
+<path id="Isi-2" d="M-42 -1Q-39 -42 1 -43Q29 -44 36 -19Q30 29 0 31Q-31 34 -42 -1" fill="#ffad33"/>
+<path id="Kilau" d="M-30 -7Q-29 -16 -21 -21" fill="none" stroke="#ffeec1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse id="Bintik" cx="17" cy="14" rx="3" ry="3" fill="#e57a22"/>
+<ellipse id="Bintik-2" cx="21" cy="7" rx="2" ry="2" fill="#e57a22"/>
+<ellipse id="Bintik-3" cx="10" cy="12" rx="2" ry="2" fill="#e57a22"/>
+<g id="Daun">
+<path id="Batang" d="M2 -33Q1 -44 -8 -54" fill="none" stroke="#3e691f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="Pucuk" d="M0 -40Q9 -76 46 -65Q38 -33 0 -40" fill="#81a334"/>
+<path id="Lipat" d="M0 -40Q16 -60 46 -65Q37 -36 0 -40" fill="#557526"/>
+<path id="Urat" d="M1 -41L26 -55" fill="none" stroke="#3e691f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</g>
+<g id="Kanan" transform="translate(150 86) rotate(11) scale(0.85 0.85)">
+<ellipse id="Kulit-2" cx="0" cy="0" rx="43" ry="43" fill="#fe940f"/>
+<path id="Isi-3" d="M-42 -1Q-39 -42 1 -43Q29 -44 36 -19Q30 29 0 31Q-31 34 -42 -1" fill="#ffad33"/>
+<path id="Kilau-2" d="M-30 -7Q-29 -16 -21 -21" fill="none" stroke="#ffeec1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse id="Bintik-4" cx="17" cy="14" rx="3" ry="3" fill="#e57a22"/>
+<ellipse id="Bintik-2-2" cx="21" cy="7" rx="2" ry="2" fill="#e57a22"/>
+<ellipse id="Bintik-3-2" cx="10" cy="12" rx="2" ry="2" fill="#e57a22"/>
+<g id="Daun-2">
+<path id="Batang-2" d="M2 -33Q1 -44 -8 -54" fill="none" stroke="#3e691f" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="Pucuk-2" d="M0 -40Q9 -76 46 -65Q38 -33 0 -40" fill="#81a334"/>
+<path id="Lipat-2" d="M0 -40Q16 -60 46 -65Q37 -36 0 -40" fill="#557526"/>
+<path id="Urat-2" d="M1 -41L26 -55" fill="none" stroke="#3e691f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</g>
+</g>
+<g id="Bibir-depan">
+<path id="Tepi" d="M11 100Q104 142 209 100L207 120Q107 154 13 120Z" fill="#dc6d0a"/>
+<path id="Bibir-atas" d="M12 104Q107 140 208 104" fill="none" stroke="#ffad33" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="Kilau-3" d="M16 102Q33 111 65 113" fill="none" stroke="#ffeec1" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</g>
+</svg>

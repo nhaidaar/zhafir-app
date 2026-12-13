@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320">
+<g id="Root" transform="translate(160 246)">
+<g id="Tail" transform="translate(-41 -12) rotate(1)">
+<path id="Brush" d="M3 -8C-22 -49 -49 -13 -89 -64Q-95 -11 -73 8C-49 31 -12 33 6 14Z" fill="#ef792c"/>
+<path id="Underfur" d="M-89 -63C-90 10 -41 25 4 6L4 16C-58 48 -103 -3 -89 -63Z" fill="#ca501e"/>
+<path id="White-tip" d="M-88.8 -64Q-69 -39 -46 -35L-57 -30L-45 -16L-62 -19L-59 -5L-81 -11Q-94 -31 -88.8 -64Z" fill="#fff1d7"/>
+</g>
+<g id="Leg_R" transform="translate(27 0) rotate(-8) scale(-1 1)">
+<path id="Thigh" d="M-15 -7Q-20 -20 5 -18Q21 -17 17 2L14 33L-16 34Z" fill="#ca501e"/>
+<path id="Ankle" d="M-16 9L15 7L15 34L-15 34Z" fill="#ef792c"/>
+<g id="Foot_R" transform="translate(0 34) rotate(-8)">
+<path id="Paw" d="M-16 -6Q-17 0 -24 2Q-35 10 -27 17Q-22 21 -2 21L11 21Q20 19 17 8L14 -7Z" fill="#793125"/>
+<path id="Sole" d="M-29 12Q-26 17 -15 17L16 15Q18 21 11 21L-19 21Q-29 20 -29 12" fill="#6e3215"/>
+<path id="Toes" d="M-20 12L-19 9M-12 13L-12 10" fill="none" stroke="#ca501e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</g>
+<g id="Leg_L" transform="translate(-27 0) rotate(3)">
+<path id="Thigh_2" d="M-15 -7Q-20 -20 5 -18Q21 -17 17 2L14 33L-16 34Z" fill="#ca501e"/>
+<path id="Ankle_2" d="M-16 9L15 7L15 34L-15 34Z" fill="#ef792c"/>
+<g id="Foot_L" transform="translate(0 34) rotate(-3)">
+<path id="Paw_2" d="M-16 -6Q-17 0 -24 2Q-35 10 -27 17Q-22 21 -2 21L11 21Q20 19 17 8L14 -7Z" fill="#793125"/>
+<path id="Sole_2" d="M-29 12Q-26 17 -15 17L16 15Q18 21 11 21L-19 21Q-29 20 -29 12" fill="#6e3215"/>
+<path id="Toes_2" d="M-20 12L-19 9M-12 13L-12 10" fill="none" stroke="#ca501e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</g>
+<g id="Spine" transform="translate(0 0) rotate(1)">
+<g id="Torso">
+<path id="Body-base" d="M-56 -14Q-56 -82 -24 -90L27 -90Q46 -85 53 -51L58 -13C58 24 -59 25 -56 -14Z" fill="#ca501e"/>
+<path id="Chest" d="M-54 -17Q-54 -86 -24 -90L27 -90Q47 -85 54 -47L57 -12Q51 5 -3 8Q-49 7 -54 -17Z" fill="#ef792c"/>
+<path id="Belly" d="M-33 -41Q-27 -65 -2 -62Q30 -66 37 -37C60 16 -54 22 -33 -41Z" fill="#fff1d7"/>
+<path id="Ruff" d="M-11 -47L-23 -34L-20 -44L-33 -36L-29 -57Z" fill="#fff1d7"/>
+<g id="Scarf" transform="translate(1 -59)">
+<path id="Loose-end" d="M-18 -8L-35 19L-20 15L-17 27L-5 2Z" fill="#218594"/>
+<path id="Fold" d="M-51 -26Q-5 -5 47 -26L47 -12C28 -4 6 12 -10 5L-49 -9Z" fill="#218594"/>
+<path id="Wrap" d="M-53 -27Q-24 -16 1 -19Q35 -20 48 -28L46 -13Q29 -4 6 0Q-15 5 -50 -11Z" fill="#68d6cc"/>
+<ellipse id="Pin-edge" cx="-19" cy="-4" rx="11" ry="11" fill="#218594"/>
+<ellipse id="Pin" cx="-19" cy="-5" rx="9.2" ry="9.2" fill="#ffad33"/>
+<g id="Pin-star" transform="translate(-19 -6) scale(0.52 0.52)">
+<path id="Face" d="M0 -12 Q2 -12 5 -5 L12 -4 Q14 -3 9 1 L6 4 L7 11 Q7 14 0 10 Q-7 14 -7 11 L-6 4 L-12 -2 Q-14 -4 -6 -5 L-5 -5 Q-2 -12 0 -12Z" fill="#fff8e4"/>
+</g>
+</g>
+</g>
+<g id="Head" transform="translate(0 -78) rotate(7)">
+<g id="Ear_L" transform="translate(-16 0)">
+<path id="Ear-fur" d="M-27 -70Q-45 -87 -60 -130Q-70 -164 -53 -154Q-8 -135 10 -100L1 -77Z" fill="#ca501e"/>
+<path id="Tip" d="M-60 -130Q-70 -164 -53 -154Q-32 -146 -18 -132Q-46 -144 -60 -130" fill="#793125"/>
+<path id="Fluff" d="M-44 -96L-51 -139Q-35 -135 -10 -105L-17 -103L-8 -91Z" fill="#ff9877"/>
+<path id="Tuft" d="M-44 -102L-38 -119L-32 -108L-27 -113L-16 -100Z" fill="#fff1d7"/>
+</g>
+<g id="Ear_R" transform="translate(16 0) scale(-1 1)">
+<path id="Ear-fur_2" d="M-27 -70Q-45 -87 -60 -130Q-70 -164 -53 -154Q-8 -135 10 -100L1 -77Z" fill="#ca501e"/>
+<path id="Tip_2" d="M-60 -130Q-70 -164 -53 -154Q-32 -146 -18 -132Q-46 -144 -60 -130" fill="#793125"/>
+<path id="Fluff_2" d="M-44 -96L-51 -139Q-35 -135 -10 -105L-17 -103L-8 -91Z" fill="#ff9877"/>
+<path id="Tuft_2" d="M-44 -102L-38 -119L-32 -108L-27 -113L-16 -100Z" fill="#fff1d7"/>
+</g>
+<path id="Skull" d="M-75 -60Q-66 -127 0 -127Q60 -127 75 -65L92 -47L80 -47L91 -32Q72 -31 66 -22Q43 -2 2 2Q-56 -1 -73 -24L-92 -33L-80 -44L-94 -46Z" fill="#ef792c"/>
+<path id="Fur-tuft" d="M-20 -121Q-17 -135 -28 -138Q-6 -141 2 -127Q12 -136 21 -133L12 -121Z" fill="#ef792c"/>
+<path id="Cheek-shade" d="M-92 -33L-76 -46Q-54 -61 -20 -36L22 -27Q42 -57 79 -45L91 -32Q65 -29 59 -19Q-1 24 -67 -19Z" fill="#ffe6cf"/>
+<path id="Muzzle" d="M-91 -42L-75 -49Q-50 -61 -18 -41Q2 -31 20 -42Q53 -60 79 -48L93 -43L76 -39L85 -31Q71 -31 65 -24Q18 12 -33 -4Q-65 -15 -72 -26L-85 -32L-74 -38Z" fill="#fff1d7"/>
+<g id="Eye_L" transform="translate(-27 -70) scale(0.97 0.97)">
+<ellipse id="Iris" cx="0" cy="0" rx="10.3" ry="13.6" fill="#342334"/>
+<ellipse id="Warm-reflection" cx="0.5" cy="7.4" rx="6.5" ry="4.4" fill="#6e3b38"/>
+<ellipse id="Pupil" cx="0.5" cy="-2.2" rx="8.7" ry="9.3" fill="#342334"/>
+<ellipse id="Catch-light" cx="-3.5" cy="-5" rx="3.5" ry="3.5" fill="#ffffff"/>
+<ellipse id="Glint" cx="4" cy="1" rx="1.7" ry="1.7" fill="#ffffff"/>
+</g>
+<g id="Eye_R" transform="translate(41 -70) scale(0.95 0.95)">
+<ellipse id="Iris_2" cx="0" cy="0" rx="10.3" ry="13.6" fill="#342334"/>
+<ellipse id="Warm-reflection_2" cx="0.5" cy="7.4" rx="6.5" ry="4.4" fill="#6e3b38"/>
+<ellipse id="Pupil_2" cx="0.5" cy="-2.2" rx="8.7" ry="9.3" fill="#342334"/>
+<ellipse id="Catch-light_2" cx="-3.5" cy="-5" rx="3.5" ry="3.5" fill="#ffffff"/>
+<ellipse id="Glint_2" cx="4" cy="1" rx="1.7" ry="1.7" fill="#ffffff"/>
+</g>
+<g id="Brow_L" transform="translate(-35 -97) rotate(-10)">
+<path id="Arch" d="M-7 0Q0 -4 7 0" fill="none" stroke="#793125" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="Brow_R" transform="translate(36 -91) rotate(10)">
+<path id="Arch_2" d="M-7 0Q0 -4 7 0" fill="none" stroke="#793125" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="Cheeks">
+<ellipse id="Blush_L" cx="-53" cy="-40" rx="10.44" ry="5.22" fill="#ffbdab"/>
+<ellipse id="Blush_R" cx="56" cy="-41" rx="9.57" ry="5.22" fill="#ffbdab"/>
+</g>
+<g id="Nose" transform="translate(5 -42)">
+<path id="Pad" d="M-13 -5C-12 -12 13 -12 14 -5Q14 0 6 6Q-1 12 -12 0Z" fill="#342334"/>
+<ellipse id="Glint_3" cx="-3" cy="-6" rx="4" ry="1.6" fill="#605966"/>
+</g>
+<g id="Mouth" transform="translate(4 -26) scale(0.9 0.9)">
+<ellipse id="Wonder" cx="0" cy="5" rx="5.3" ry="6.2" fill="#793125"/>
+</g>
+</g>
+<g id="Arm_L" transform="translate(-46 -54) rotate(-45) scale(0.98 0.93)">
+<path id="Upper-arm" d="M13 -5Q12 -20 -14 -17L-40 -14C-61 -13 -55 19 -35 15L-2 17Q17 15 13 -5" fill="#ca501e"/>
+<path id="Sunlit-edge" d="M7 -7Q4 -18 -14 -17L-39 -14Q-53 -10 -49 2L-1 8Z" fill="#ef792c"/>
+<g id="Forearm_L" transform="translate(-38 0) rotate(-112)">
+<path id="Forearm" d="M9 -9Q7 -17 -6 -14L-32 -13L-35 11L-5 15Q13 17 13 -1Z" fill="#ef792c"/>
+<path id="Inner-edge" d="M-33 9L0 9Q4 10 10 6Q7 18 -4 15L-33 12Z" fill="#ca501e"/>
+<g id="Hand_L" transform="translate(-31 0)">
+<path id="Paw_3" d="M6 10Q-6 17 -15 16Q-27 22 -29 13Q-30 9 -25 6Q-39 6 -35 -4Q-33 -8 -25 -7Q-33 -16 -23 -19Q-18 -21 -11 -14Q-10 -25 -2 -23Q5 -22 5 -11L11 -5Z" fill="#793125"/>
+</g>
+</g>
+</g>
+<g id="Arm_R" transform="translate(46 -54) rotate(32) scale(-0.98 0.93)">
+<path id="Upper-arm_2" d="M13 -5Q12 -20 -14 -17L-40 -14C-61 -13 -55 19 -35 15L-2 17Q17 15 13 -5" fill="#ca501e"/>
+<path id="Sunlit-edge_2" d="M7 -7Q4 -18 -14 -17L-39 -14Q-53 -10 -49 2L-1 8Z" fill="#ef792c"/>
+<g id="Forearm_R" transform="translate(-38 0) rotate(-185)">
+<path id="Forearm_2" d="M9 -9Q7 -17 -6 -14L-32 -13L-35 11L-5 15Q13 17 13 -1Z" fill="#ef792c"/>
+<path id="Inner-edge_2" d="M-33 9L0 9Q4 10 10 6Q7 18 -4 15L-33 12Z" fill="#ca501e"/>
+<g id="Hand_R" transform="translate(-31 0)">
+<path id="Paw_4" d="M6 10Q-6 17 -15 16Q-27 22 -29 13Q-30 9 -25 6Q-39 6 -35 -4Q-33 -8 -25 -7Q-33 -16 -23 -19Q-18 -21 -11 -14Q-10 -25 -2 -23Q5 -22 5 -11L11 -5Z" fill="#793125"/>
+</g>
+</g>
+</g>
+</g>
+</g>
+</svg>

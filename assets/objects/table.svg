@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="153" viewBox="0 0 300 153">
+<g id="Base">
+<g id="Left-back" transform="translate(63 36) rotate(5)">
+<path id="Leg" d="M-11 -2L12 -2L9 102Q1 110 -12 103Z" fill="#884011"/>
+<path id="Light" d="M-11 -2L6 -2L2 101Q-5 104 -12 103Z" fill="#c57118"/>
+</g>
+<g id="Right-back" transform="translate(235 36) rotate(-5)">
+<path id="Leg_2" d="M-11 -2L12 -2L9 102Q1 110 -12 103Z" fill="#884011"/>
+<path id="Light_2" d="M-11 -2L6 -2L2 101Q-5 104 -12 103Z" fill="#c57118"/>
+</g>
+<rect id="Brace" x="49" y="26" width="201" height="25" rx="5" fill="#6e3215"/>
+<g id="Left-front" transform="translate(39 36) rotate(5)">
+<path id="Leg_3" d="M-11 -2L12 -2L9 102Q1 110 -12 103Z" fill="#884011"/>
+<path id="Light_3" d="M-11 -2L6 -2L2 101Q-5 104 -12 103Z" fill="#c57118"/>
+</g>
+<g id="Right-front" transform="translate(261 36) rotate(-5)">
+<path id="Leg_4" d="M-11 -2L12 -2L9 102Q1 110 -12 103Z" fill="#884011"/>
+<path id="Light_4" d="M-11 -2L6 -2L2 101Q-5 104 -12 103Z" fill="#c57118"/>
+</g>
+<rect id="Crossbeam" x="33" y="33" width="233" height="22" rx="4" fill="#884011"/>
+<ellipse id="Peg-L" cx="50" cy="45" rx="4" ry="4" fill="#ffad33"/>
+<ellipse id="Peg-R" cx="250" cy="45" rx="4" ry="4" fill="#ffad33"/>
+</g>
+<g id="Tabletop">
+<rect id="Edge" x="5" y="14" width="290" height="25" rx="9" fill="#923700"/>
+<path id="Top" d="M15 23Q2 23 6 13L26 1L271 1L293 14Q298 23 285 23Z" fill="#ef792c"/>
+<path id="Lip" d="M15 22L285 22" fill="none" stroke="#fca25e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="Wood" d="M28 9L89 9M202 12L270 12" fill="none" stroke="#fca25e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</svg>

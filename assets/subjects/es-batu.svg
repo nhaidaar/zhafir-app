@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="210" viewBox="0 0 220 210">
+<g id="Air">
+<ellipse id="Kolam" cx="108" cy="147" rx="100" ry="36" fill="#68d3f9"/>
+<ellipse id="Kolam-2" cx="72" cy="173" rx="44" ry="19" fill="#68d3f9"/>
+<ellipse id="Kolam-3" cx="139" cy="141" rx="74" ry="26" fill="#a5e4ff"/>
+<ellipse id="Tetes" cx="190" cy="184" rx="14" ry="6" fill="#68d3f9"/>
+<path id="Kilau" d="M32 164Q49 177 68 174" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="Es-kecil" transform="translate(100 51) rotate(-19) scale(1.22 1.22)">
+<rect id="Isi" x="0" y="0" width="77" height="76" rx="17" fill="#68d3f9"/>
+<path id="Bawah" d="M12 38Q32 61 72 7Q89 72 65 77H16Q1 77 1 56Z" fill="#30abef"/>
+<rect id="Atas" x="4" y="0" width="66" height="59" rx="12" fill="#a5e4ff"/>
+<path id="Kilau-2" d="M14 28V18Q14 10 34 11" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="Sudut" d="M52 51L60 42" fill="none" stroke="#d5f4ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="Es-besar" transform="translate(34 41) rotate(9) scale(1.37 1.37)">
+<rect id="Isi-2" x="0" y="0" width="77" height="76" rx="17" fill="#68d3f9"/>
+<path id="Bawah-2" d="M12 38Q32 61 72 7Q89 72 65 77H16Q1 77 1 56Z" fill="#30abef"/>
+<rect id="Atas-2" x="4" y="0" width="66" height="59" rx="12" fill="#a5e4ff"/>
+<path id="Kilau-3" d="M14 28V18Q14 10 34 11" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="Sudut-2" d="M52 51L60 42" fill="none" stroke="#d5f4ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="Tetes-2">
+<path id="Jatuh" d="M171 12Q143 48 171 50Q196 48 171 12" fill="#30abef"/>
+<ellipse id="Titik" cx="167" cy="39" rx="4" ry="4" fill="#d5f4ff"/>
+</g>
+</svg>

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="210" viewBox="0 0 220 210">
+<g id="Rumah">
+<rect id="Sisi" x="118" y="85" width="74" height="102" rx="4" fill="#1076ac"/>
+<rect id="Depan" x="25" y="81" width="118" height="107" rx="5" fill="#68d3f9"/>
+<path id="Loteng" d="M25 91L84 27L143 91Z" fill="#68d3f9"/>
+<path id="Atap-kanan" d="M84 28H157L212 91H143Z" fill="#bf4b00"/>
+<path id="Bubungan" d="M86 27H156L212 92H140" fill="none" stroke="#dc6d0a" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="List" d="M12 97L84 24L153 97" fill="none" stroke="#923700" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="Atap" d="M12 91L84 18L153 91" fill="none" stroke="#ef792c" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+<g id="Jendela">
+<rect id="Bingkai" x="39" y="111" width="42" height="44" rx="4" fill="#ffffff"/>
+<rect id="Kaca" x="43" y="115" width="34" height="36" rx="2" fill="#1076ac"/>
+<path id="Sekat" d="M60 114V153M42 132H76" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect id="Papan" x="35" y="153" width="49" height="8" rx="3" fill="#eee7ff"/>
+</g>
+<ellipse id="Ventilasi" cx="85" cy="76" rx="15" ry="15" fill="#ffffff"/>
+<ellipse id="Lubang" cx="85" cy="76" rx="10" ry="10" fill="#1076ac"/>
+<g id="Pintu">
+<rect id="Kusen" x="94" y="108" width="36" height="78" rx="5" fill="#bf4b00"/>
+<rect id="Daun-pintu" x="98" y="112" width="28" height="74" rx="2" fill="#ffad33"/>
+<ellipse id="Kenop" cx="105" cy="151" rx="3" ry="3" fill="#342334"/>
+</g>
+<rect id="Tangga" x="15" y="182" width="183" height="15" rx="6" fill="#956129"/>
+<g id="Semak" transform="translate(164 189) rotate(11) scale(0.88 0.88)">
+<path id="Daun-kiri" d="M0 -9Q-50 -10 -48 -47Q-1 -47 0 -9" fill="#81a334"/>
+<path id="Lipat-kiri" d="M0 -9Q-14 -41 -48 -47Q-1 -47 0 -9" fill="#b1d444"/>
+<path id="Daun-kanan" d="M0 -24Q55 -15 63 -70Q13 -71 0 -24" fill="#a5c94d"/>
+<path id="Lipat-kanan" d="M0 -24Q37 -61 63 -70Q55 -15 0 -24" fill="#81a334"/>
+<path id="Tunas" d="M-30 -33Q-6 -19 2 -4M34 -51Q-4 -28 1 0" fill="none" stroke="#3e691f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="Tanaman" transform="translate(39 190) rotate(-6) scale(0.62 0.62)">
+<path id="Daun-kiri-2" d="M0 -9Q-50 -10 -48 -47Q-1 -47 0 -9" fill="#81a334"/>
+<path id="Lipat-kiri-2" d="M0 -9Q-14 -41 -48 -47Q-1 -47 0 -9" fill="#b1d444"/>
+<path id="Daun-kanan-2" d="M0 -24Q55 -15 63 -70Q13 -71 0 -24" fill="#a5c94d"/>
+<path id="Lipat-kanan-2" d="M0 -24Q37 -61 63 -70Q55 -15 0 -24" fill="#81a334"/>
+<path id="Tunas-2" d="M-30 -33Q-6 -19 2 -4M34 -51Q-4 -28 1 0" fill="none" stroke="#3e691f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</g>
+</svg>

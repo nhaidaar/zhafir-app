@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="210" viewBox="0 0 220 210">
+<g id="Merah-Putih" transform="translate(110 17) scale(0.55 0.55)">
+<g id="Kain">
+<path id="Putih" d="M0 0C32 -18 67 23 112 0L112 74C68 98 37 56 0 74Z" fill="#ffffff"/>
+<path id="Merah" d="M0 0C32 -18 67 23 112 0L112 37C68 61 37 19 0 37Z" fill="#f75070"/>
+<path id="Lipatan-merah" d="M1 0Q10 -4 20 -3L20 34Q8 34 0 37Z" fill="#ae2849"/>
+<path id="Lipatan-putih" d="M1 37Q10 33 20 34L20 71Q8 71 1 74Z" fill="#e6dfe3"/>
+<path id="Sisi" d="M0 74C37 56 68 98 112 74" fill="none" stroke="#d8caff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect id="Tiang" x="-7" y="-12" width="13" height="155" rx="6" fill="#956129"/>
+<rect id="Cahaya" x="-7" y="-12" width="6" height="150" rx="3" fill="#ffad33"/>
+<ellipse id="Ujung" cx="0" cy="-13" rx="11" ry="11" fill="#fe940f"/>
+<ellipse id="Pantul" cx="-3" cy="-17" rx="5" ry="5" fill="#ffdc90"/>
+</g>
+<g id="Gedung">
+<rect id="Bangunan" x="22" y="102" width="177" height="82" rx="8" fill="#fe940f"/>
+<rect id="Tembok" x="22" y="110" width="177" height="66" rx="3" fill="#ffdc90"/>
+<g id="Jendela-33" transform="translate(33 129)">
+<rect id="Kusen" x="0" y="0" width="29" height="35" rx="5" fill="#ffffff"/>
+<rect id="Kaca" x="4" y="4" width="21" height="26" rx="3" fill="#299ce7"/>
+<path id="Pantulan" d="M4 24L25 5V14L8 30H4Z" fill="#68d3f9"/>
+<path id="Bingkai" d="M14 3V30M3 15H25" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="Jendela-158" transform="translate(158 129)">
+<rect id="Kusen-2" x="0" y="0" width="29" height="35" rx="5" fill="#ffffff"/>
+<rect id="Kaca-2" x="4" y="4" width="21" height="26" rx="3" fill="#299ce7"/>
+<path id="Pantulan-2" d="M4 24L25 5V14L8 30H4Z" fill="#68d3f9"/>
+<path id="Bingkai-2" d="M14 3V30M3 15H25" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<path id="Genteng" d="M23 76H198L214 113Q214 119 206 119H14Q6 119 6 113Z" fill="#bf4b00"/>
+<path id="Atap" d="M23 76H198L213 109H7Z" fill="#ef792c"/>
+<path id="Bubungan" d="M24 76H196" fill="none" stroke="#fca25e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<g id="Pintu-masuk">
+<path id="Serambi" d="M68 180V105L110 62L152 105V180Z" fill="#fff1d7"/>
+<path id="Bayangan" d="M68 128V108L110 62L152 108V128L110 91Z" fill="#ffdc90"/>
+<rect id="Pintu" x="90" y="133" width="40" height="51" rx="6" fill="#884011"/>
+<rect id="Papan" x="94" y="137" width="32" height="46" rx="3" fill="#956129"/>
+<path id="Tengah" d="M110 136V180" fill="none" stroke="#884011" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse id="Kenop" cx="102" cy="156" rx="3" ry="3" fill="#fec265"/>
+<ellipse id="Kenop-2" cx="118" cy="156" rx="3" ry="3" fill="#fec265"/>
+<path id="Atap-bawah" d="M58 115L110 66L162 115" fill="none" stroke="#923700" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="Atap-atas" d="M58 110L110 62L162 110" fill="none" stroke="#f75070" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse id="Bingkai-jam" cx="110" cy="108" rx="16" ry="16" fill="#dc6d0a"/>
+<ellipse id="Jam" cx="110" cy="108" rx="13" ry="13" fill="#ffffff"/>
+<path id="Jarum" d="M110 99V108L116 111" fill="none" stroke="#342334" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect id="Tangga" x="81" y="177" width="58" height="10" rx="3" fill="#fca25e"/>
+<rect id="Dasar" x="72" y="185" width="76" height="9" rx="4" fill="#956129"/>
+</g>
+</g>
+<g id="Semak">
+<ellipse id="Kiri" cx="24" cy="172" rx="15" ry="15" fill="#557526"/>
+<ellipse id="Kiri-daun" cx="39" cy="176" rx="12" ry="12" fill="#81a334"/>
+<ellipse id="Kanan" cx="192" cy="170" rx="18" ry="18" fill="#557526"/>
+<ellipse id="Kanan-daun" cx="175" cy="175" rx="12" ry="12" fill="#81a334"/>
+<rect id="Halaman" x="8" y="183" width="54" height="10" rx="5" fill="#a5c94d"/>
+<rect id="Taman" x="157" y="183" width="57" height="10" rx="5" fill="#a5c94d"/>
+</g>
+</svg>

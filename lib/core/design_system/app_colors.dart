@@ -1,0 +1,28 @@
+import 'package:flutter/painting.dart';
+
+abstract final class AppColors {
+  static const textPrimary = Color(0xFF29212E);
+  static const textSecondary = Color(0xFF605966);
+  static const primary = Color(0xFFBF4B00);
+  static const primaryPressed = Color(0xFF923700);
+  static const outlinePressed = Color(0xFFFFE6CF);
+  static const disabledBorder = Color(0xFFB9BDC7);
+  static const reward = Color(0xFF6442CD);
+  static const success = Color(0xFF3E691F);
+  static const retry = Color(0xFFAE2849);
+  static const divider = Color(0xFFE6DFE3);
+  static const surface = Color(0xFFFFFFFF);
+  static const lesson = Color(0xFFFFF9F2);
+
+  static const actionShadow = Color(0x29923700);
+  static const cardShadow = Color(0x14342334);
+  static const groundShadow = Color(0x40557526);
+
+  static const sun = Color(0xFFFFF8E4);
+  static const horizon = Color(0xFFFFE4C9);
+  static const sunrise = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [Color(0xFFE6CDEA), horizon],
+  );
+}

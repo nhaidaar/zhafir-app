@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="210" height="180" viewBox="0 0 210 180">
+<g id="Tail" transform="translate(40 100) rotate(20)">
+<path id="Long" d="M30 8Q-22 -28 -33 -14Q-40 1 -11 14Q-33 17 -30 27Q-25 43 14 28L35 18Z" fill="#1076ac"/>
+<path id="Stripe" d="M-19 -6L-5 2" fill="none" stroke="#30abef" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="Foot_R" transform="translate(131 150) rotate(25)">
+<path id="Leg" d="M0 0L0 19L12 19M0 19L-6 18" fill="none" stroke="#d37100" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="Foot_L" transform="translate(94 150) rotate(25)">
+<path id="Leg_2" d="M0 0L0 19L12 19M0 19L-6 18" fill="none" stroke="#d37100" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="Body">
+<path id="Chest" d="M30 102Q67 92 80 59Q98 47 137 59C169 70 181 129 144 149C100 172 47 149 30 102" fill="#299ce7"/>
+<path id="Belly" d="M85 134Q104 114 130 109Q156 106 162 122Q158 155 110 156Q90 156 78 149Z" fill="#d5f4ff"/>
+</g>
+<g id="Head" transform="translate(125 77) rotate(-12)">
+<path id="Crest" d="M-8 -32Q-48 -66 -29 -69Q-18 -72 -8 -55Q-15 -75 -3 -72Q9 -69 11 -39Z" fill="#299ce7"/>
+<ellipse id="Crown" cx="0" cy="0" rx="55" ry="55" fill="#30abef"/>
+<path id="Chin" d="M-21 40Q-1 -2 53 3Q54 34 32 43Q11 60 -21 52Z" fill="#d5f4ff"/>
+<g id="Eye_Near" transform="translate(7 -9) scale(0.99 0.99)">
+<path id="Lid" d="M-10 2Q-1 -12 10 2" fill="none" stroke="#342334" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<ellipse id="Blush" cx="-12" cy="12" rx="10" ry="5" fill="#ffbdab"/>
+<g id="Beak" transform="translate(46 0)">
+<path id="Lower" d="M-1 5L13 20L29 7Z" fill="#dc6d0a"/>
+<path id="Upper" d="M0 7Q0 -14 14 -10L34 4Z" fill="#ffad33"/>
+</g>
+</g>
+<g id="Wing" transform="translate(93 105) rotate(77)">
+<path id="Feathers" d="M0 -21Q-32 -25 -49 -1Q-66 22 -48 20Q-55 31 -35 30Q-33 41 -8 30Q19 23 19 1Q18 -14 0 -21Z" fill="#1076ac"/>
+<path id="Shoulder" d="M-36 -10Q-14 -31 6 -18Q-11 -10 -12 5Z" fill="#30abef"/>
+<path id="Plume" d="M-11 11Q-17 17 -29 16" fill="none" stroke="#299ce7" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</svg>

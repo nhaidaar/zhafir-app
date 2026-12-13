@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="210" viewBox="0 0 220 210">
+<g id="Surat" transform="translate(1 -4) rotate(-1)">
+<rect id="Badan" x="16" y="81" width="186" height="117" rx="12" fill="#6442cd"/>
+<path id="Atas" d="M17 87L100 16Q111 8 122 16L202 87Z" fill="#977afb"/>
+<g id="Kertas">
+<rect id="Tepi" x="36" y="38" width="145" height="120" rx="9" fill="#d8caff"/>
+<rect id="Halaman" x="36" y="34" width="145" height="119" rx="9" fill="#ffffff"/>
+<path id="Baris" d="M57 58H99M57 77H158M57 95H130" fill="none" stroke="#b39cff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<g id="Bintang" transform="translate(151 55) rotate(11) scale(1.13 1.13)">
+<path id="Face" d="M0 -12 Q2 -12 5 -5 L12 -4 Q14 -3 9 1 L6 4 L7 11 Q7 14 0 10 Q-7 14 -7 11 L-6 4 L-12 -2 Q-14 -4 -6 -5 L-5 -5 Q-2 -12 0 -12Z" fill="#ffad33"/>
+</g>
+</g>
+<g id="Lipatan">
+<path id="Kiri" d="M16 90L110 145L16 189Z" fill="#977afb"/>
+<path id="Kanan" d="M202 90L110 145L202 189Z" fill="#977afb"/>
+<path id="Depan" d="M20 193L100 135Q111 125 124 135L198 193Z" fill="#b39cff"/>
+<ellipse id="Segel" cx="110" cy="144" rx="24" ry="24" fill="#ae2849"/>
+<ellipse id="Cap" cx="110" cy="141" rx="23" ry="23" fill="#f75070"/>
+<g id="Motif" transform="translate(110 140) scale(1.2 1.2)">
+<path id="Face-2" d="M0 -12 Q2 -12 5 -5 L12 -4 Q14 -3 9 1 L6 4 L7 11 Q7 14 0 10 Q-7 14 -7 11 L-6 4 L-12 -2 Q-14 -4 -6 -5 L-5 -5 Q-2 -12 0 -12Z" fill="#ffffff"/>
+</g>
+</g>
+</g>
+</svg>

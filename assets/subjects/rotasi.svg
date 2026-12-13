@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="210" viewBox="0 0 220 210">
+<g id="Rotasi">
+<g id="Cahaya" transform="translate(39 53) scale(0.51 0.51)">
+<g id="Matahari">
+<g id="Sinar-1" transform="translate(0 0)">
+<path id="Sinar" d="M-9 -49L0 -70L10 -49Z" fill="#ffad33"/>
+</g>
+<g id="Sinar-2" transform="translate(0 0) rotate(30)">
+<path id="Sinar-3" d="M-9 -49L0 -70L10 -49Z" fill="#ffad33"/>
+</g>
+<g id="Sinar-3-2" transform="translate(0 0) rotate(60)">
+<path id="Sinar-4" d="M-9 -49L0 -70L10 -49Z" fill="#ffad33"/>
+</g>
+<g id="Sinar-4-2" transform="translate(0 0) rotate(90)">
+<path id="Sinar-5" d="M-9 -49L0 -70L10 -49Z" fill="#ffad33"/>
+</g>
+<g id="Sinar-5-2" transform="translate(0 0) rotate(120)">
+<path id="Sinar-6" d="M-9 -49L0 -70L10 -49Z" fill="#ffad33"/>
+</g>
+<g id="Sinar-6-2" transform="translate(0 0) rotate(150)">
+<path id="Sinar-7" d="M-9 -49L0 -70L10 -49Z" fill="#ffad33"/>
+</g>
+<g id="Sinar-7-2" transform="translate(0 0) rotate(180)">
+<path id="Sinar-8" d="M-9 -49L0 -70L10 -49Z" fill="#ffad33"/>
+</g>
+<g id="Sinar-8-2" transform="translate(0 0) rotate(210)">
+<path id="Sinar-9" d="M-9 -49L0 -70L10 -49Z" fill="#ffad33"/>
+</g>
+<g id="Sinar-9-2" transform="translate(0 0) rotate(240)">
+<path id="Sinar-10" d="M-9 -49L0 -70L10 -49Z" fill="#ffad33"/>
+</g>
+<g id="Sinar-10-2" transform="translate(0 0) rotate(270)">
+<path id="Sinar-11" d="M-9 -49L0 -70L10 -49Z" fill="#ffad33"/>
+</g>
+<g id="Sinar-11-2" transform="translate(0 0) rotate(300)">
+<path id="Sinar-12" d="M-9 -49L0 -70L10 -49Z" fill="#ffad33"/>
+</g>
+<g id="Sinar-12-2" transform="translate(0 0) rotate(330)">
+<path id="Sinar-13" d="M-9 -49L0 -70L10 -49Z" fill="#ffad33"/>
+</g>
+<ellipse id="Tepi" cx="0" cy="0" rx="51" ry="51" fill="#dc6d0a"/>
+<ellipse id="Pusat" cx="0" cy="-3" rx="49" ry="49" fill="#ffad33"/>
+<path id="Kilau" d="M-35 -20Q-27 -33 -10 -37" fill="none" stroke="#ffeec1" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</g>
+<g id="Planet">
+<path id="Poros" d="M93 192L170 13" fill="none" stroke="#9b5da5" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<g id="Lautan" transform="translate(132 102) scale(0.91 0.91)">
+<g id="Bumi">
+<ellipse id="Laut" cx="0" cy="0" rx="78" ry="78" fill="#1076ac"/>
+<ellipse id="Air" cx="-3" cy="-5" rx="74" ry="74" fill="#30abef"/>
+<path id="Air-muda" d="M-73 -24Q-36 -104 32 -65Q-29 -25 -54 28Z" fill="#68d3f9"/>
+<g id="Benua">
+<path id="Barat" d="M-74 -25Q-53 -76 -10 -76Q-2 -54 -18 -50L-25 -28L-44 -29L-40 -16L-55 -6L-46 9L-59 5L-73 -12Z" fill="#b1d444"/>
+<path id="Selatan" d="M-49 12Q-22 3 -15 17L4 21Q1 38 -18 43Q-29 48 -27 67Q-36 64 -38 53Q-37 34 -49 31Z" fill="#a5c94d"/>
+<path id="Timur" d="M21 -70Q54 -60 69 -31L66 -19L45 -20L45 -9L21 -21L18 -7L6 -18L-5 -19L2 -38L20 -42L26 -33L36 -44Z" fill="#b1d444"/>
+<path id="Pulau" d="M54 4L51 16L35 20L27 39L40 45L51 39L59 46Q72 30 73 12Z" fill="#a5c94d"/>
+<ellipse id="Kecil" cx="17" cy="7" rx="5" ry="5" fill="#b1d444"/>
+<path id="Kecil-2" d="M28 2L37 5" fill="none" stroke="#b1d444" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<path id="Pantul" d="M-54 -34Q-47 -46 -34 -54" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</g>
+<path id="Malam" d="M157 36Q222 61 196 132Q167 192 102 166Q175 153 157 36" fill="#0c537f" opacity=".75"/>
+<g id="Jauh" transform="translate(180 85) scale(0.5 0.5)">
+<path id="Face" d="M0 -12 Q2 -12 5 -5 L12 -4 Q14 -3 9 1 L6 4 L7 11 Q7 14 0 10 Q-7 14 -7 11 L-6 4 L-12 -2 Q-14 -4 -6 -5 L-5 -5 Q-2 -12 0 -12Z" fill="#ffffff"/>
+</g>
+<g id="Dekat" transform="translate(173 120) scale(0.72 0.72)">
+<path id="Face-2" d="M0 -12 Q2 -12 5 -5 L12 -4 Q14 -3 9 1 L6 4 L7 11 Q7 14 0 10 Q-7 14 -7 11 L-6 4 L-12 -2 Q-14 -4 -6 -5 L-5 -5 Q-2 -12 0 -12Z" fill="#ffeec1"/>
+</g>
+<path id="Busur" d="M72 100Q23 137 96 149Q164 156 206 120" fill="none" stroke="#fe940f" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="Panah" d="M194 110L214 109L207 138Z" fill="#fe940f"/>
+</g>
+</g>
+</svg>

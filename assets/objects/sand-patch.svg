@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="342" height="52" viewBox="0 0 342 52">
+<g id="Patch">
+<path id="Trail" d="M53 31C39 29 56 18 87 18Q113 7 151 10C181 10 194 2 227 13Q269 14 273 23C313 27 294 38 246 38Q213 48 154 44Q79 45 74 39Q48 37 53 31Z" fill="#f3d2ad"/>
+<path id="Warm-sand" d="M52 30Q57 38 112 35L153 41Q109 44 83 39Q49 39 52 30" fill="#ffc79b"/>
+<ellipse id="Stone-L" cx="91" cy="25" rx="6" ry="2" fill="#fca25e"/>
+<ellipse id="Stone-R" cx="245" cy="22" rx="7" ry="2.1" fill="#fca25e"/>
+<ellipse id="Pebble" cx="259" cy="26" rx="4" ry="1.8" fill="#fca25e"/>
+<ellipse id="Pebble2" cx="106" cy="37" rx="6" ry="1.6" fill="#fca25e"/>
+</g>
+<g id="Sprigs">
+<path id="Left" d="M51 37Q36 28 42 26Q47 24 53 34Q53 26 57 26Q61 27 58 34Q67 28 70 33L64 37Z" fill="#557526"/>
+<path id="Right" d="M270 40Q262 34 267 31Q274 32 277 37Q281 28 286 31L281 40Z" fill="#81a334"/>
+</g>
+</svg>

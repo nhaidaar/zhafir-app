@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="210" viewBox="0 0 220 210">
+<g id="Bendera" transform="translate(74 44) scale(1.12 1.12)">
+<g id="Kain">
+<path id="Putih" d="M0 0C32 -18 67 23 112 0L112 74C68 98 37 56 0 74Z" fill="#ffffff"/>
+<path id="Merah" d="M0 0C32 -18 67 23 112 0L112 37C68 61 37 19 0 37Z" fill="#f75070"/>
+<path id="Lipatan-merah" d="M1 0Q10 -4 20 -3L20 34Q8 34 0 37Z" fill="#ae2849"/>
+<path id="Lipatan-putih" d="M1 37Q10 33 20 34L20 71Q8 71 1 74Z" fill="#e6dfe3"/>
+<path id="Sisi" d="M0 74C37 56 68 98 112 74" fill="none" stroke="#d8caff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<rect id="Tiang" x="-7" y="-12" width="13" height="155" rx="6" fill="#956129"/>
+<rect id="Cahaya" x="-7" y="-12" width="6" height="150" rx="3" fill="#ffad33"/>
+<ellipse id="Ujung" cx="0" cy="-13" rx="11" ry="11" fill="#fe940f"/>
+<ellipse id="Pantul" cx="-3" cy="-17" rx="5" ry="5" fill="#ffdc90"/>
+</g>
+<g id="Tanah">
+<ellipse id="Bukit" cx="90" cy="188" rx="75" ry="14" fill="#81a334"/>
+<g id="Kiri" transform="translate(63 184) rotate(-21) scale(0.6 0.6)">
+<path id="Daun-kiri" d="M0 -9Q-50 -10 -48 -47Q-1 -47 0 -9" fill="#81a334"/>
+<path id="Lipat-kiri" d="M0 -9Q-14 -41 -48 -47Q-1 -47 0 -9" fill="#b1d444"/>
+<path id="Daun-kanan" d="M0 -24Q55 -15 63 -70Q13 -71 0 -24" fill="#a5c94d"/>
+<path id="Lipat-kanan" d="M0 -24Q37 -61 63 -70Q55 -15 0 -24" fill="#81a334"/>
+<path id="Tunas" d="M-30 -33Q-6 -19 2 -4M34 -51Q-4 -28 1 0" fill="none" stroke="#3e691f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g id="Kanan" transform="translate(98 181) rotate(21) scale(0.49 0.49)">
+<path id="Daun-kiri-2" d="M0 -9Q-50 -10 -48 -47Q-1 -47 0 -9" fill="#81a334"/>
+<path id="Lipat-kiri-2" d="M0 -9Q-14 -41 -48 -47Q-1 -47 0 -9" fill="#b1d444"/>
+<path id="Daun-kanan-2" d="M0 -24Q55 -15 63 -70Q13 -71 0 -24" fill="#a5c94d"/>
+<path id="Lipat-kanan-2" d="M0 -24Q37 -61 63 -70Q55 -15 0 -24" fill="#81a334"/>
+<path id="Tunas-2" d="M-30 -33Q-6 -19 2 -4M34 -51Q-4 -28 1 0" fill="none" stroke="#3e691f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</g>
+<g id="Bintang" transform="translate(39 60) rotate(-9) scale(1.1 1.1)">
+<path id="Face" d="M0 -12 Q2 -12 5 -5 L12 -4 Q14 -3 9 1 L6 4 L7 11 Q7 14 0 10 Q-7 14 -7 11 L-6 4 L-12 -2 Q-14 -4 -6 -5 L-5 -5 Q-2 -12 0 -12Z" fill="#ffad33"/>
+</g>
+</svg>

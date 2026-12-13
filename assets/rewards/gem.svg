@@ -1,0 +1,11 @@
+<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M29 3C31 1 33 1 35 3L59 29C60.3333 31 60.3333 33 59 35L35 61C33 63 31 63 29 61L5 35C3.66667 33 3.66667 31 5 29L29 3Z" fill="#557526"/>
+<path d="M32 3L17 32H6L32 3Z" fill="#728E2F"/>
+<path d="M32 3L47 32H58L32 3Z" fill="#8AA933"/>
+<path d="M32 3L17 32H32V3Z" fill="#F6ECA2"/>
+<path d="M32 3L47 32H32V3Z" fill="white"/>
+<path d="M17 32L32 61V32H17Z" fill="#97B844"/>
+<path d="M32 61L47 32H32V61Z" fill="#D8EB5E"/>
+<path d="M6 32H17L32 61L6 32Z" fill="#6B8832"/>
+<path d="M58 32H47L32 61L58 32Z" fill="#89A734"/>
+</svg>
