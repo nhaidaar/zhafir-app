@@ -4,6 +4,9 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zhafir/features/adventure/presentation/views/adventure_view.dart';
 import 'package:zhafir/features/adventure/presentation/views/level_details_view.dart';
+import 'package:zhafir/features/downloads/presentation/views/download_view.dart';
+import 'package:zhafir/features/downloads/presentation/views/saved_levels_view.dart';
+import 'package:zhafir/shared/models/child_profile.dart';
 import 'package:zhafir/features/onboarding/presentation/view_models/profiles_controller.dart';
 import 'package:zhafir/features/onboarding/presentation/view_models/profiles_state.dart';
 import 'package:zhafir/features/subjects/data/subject_catalog.dart';
@@ -20,10 +23,44 @@ final subjectCatalogProvider = FutureProvider(
 typedef _Journey = ({ProfileDraft draft, StudyPath path});
 
 typedef LevelArgs = ({Adventure game, int number});
+String? _validateLevel(BuildContext context, GoRouterState state) =>
+    switch (state.extra) {
+      (:final Adventure game, :final int number)
+          when number > 0 && number <= game.path.levels.length =>
+        null,
+      _ => '/',
+    };
 final subjectRoutes = [
   GoRoute(
+    path: 'saved',
+    redirect: (_, s) => s.extra is ChildProfile ? null : '/',
+    builder: (context, s) => SavedLevelsView(
+      profile: s.extra as ChildProfile,
+      onOpen: (game, number) =>
+          context.push('/level', extra: (game: game, number: number)),
+    ),
+  ),
+  GoRoute(
+    path: 'manage',
+    redirect: (_, s) => s.extra is ChildProfile ? null : '/',
+    builder: (context, s) =>
+        SavedLevelsView(profile: s.extra as ChildProfile, onOpen: null),
+  ),
+  GoRoute(
+    path: 'download',
+    redirect: _validateLevel,
+    builder: (context, s) {
+      final args = s.extra as LevelArgs;
+      return DownloadView(
+        game: args.game,
+        number: args.number,
+        onReady: () => context.pop(),
+      );
+    },
+  ),
+  GoRoute(
     path: 'level',
-    redirect: (_, s) => s.extra is LevelArgs ? null : '/',
+    redirect: _validateLevel,
     builder: (_, s) {
       final args = s.extra as LevelArgs;
       return LevelDetailsView(args.game, args.number);

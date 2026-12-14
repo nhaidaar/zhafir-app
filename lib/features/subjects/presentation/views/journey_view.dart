@@ -1,6 +1,8 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zhafir/core/theme/app_colors.dart';
+import 'package:zhafir/features/downloads/presentation/widgets/download_status.dart';
 import 'package:zhafir/shared/models/child_profile.dart';
 import 'package:zhafir/shared/widgets/app_icon.dart';
 import 'package:zhafir/shared/widgets/choice_card.dart';
@@ -12,8 +14,6 @@ import 'package:zhafir/shared/widgets/profile_visuals.dart';
 import 'package:zhafir/shared/widgets/round_action.dart';
 
 import 'package:zhafir/shared/models/study_path.dart';
-
-import '../widgets/saved_levels.dart';
 
 class JourneyView extends StatelessWidget {
   const JourneyView({
@@ -76,6 +76,7 @@ class JourneyView extends StatelessWidget {
               ],
             ),
           ),
+          if (kDebugMode) const ConnectivityButton(),
           RoundAction(
             icon: 'family',
             label: 'Pilih profil anak',
@@ -88,6 +89,7 @@ class JourneyView extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 16,
           children: [
+            const DownloadStatus(),
             Wrap(
               alignment: WrapAlignment.spaceBetween,
               crossAxisAlignment: WrapCrossAlignment.center,
@@ -202,7 +204,7 @@ class JourneyView extends StatelessWidget {
               ),
               'Level tersimpan',
               'Buka lagi tanpa internet',
-              () => showSavedLevels(context),
+              () => context.push('/saved', extra: profile),
             ),
             row(
               IllustrationAsset('characters/${friend.name}-ready'),

@@ -377,6 +377,47 @@ void main() {
     expect(find.text('Kebun jeruk'), findsOneWidget);
   });
 
+  testWidgets('a prepared level can be reopened offline and removed', (
+    tester,
+  ) async {
+    await tester.launch(size: const Size(320, 568), scale: 2);
+    for (final action in [
+      'Sudah punya akun',
+      'Lanjutkan masuk',
+      'Bima',
+      'Aku siap!',
+      'Simpan teman',
+      'Selesai',
+      'Matematika',
+      'Lanjutkan',
+      'Jeruk bertambah',
+      'Mulai belajar',
+    ]) {
+      await tester.tapLabel(action);
+    }
+    expect(find.text('Tersimpan di perangkat'), findsOneWidget);
+    await tester.backOne();
+    await tester.backOne();
+    await tester.ensureVisible(find.byTooltip('Simulasikan tanpa internet'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Simulasikan tanpa internet'));
+    await tester.pumpAndSettle();
+    expect(find.text('Kamu tetap bisa belajar dan ikut kuis.'), findsOneWidget);
+    await tester.tapLabel('Level tersimpan');
+    await tester.tapLabel('Jeruk bertambah');
+    expect(find.text('Tersimpan di perangkat'), findsOneWidget);
+    await tester.backOne();
+    await tester.ensureVisible(find.byTooltip('Kelola unduhan'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Kelola unduhan'));
+    await tester.pumpAndSettle();
+    await tester.tapLabel('Jeruk bertambah');
+    await tester.tapLabel('Tetap simpan');
+    await tester.tapLabel('Jeruk bertambah');
+    await tester.tapLabel('Hapus dari perangkat');
+    expect(find.text('Belum ada level tersimpan'), findsOneWidget);
+  });
+
   testWidgets('grade 1 shows its own paths without IPAS', (tester) async {
     await tester.launch(size: const Size(320, 568), scale: 2);
     await tester.tapLabel('Sudah punya akun');

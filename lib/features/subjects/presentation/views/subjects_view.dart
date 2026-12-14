@@ -1,3 +1,4 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zhafir/core/theme/app_colors.dart';
 import 'package:zhafir/shared/models/child_profile.dart';
@@ -10,8 +11,6 @@ import 'package:zhafir/shared/widgets/learning_scaffold.dart';
 import 'package:zhafir/shared/widgets/round_action.dart';
 
 import 'package:zhafir/shared/models/study_path.dart';
-
-import '../widgets/saved_levels.dart';
 
 class SubjectsView extends StatelessWidget {
   const SubjectsView({
@@ -38,7 +37,7 @@ class SubjectsView extends StatelessWidget {
       trailing: RoundAction(
         icon: 'folder',
         label: 'Level tersimpan',
-        onTap: () => showSavedLevels(context),
+        onTap: () => context.push('/saved', extra: profile),
       ),
       sections: [
         const Heading(

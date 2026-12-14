@@ -1,3 +1,6 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:zhafir/features/downloads/presentation/view_models/downloads_controller.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zhafir/core/theme/app_colors.dart';
 import 'package:zhafir/shared/models/study_path.dart';
@@ -7,12 +10,13 @@ import 'package:zhafir/shared/widgets/learning_scaffold.dart';
 import 'package:zhafir/shared/widgets/meadow_illustration.dart';
 import 'package:zhafir/shared/widgets/primary_action.dart';
 
-class LevelDetailsView extends StatelessWidget {
+class LevelDetailsView extends ConsumerWidget {
   const LevelDetailsView(this.game, this.number, {super.key});
   final Adventure game;
   final int number;
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final saved = ref.watch(downloadsProvider).containsLevel(game, number);
     final level = game.path.levels[number - 1];
     return LearningScaffold(
       label: 'Level $number',
@@ -25,7 +29,10 @@ class LevelDetailsView extends StatelessWidget {
             const Art('objects/sparkle', 163, 22, 22),
           ],
         ),
-        Heading(level.title),
+        Heading(
+          level.title,
+          description: saved ? 'Tersimpan di perangkat' : null,
+        ),
         Column(
           spacing: 12,
           children: [
@@ -57,7 +64,14 @@ class LevelDetailsView extends StatelessWidget {
             ),
           ],
         ),
-        PrimaryAction('Mulai belajar', onTap: () => Navigator.pop(context)),
+        if (saved)
+          PrimaryAction('Selesai', onTap: () => context.pop())
+        else
+          PrimaryAction(
+            'Mulai belajar',
+            onTap: () =>
+                context.push('/download', extra: (game: game, number: number)),
+          ),
       ],
     );
   }
