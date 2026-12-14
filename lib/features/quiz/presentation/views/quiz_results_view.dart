@@ -19,6 +19,7 @@ class QuizResultsView extends StatelessWidget {
   const QuizResultsView({
     super.key,
     required this.attempt,
+    required this.badges,
     required this.history,
     required this.game,
     required this.number,
@@ -28,6 +29,7 @@ class QuizResultsView extends StatelessWidget {
   });
 
   final QuizAttempt attempt;
+  final int badges;
   final List<QuizResult> history;
   final Adventure game;
   final String exitLabel;
@@ -151,6 +153,12 @@ class QuizResultsView extends StatelessWidget {
             style: text.labelLarge!.copyWith(color: AppColors.success),
           ),
         Text(score, textAlign: TextAlign.center, style: text.bodyLarge),
+        if (badges > 0)
+          Text(
+            '$badges lencana baru!',
+            textAlign: TextAlign.center,
+            style: text.labelLarge!.copyWith(color: AppColors.reward),
+          ),
         if (replay)
           Text(
             'Rekor terbaikmu · ${result.bestStars} bintang · ${result.bestXp} XP',
@@ -241,7 +249,7 @@ class _Celebration extends StatelessWidget {
                       width: 126,
                       child: TweenAnimationBuilder<double>(
                         tween: Tween(begin: .8, end: 1),
-                        duration: const Duration(milliseconds: 400),
+                        duration: AppTheme.rewardDuration,
                         curve: Curves.easeOutBack,
                         builder: (_, scale, child) =>
                             Transform.scale(scale: scale, child: child),

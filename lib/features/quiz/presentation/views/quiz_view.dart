@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zhafir/core/theme/app_colors.dart';
 import 'package:zhafir/core/theme/app_layout.dart';
+import 'package:zhafir/features/progress/domain/achievements.dart';
 import 'package:zhafir/shared/models/study_path.dart';
 import 'package:zhafir/shared/widgets/app_badge.dart';
 import 'package:zhafir/shared/widgets/heading.dart';
@@ -38,7 +39,8 @@ class QuizView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final key = levelKey(game, number);
     final provider = quizControllerProvider(key);
-    final history = ref.watch(quizResultsControllerProvider).forLevel(key);
+    final records = ref.watch(quizResultsControllerProvider);
+    final history = records.forLevel(key);
     final state = ref.watch(provider);
     final controller = ref.read(provider.notifier);
     final level = game.path.levels[number - 1];
@@ -249,6 +251,8 @@ class QuizView extends ConsumerWidget {
     } else if (state.phase == QuizPhase.review) {
       screen = QuizResultsView(
         attempt: state.attempt,
+        badges: Achievements(records.forChild(game.child.id))
+            .earnedOn(state.attempt),
         history: history,
         game: game,
         number: number,

@@ -54,6 +54,7 @@ class LearningScaffold extends StatelessWidget {
     super.key,
     required this.label,
     required this.sections,
+    this.trailingSliver,
     this.step,
     this.total = 4,
     this.trailing,
@@ -68,6 +69,7 @@ class LearningScaffold extends StatelessWidget {
 
   final String label;
   final List<Widget> sections;
+  final Widget? trailingSliver;
   final int? step;
   final int total;
   final Widget? trailing;
@@ -91,6 +93,11 @@ class LearningScaffold extends StatelessWidget {
         MediaQuery.viewInsetsOf(context).bottom == 0;
     final insets = MediaQuery.paddingOf(context);
     final gutter = _gutter(context);
+    final wideLabel =
+        step == null &&
+        trailing == null &&
+        MediaQuery.sizeOf(context).width < 400 &&
+        MediaQuery.textScalerOf(context).scale(14) > 18;
     final clearance = fadeBelowHeader ? 8.0 : 0.0;
     final gap =
         (compact ? AppLayout.gap : (tablet ? 40.0 : AppLayout.gutter)) -
@@ -108,8 +115,8 @@ class LearningScaffold extends StatelessWidget {
               label: 'Kembali',
               onTap: onBack ?? () => context.pop(),
             ),
-            Expanded(child: _label(context)),
-            trailing ?? const SizedBox(width: AppLayout.target),
+            Expanded(child: _label(context, wideLabel)),
+            if (!wideLabel) trailing ?? const SizedBox(width: AppLayout.target),
           ],
         );
     final scrollView = NotificationListener<ScrollMetricsNotification>(
@@ -124,13 +131,30 @@ class LearningScaffold extends StatelessWidget {
         return false;
       },
       child: LayoutBuilder(
-        builder: (context, bounds) => SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(gutter, gap, gutter, bottom),
-          child: Center(
+        builder: (context, bounds) {
+          final width = maxWidth ?? (tablet ? 672.0 : 512.0);
+          final side = math.max(gutter, (bounds.maxWidth - width) / 2);
+          final padding = EdgeInsets.fromLTRB(side, gap, side, bottom);
+          if (trailingSliver != null) {
+            return CustomScrollView(
+              slivers: [
+                SliverPadding(
+                  padding: padding,
+                  sliver: SliverMainAxisGroup(
+                    slivers: [
+                      SliverList.list(children: sections),
+                      trailingSliver!,
+                    ],
+                  ),
+                ),
+              ],
+            );
+          }
+          return SingleChildScrollView(
+            padding: padding,
             child: ConstrainedBox(
               constraints: BoxConstraints(
                 minHeight: math.max(0, bounds.maxHeight - gap - bottom),
-                maxWidth: maxWidth ?? (tablet ? 672 : 512),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -139,8 +163,8 @@ class LearningScaffold extends StatelessWidget {
                 children: sections,
               ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
     final content = fadeBelowHeader
@@ -153,13 +177,16 @@ class LearningScaffold extends StatelessWidget {
                 left: 0,
                 right: 0,
                 height: math.min(gap, AppLayout.gap),
-                child: const IgnorePointer(
+                child: IgnorePointer(
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
-                        colors: [AppColors.lesson, Colors.transparent],
+                        colors: [
+                          AppColors.lesson,
+                          AppColors.lesson.withValues(alpha: 0),
+                        ],
                       ),
                     ),
                   ),
@@ -210,14 +237,14 @@ class LearningScaffold extends StatelessWidget {
     );
   }
 
-  Widget _label(BuildContext context) {
+  Widget _label(BuildContext context, bool wideLabel) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8),
       child: step == null
           ? Center(
               child: AppBadge(
                 label,
-                inset: 20,
+                inset: wideLabel ? 12 : 20,
                 background: labelBackground,
                 color: labelColor,
               ),

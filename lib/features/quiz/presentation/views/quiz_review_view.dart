@@ -13,6 +13,7 @@ class QuizReviewView extends StatelessWidget {
     required this.attempt,
     required this.returnLabel,
   });
+  final QuizAttempt attempt;
   final String returnLabel;
 
   static Future<void> show(
@@ -25,7 +26,6 @@ class QuizReviewView extends StatelessWidget {
     builder: (_) => QuizReviewView(attempt: attempt, returnLabel: returnLabel),
   );
 
-  final QuizAttempt attempt;
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;

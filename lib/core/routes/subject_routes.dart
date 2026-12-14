@@ -12,11 +12,13 @@ import 'package:zhafir/features/lessons/presentation/views/lesson_view.dart';
 import 'package:zhafir/features/onboarding/presentation/view_models/profiles_controller.dart';
 import 'package:zhafir/features/onboarding/presentation/view_models/profiles_state.dart';
 import 'package:zhafir/features/practice/presentation/views/practice_view.dart';
+import 'package:zhafir/features/progress/domain/achievements.dart';
+import 'package:zhafir/features/progress/presentation/views/badges_view.dart';
 import 'package:zhafir/features/progress/presentation/views/progress_view.dart';
 import 'package:zhafir/features/progress/presentation/views/quiz_history_view.dart';
 import 'package:zhafir/features/quiz/data/quiz_catalog.dart';
-import 'package:zhafir/features/quiz/presentation/view_models/quiz_controller.dart';
 import 'package:zhafir/features/quiz/domain/quiz_history.dart';
+import 'package:zhafir/features/quiz/presentation/view_models/quiz_controller.dart';
 import 'package:zhafir/features/quiz/presentation/views/quiz_view.dart';
 import 'package:zhafir/features/subjects/data/subject_catalog.dart';
 import 'package:zhafir/features/subjects/presentation/views/journey_view.dart';
@@ -82,6 +84,19 @@ Widget _forGrade(
 }
 
 final subjectRoutes = [
+  GoRoute(
+    path: 'badges',
+    redirect: (_, s) => s.extra is ChildProfile ? null : '/',
+    builder: (_, s) => Consumer(
+      builder: (context, ref, _) => BadgesView(
+        achievements: Achievements(
+          ref
+              .watch(quizResultsControllerProvider)
+              .forChild((s.extra as ChildProfile).id),
+        ),
+      ),
+    ),
+  ),
   GoRoute(
     path: 'history',
     redirect: (_, s) => s.extra is ChildProfile ? null : '/',

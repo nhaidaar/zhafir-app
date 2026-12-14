@@ -44,21 +44,18 @@ class QuizHistoryView extends StatelessWidget {
     }
     return LearningScaffold(
       label: 'Kemajuanku',
-      sections: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const Heading('Riwayat kuis', start: true),
-            const SizedBox(height: 16),
-            Column(
-              spacing: AppLayout.gap,
-              children: [
-                for (final entry in history.reversed) _AttemptCard(entry),
-              ],
-            ),
-          ],
+      sections: const [
+        Padding(
+          padding: EdgeInsets.only(bottom: 16),
+          child: Heading('Riwayat kuis', start: true),
         ),
       ],
+      trailingSliver: SliverList.separated(
+        itemCount: history.length,
+        separatorBuilder: (_, _) => const SizedBox(height: AppLayout.gap),
+        itemBuilder: (_, index) =>
+            _AttemptCard(history[history.length - 1 - index]),
+      ),
     );
   }
 }

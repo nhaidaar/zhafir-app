@@ -215,6 +215,7 @@ void main() {
       expect(find.text('Kebun jeruk'), findsOneWidget);
       expect(find.text('Level 2 terbuka!'), findsOneWidget);
       expect(find.text('+35 XP'), findsOneWidget);
+      expect(find.text('1 lencana baru!'), findsOneWidget);
       expect(find.bySemanticsLabel('1 dari 3 bintang'), findsOneWidget);
       await tester.pick('Main lagi');
       await tester.pick('Mulai kuis');
@@ -224,6 +225,13 @@ void main() {
       expect(find.bySemanticsLabel('3 dari 3 bintang'), findsOneWidget);
       expect(find.text('Rekor baru!'), findsOneWidget);
       expect(find.text('Level 2 terbuka!'), findsNothing);
+      expect(find.text('1 lencana baru!'), findsOneWidget);
+      await tester.pick('Main lagi');
+      await tester.pick('Mulai kuis');
+      await tester.pick('8 jeruk');
+      await tester.pick('Lihat hasil');
+      expect(find.textContaining('lencana baru'), findsNothing);
+      expect(find.text('+0 XP'), findsOneWidget);
     },
   );
 
@@ -375,6 +383,36 @@ void main() {
       expect(find.text('Kembali ke peta').hitTestable(), findsOneWidget);
     },
   );
+  testWidgets(
+    'Beru and the selected companion celebrate as the medal settles',
+    (tester) async {
+      tester.sizeFor(const Size(390, 844));
+      await tester.pumpWidget(
+        app(
+          child: ChildProfile('Ayu', Avatar.bird, 3, Companion.bilu),
+          count: 1,
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.pick('Mulai kuis');
+      await tester.pick('8 jeruk');
+      await tester.tap(find.text('Lihat hasil'));
+      await tester.pump();
+      Finder art(String asset) => find.byWidgetPredicate(
+        (widget) => widget is IllustrationAsset && widget.asset == asset,
+      );
+      expect(art('characters/beru-cheer'), findsOneWidget);
+      expect(art('characters/bilu-cheer'), findsOneWidget);
+      final medal = art('objects/medal').first;
+      final initial = tester.getRect(medal);
+      await tester.pump(const Duration(milliseconds: 400));
+      final settled = tester.getRect(medal);
+      expect(settled.width, greaterThan(initial.width));
+      await tester.pump(const Duration(seconds: 1));
+      expect(tester.getRect(medal), settled);
+    },
+  );
+
   testWidgets('reduced motion keeps the medal and both companions still', (
     tester,
   ) async {
@@ -404,6 +442,7 @@ void main() {
       ]),
     );
     expect(art, isNot(contains('objects/sunbeams')));
+    expect(find.text('2 lencana baru!'), findsOneWidget);
     expect(find.text('Kembali ke peta').hitTestable(), findsOneWidget);
   });
   testWidgets(

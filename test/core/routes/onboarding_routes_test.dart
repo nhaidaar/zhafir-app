@@ -472,6 +472,16 @@ void main() {
     expect(find.text('Selesaikan satu level.'), findsOneWidget);
     expect(find.text('0 dari 2 level  ·  0 XP'), findsNWidgets(5));
     expect(find.text('IPAS · Alam'), findsOneWidget);
+    await tester.tapLabel('Lencanaku');
+    expect(find.text('0 dari 6 lencana'), findsOneWidget);
+    expect(find.text('0 dari 50 XP'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(
+        'Langkah pertama. Belum didapat. Selesaikan satu level.',
+      ),
+      findsOneWidget,
+    );
+    await tester.backOne();
     await tester.tapLabel('Riwayat kuis');
     expect(find.text('Belum ada kuis yang selesai'), findsOneWidget);
     await tester.tapLabel('Pilih pelajaran');
@@ -742,6 +752,16 @@ void main() {
       expect(find.text('2 dari 10 level selesai'), findsOneWidget);
       expect(find.text('2 dari 2 level  ·  42 XP'), findsOneWidget);
       expect(find.text('0 dari 2 level  ·  0 XP'), findsNWidgets(4));
+      await tester.tapLabel('Lencanaku');
+      expect(find.text('3 dari 6 lencana'), findsOneWidget);
+      expect(find.text('42 dari 50 XP'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(
+          'Penjelajah. Sudah didapat. Selesaikan satu peta.',
+        ),
+        findsOneWidget,
+      );
+      await tester.backOne();
       await tester.tapLabel('Riwayat kuis');
       final last = find.text('Berbagi rata');
       final first = find.text('Kebun jeruk');

@@ -7,6 +7,7 @@ abstract final class AppTheme {
   static const pressDuration = Duration(milliseconds: 100);
   static const swapDuration = Duration(milliseconds: 180);
   static const progressDuration = Duration(milliseconds: 240);
+  static const rewardDuration = Duration(milliseconds: 400);
   static const lift = BoxShadow(
     color: AppColors.actionShadow,
     offset: Offset(0, 8),
