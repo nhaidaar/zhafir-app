@@ -78,13 +78,15 @@ class QuizQuestion extends StatelessWidget {
         PrimaryAction('Coba sendiri', onTap: controller.closeHint),
       ];
     } else {
-      final instant = switch (question.type) {
-        ActivityType.singleChoice ||
-        ActivityType.imageChoice ||
-        ActivityType.trueFalse => true,
-        ActivityType.fillBlank => question.mode == BlankMode.bank,
-        _ => false,
-      };
+      final instant =
+          !state.timedRound &&
+          switch (question.type) {
+            ActivityType.singleChoice ||
+            ActivityType.imageChoice ||
+            ActivityType.trueFalse => true,
+            ActivityType.fillBlank => question.mode == BlankMode.bank,
+            _ => false,
+          };
       final instruction = switch (question.type) {
         ActivityType.multipleChoice => 'Pilih semua jawaban yang tepat.',
         ActivityType.counting => 'Ketuk lagi untuk membatalkan pilihan.',
@@ -122,7 +124,9 @@ class QuizQuestion extends StatelessWidget {
                   onPressed: question.canSubmit(state.draft)
                       ? controller.submit
                       : null,
-                  child: const Text('Periksa jawaban'),
+                  child: Text(
+                    state.timedRound ? 'Kirim jawaban' : 'Periksa jawaban',
+                  ),
                 ),
               if (quiz.hints)
                 OutlinedButton(
@@ -144,14 +148,22 @@ class QuizQuestion extends StatelessWidget {
           Row(
             children: [
               RoundAction(
-                icon: hint ? 'back' : 'close',
+                icon: hint
+                    ? 'back'
+                    : state.secondsLeft > 0
+                    ? 'pause'
+                    : 'close',
                 label: hint ? 'Kembali' : 'Jeda',
                 onTap: hint ? controller.closeHint : controller.pause,
               ),
               Expanded(
                 child: Column(
                   children: [
-                    Text('Kuis', style: text.labelMedium),
+                    Text(
+                      state.secondsLeft > 0 ? 'Kuis cepat' : 'Kuis',
+                      style: text.labelMedium,
+                      textAlign: TextAlign.center,
+                    ),
                     Text(
                       'Soal ${state.index + 1} dari ${quiz.count}',
                       textAlign: TextAlign.center,
@@ -160,14 +172,41 @@ class QuizQuestion extends StatelessWidget {
                   ],
                 ),
               ),
-              const CircleAvatar(
-                radius: 28,
-                backgroundColor: AppColors.lavender,
-                child: Padding(
-                  padding: EdgeInsets.all(9),
-                  child: IllustrationAsset('objects/quiz'),
+              if (state.secondsLeft > 0)
+                Semantics(
+                  label: 'Sisa waktu ${state.secondsLeft} detik',
+                  excludeSemantics: true,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    decoration: ShapeDecoration(
+                      shape: const StadiumBorder(),
+                      color: state.secondsLeft <= 10
+                          ? AppColors.honey
+                          : AppColors.lavender,
+                    ),
+                    child: Text(
+                      state.time,
+                      style: text.labelLarge!.copyWith(
+                        color: state.secondsLeft <= 10
+                            ? AppColors.amber
+                            : AppColors.reward,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ),
+                )
+              else
+                const CircleAvatar(
+                  radius: 28,
+                  backgroundColor: AppColors.lavender,
+                  child: Padding(
+                    padding: EdgeInsets.all(9),
+                    child: IllustrationAsset('objects/quiz'),
+                  ),
                 ),
-              ),
             ],
           ),
           LinearProgressIndicator(

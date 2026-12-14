@@ -58,7 +58,7 @@ final class QuizControllerProvider
   }
 }
 
-String _$quizControllerHash() => r'28be24cf82069194f7433337d9d7db6f9a30a3c1';
+String _$quizControllerHash() => r'ec1d5ddeb0e60cc76b9d19c45de549b63fff86d1';
 
 final class QuizControllerFamily extends $Family
     with

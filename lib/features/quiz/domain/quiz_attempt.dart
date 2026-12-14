@@ -7,6 +7,7 @@ typedef Submission = ({
   List<String> input,
   Judgement verdict,
   bool usedHint,
+  bool onTime,
 });
 
 class QuizAttempt {
@@ -22,7 +23,18 @@ class QuizAttempt {
   final List<int> pending;
   final List<Submission> answers;
 
-  QuizAttempt submit(List<String> input, {required bool usedHint}) {
+  int get firstCorrect => answers
+      .take(items.length)
+      .where((answer) => answer.onTime && answer.verdict == Judgement.correct)
+      .length;
+
+  int timedXp(int maximum) => maximum * firstCorrect ~/ items.length;
+
+  QuizAttempt submit(
+    List<String> input, {
+    required bool usedHint,
+    required bool onTime,
+  }) {
     final index = pending.first;
     final q = items[index].question;
     if (!q.canSubmit(input)) return this;
@@ -33,6 +45,7 @@ class QuizAttempt {
         input: List<String>.unmodifiable(input),
         verdict: q.evaluate(input),
         usedHint: usedHint,
+        onTime: onTime,
       ),
     ]);
   }

@@ -39,6 +39,7 @@ class QuizView extends ConsumerWidget {
     final level = game.path.levels[number - 1];
     final friend = 'characters/${game.child.companion.name}';
     final text = Theme.of(context).textTheme;
+    final timed = quiz.seconds != null;
     void back() {
       if (state == null) {
         onBack();
@@ -46,7 +47,8 @@ class QuizView extends ConsumerWidget {
         controller.resume();
       } else if (state.phase == QuizPhase.hint) {
         controller.closeHint();
-      } else if (state.phase == QuizPhase.review) {
+      } else if (state.phase == QuizPhase.review ||
+          state.phase == QuizPhase.timeout) {
         onExit();
       } else {
         controller.pause();
@@ -58,19 +60,48 @@ class QuizView extends ConsumerWidget {
       final paused = state != null;
       screen = LearningScaffold(
         key: ValueKey(paused),
-        label: 'Kuis',
+        label: timed ? 'Kuis cepat' : 'Kuis',
         onBack: back,
         sections: [
           MeadowIllustration(
             height: 192,
             children: [
               Art(paused ? '$friend-read' : '$friend-idle', 8, 16, 167),
-              const Art('objects/quiz', 174, 23, 136),
+              if (timed)
+                Positioned(
+                  left: 176,
+                  right: 18,
+                  top: 48,
+                  child: Card(
+                    color: AppColors.surface,
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: FittedBox(
+                        child: Text(
+                          paused ? state.time : '${quiz.seconds} detik',
+                          style: text.headlineMedium!.copyWith(
+                            color: AppColors.reward,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                )
+              else
+                const Art('objects/quiz', 174, 23, 136),
             ],
           ),
           Heading(
-            paused ? 'Kuis dijeda' : 'Siap ikut kuis?',
-            description: paused ? 'Kamu bisa melanjutkan dari soal terakhir.' : 'Jawab semua soal. Kalau belum tepat, kamu bisa mencoba lagi.',
+            paused
+                ? (state.secondsLeft > 0 ? 'Waktu dijeda' : 'Kuis dijeda')
+                : timed
+                ? 'Kuis ${quiz.seconds} detik'
+                : 'Siap ikut kuis?',
+            description: paused
+                ? 'Kamu bisa melanjutkan dari soal terakhir.'
+                : timed
+                ? 'Waktu mulai saat kamu menekan tombol di bawah.'
+                : 'Jawab semua soal. Kalau belum tepat, kamu bisa mencoba lagi.',
           ),
           Column(
             spacing: 16,
@@ -130,7 +161,13 @@ class QuizView extends ConsumerWidget {
                   ),
                 ),
               ),
-              if (!paused)
+              if (!paused && timed)
+                const InfoCard(
+                  icon: 'clock',
+                  title: 'Kumpulkan XP',
+                  description: 'Jawaban benar sebelum waktu habis memberimu XP. Setelah itu, kamu tetap bisa lanjut tanpa tambahan XP.',
+                )
+              else if (!paused)
                 const InfoCard(
                   icon: 'clock',
                   title: 'Belajar sesuai waktumu',
@@ -155,6 +192,49 @@ class QuizView extends ConsumerWidget {
                   onPressed: onExit,
                   child: const Text('Simpan dan keluar'),
                 ),
+            ],
+          ),
+        ],
+      );
+    } else if (state.phase == QuizPhase.timeout) {
+      final attempt = state.attempt;
+      screen = LearningScaffold(
+        label: 'Kuis cepat',
+        onBack: onExit,
+        sections: [
+          MeadowIllustration(
+            height: 192,
+            sky: AppColors.honey,
+            children: [
+              Art('$friend-wave', 12, 10, 170),
+              const Art('objects/quiz', 188, 26, 116),
+            ],
+          ),
+          Heading(
+            'Waktu habis',
+            description:
+                '${attempt.firstCorrect} dari ${quiz.count} soal benar tepat waktu.',
+          ),
+          InfoCard(
+            icon: 'star',
+            title: '${attempt.timedXp(level.xp)} XP saat kuis selesai',
+            description:
+                'Jawabanmu aman. Selesaikan ${attempt.pending.length} soal lagi tanpa batas waktu dan tanpa tambahan XP.',
+            color: AppColors.reward,
+            background: AppColors.lavender,
+          ),
+          Column(
+            spacing: AppLayout.gap,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              PrimaryAction(
+                'Lanjutkan sisa soal',
+                onTap: controller.finishUntimed,
+              ),
+              OutlinedButton(
+                onPressed: onExit,
+                child: const Text('Istirahat dulu'),
+              ),
             ],
           ),
         ],
