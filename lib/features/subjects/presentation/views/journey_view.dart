@@ -7,7 +7,7 @@ import 'package:zhafir/core/theme/app_theme.dart';
 import 'package:zhafir/features/downloads/presentation/widgets/download_status.dart';
 import 'package:zhafir/features/lessons/presentation/view_models/lesson_controller.dart';
 import 'package:zhafir/features/quiz/presentation/view_models/quiz_controller.dart';
-import 'package:zhafir/features/quiz/presentation/view_models/quiz_state.dart';
+import 'package:zhafir/features/quiz/domain/quiz_history.dart';
 import 'package:zhafir/shared/models/child_profile.dart';
 import 'package:zhafir/shared/models/study_path.dart';
 import 'package:zhafir/shared/widgets/app_badge.dart';
@@ -121,7 +121,17 @@ class JourneyView extends ConsumerWidget {
                   'Perjalananku',
                   style: narrow ? text.headlineSmall : text.displaySmall,
                 ),
-                AppBadge.xp(results.xpFor(profile.id), earned: true),
+                Tooltip(
+                  message: 'Lihat kemajuan',
+                  child: TextButton(
+                    style: TextButton.styleFrom(
+                      padding: EdgeInsets.zero,
+                      minimumSize: const Size(56, 56),
+                    ),
+                    onPressed: () => context.push('/progress', extra: profile),
+                    child: AppBadge.xp(results.xpFor(profile.id), earned: true),
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 20),

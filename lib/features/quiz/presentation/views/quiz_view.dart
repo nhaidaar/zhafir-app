@@ -12,6 +12,7 @@ import 'package:zhafir/shared/widgets/meadow_illustration.dart';
 import 'package:zhafir/shared/widgets/primary_action.dart';
 
 import '../../domain/quiz.dart';
+import '../../domain/quiz_history.dart';
 import '../view_models/quiz_controller.dart';
 import '../view_models/quiz_state.dart';
 import '../widgets/quiz_question.dart';
@@ -37,11 +38,7 @@ class QuizView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final key = levelKey(game, number);
     final provider = quizControllerProvider(key);
-    final history = ref.watch(
-      quizResultsControllerProvider.select(
-        (records) => records[key] ?? const [],
-      ),
-    );
+    final history = ref.watch(quizResultsControllerProvider).forLevel(key);
     final state = ref.watch(provider);
     final controller = ref.read(provider.notifier);
     final level = game.path.levels[number - 1];
@@ -193,7 +190,7 @@ class QuizView extends ConsumerWidget {
                 paused ? 'Lanjutkan kuis' : 'Mulai kuis',
                 onTap: paused
                     ? controller.resume
-                    : () => controller.start(quiz, level.xp),
+                    : () => controller.start(quiz, game.path, number),
               ),
               if (paused)
                 OutlinedButton(
@@ -253,7 +250,7 @@ class QuizView extends ConsumerWidget {
       screen = QuizResultsView(
         attempt: state.attempt,
         history: history,
-        friend: friend,
+        game: game,
         number: number,
         exitLabel: exitLabel,
         onExit: onExit,

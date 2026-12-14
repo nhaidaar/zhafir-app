@@ -58,7 +58,7 @@ final class QuizControllerProvider
   }
 }
 
-String _$quizControllerHash() => r'71fdb6312237b37fa5d9e2bfca9c14856fcb5e00';
+String _$quizControllerHash() => r'69e2516b06f12d70ab844638fac03dbb60e07ac1';
 
 final class QuizControllerFamily extends $Family
     with
@@ -139,7 +139,7 @@ final class QuizResultsControllerProvider
 }
 
 String _$quizResultsControllerHash() =>
-    r'8c341953e3efe677df8510a7acf9799cdecce818';
+    r'69357efc698aece3e3427750be358962574e2d41';
 
 abstract class _$QuizResultsController extends $Notifier<QuizHistory> {
   QuizHistory build();

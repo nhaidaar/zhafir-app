@@ -7,6 +7,7 @@ import 'package:zhafir/shared/models/study_path.dart';
 
 import '../../domain/quiz.dart';
 import '../../domain/quiz_attempt.dart';
+import '../../domain/quiz_history.dart';
 import 'quiz_state.dart';
 
 part 'quiz_controller.g.dart';
@@ -16,7 +17,8 @@ final quizClockProvider = Provider<Stopwatch Function()>((_) => Stopwatch.new);
 @Riverpod(keepAlive: true)
 class QuizController extends _$QuizController {
   late final Stopwatch _clock;
-  late int _maximum;
+  late StudyPath _path;
+  late int _level;
   Timer? _tick;
   AppLifecycleListener? _lifecycle;
 
@@ -27,9 +29,10 @@ class QuizController extends _$QuizController {
     return null;
   }
 
-  void start(Quiz quiz, int maximum) {
+  void start(Quiz quiz, StudyPath path, int level) {
     if (state != null) return;
-    _maximum = maximum;
+    _path = path;
+    _level = level;
     state = QuizState(QuizAttempt.start(quiz), secondsLeft: quiz.seconds ?? 0);
     if (quiz.seconds != null) {
       _clock.reset();
@@ -138,7 +141,7 @@ class QuizController extends _$QuizController {
     if (attempt.passed) {
       ref
           .read(quizResultsControllerProvider.notifier)
-          .record(key, attempt, _maximum);
+          .record(key, attempt, _path, _level);
     }
     if (current.timedRound) {
       if (attempt.pending.isEmpty) _stop();
@@ -175,15 +178,24 @@ class QuizController extends _$QuizController {
 @Riverpod(keepAlive: true)
 class QuizResultsController extends _$QuizResultsController {
   @override
-  QuizHistory build() => const {};
+  QuizHistory build() => const [];
 
-  void record(LevelKey key, QuizAttempt attempt, int maximum) {
-    final history = state[key] ?? const [];
-    if (history.lastOrNull?.attempt == attempt) return;
-    final result = attempt.finish(maximum, previous: history.lastOrNull);
-    state = {
+  void record(LevelKey key, QuizAttempt attempt, StudyPath path, int level) {
+    final history = state.forLevel(key);
+    if (history.any((r) => r.attempt == attempt)) return;
+    final result = attempt.finish(
+      path.levels[level - 1].xp,
+      previous: history.lastOrNull,
+    );
+    state = [
       ...state,
-      key: [...history, result],
-    };
+      (
+        key: key,
+        path: path,
+        level: level,
+        attemptNumber: history.length + 1,
+        result: result,
+      ),
+    ];
   }
 }

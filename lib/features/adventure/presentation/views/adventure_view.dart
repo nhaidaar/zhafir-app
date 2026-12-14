@@ -28,9 +28,11 @@ class AdventureView extends StatefulWidget {
     required this.adventure,
     required this.completed,
     required this.earned,
+    this.backLabel = 'Perjalananku',
   });
   final int completed, earned;
   final Adventure adventure;
+  final String backLabel;
   @override
   State<AdventureView> createState() => _AdventureViewState();
 }
@@ -123,7 +125,7 @@ class _AdventureViewState extends State<AdventureView> {
       children: [
         RoundAction(
           icon: 'trail',
-          label: 'Perjalananku',
+          label: widget.backLabel,
           onTap: () => context.pop(),
         ),
         Expanded(

@@ -10,6 +10,7 @@ import 'package:zhafir/features/quiz/presentation/views/quiz_view.dart';
 import 'package:zhafir/features/subjects/data/subject_catalog.dart';
 import 'package:zhafir/shared/models/child_profile.dart';
 import 'package:zhafir/shared/models/study_path.dart';
+import 'package:zhafir/shared/widgets/illustration_asset.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -211,6 +212,8 @@ void main() {
       await tester.pick('8 jeruk');
       await tester.pick('Lihat hasil');
       expect(find.text('Level 1 selesai!'), findsOneWidget);
+      expect(find.text('Kebun jeruk'), findsOneWidget);
+      expect(find.text('Level 2 terbuka!'), findsOneWidget);
       expect(find.text('+35 XP'), findsOneWidget);
       expect(find.bySemanticsLabel('1 dari 3 bintang'), findsOneWidget);
       await tester.pick('Main lagi');
@@ -220,6 +223,7 @@ void main() {
       expect(find.text('+0 XP'), findsOneWidget);
       expect(find.bySemanticsLabel('3 dari 3 bintang'), findsOneWidget);
       expect(find.text('Rekor baru!'), findsOneWidget);
+      expect(find.text('Level 2 terbuka!'), findsNothing);
     },
   );
 
@@ -246,6 +250,10 @@ void main() {
           await tester.pick('Lihat hasil');
         }
         expect(find.text('+$earned XP'), findsOneWidget);
+        if (earned == 0) {
+          expect(find.text('Makin lancar!'), findsOneWidget);
+          expect(find.text('Level 2 terbuka!'), findsNothing);
+        }
         await tester.pick('Main lagi');
       }
     },
@@ -361,8 +369,43 @@ void main() {
       );
       await tester.pick('Kirim jawaban');
       expect(find.text('+35 XP'), findsOneWidget);
+      final stars = find.bySemanticsLabel('3 dari 3 bintang');
+      expect(tester.getRect(stars).right, lessThan(540));
+      expect(tester.getRect(find.text('Kebun jeruk')).left, greaterThan(540));
+      expect(find.text('Kembali ke peta').hitTestable(), findsOneWidget);
     },
   );
+  testWidgets('reduced motion keeps the medal and both companions still', (
+    tester,
+  ) async {
+    tester.sizeFor(const Size(390, 844));
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await tester.pumpWidget(
+      app(
+        child: ChildProfile('Dara', Avatar.bird, 3, Companion.luna),
+        count: 1,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.pick('Mulai kuis');
+    await tester.pick('8 jeruk');
+    await tester.pick('Lihat hasil');
+    final art = tester
+        .widgetList<IllustrationAsset>(find.byType(IllustrationAsset))
+        .map((asset) => asset.asset);
+    expect(
+      art,
+      containsAll([
+        'characters/beru-ready',
+        'characters/luna-ready',
+        'objects/medal',
+      ]),
+    );
+    expect(art, isNot(contains('objects/sunbeams')));
+    expect(find.text('Kembali ke peta').hitTestable(), findsOneWidget);
+  });
   testWidgets(
     'a renamed child keeps earned XP while a sibling starts a separate record',
     (tester) async {
