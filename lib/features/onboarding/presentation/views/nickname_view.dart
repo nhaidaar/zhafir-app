@@ -8,14 +8,14 @@ import 'package:zhafir/core/utils/screen_size.dart';
 import 'package:zhafir/shared/models/child_profile.dart';
 import 'package:zhafir/shared/widgets/app_icon.dart';
 import 'package:zhafir/shared/widgets/heading.dart';
+import 'package:zhafir/shared/widgets/illustration_asset.dart';
 import 'package:zhafir/shared/widgets/info_card.dart';
+import 'package:zhafir/shared/widgets/learning_scaffold.dart';
+import 'package:zhafir/shared/widgets/meadow_illustration.dart';
 import 'package:zhafir/shared/widgets/primary_action.dart';
+import 'package:zhafir/shared/widgets/profile_visuals.dart';
 
 import '../view_models/profiles_state.dart';
-import '../widgets/meadow_illustration.dart';
-import '../widgets/onboarding_art.dart';
-import '../widgets/onboarding_scaffold.dart';
-import '../widgets/profile_visuals.dart';
 
 class NicknameView extends StatefulWidget {
   const NicknameView({super.key, required this.profile, required this.onNext});
@@ -102,7 +102,7 @@ class _NicknameViewState extends State<NicknameView> {
         width: _error == null ? 1 : 2,
       ),
     );
-    return OnboardingScaffold(
+    return LearningScaffold(
       label: _editing ? 'Orang tua' : 'Nama anak',
       step: _editing ? null : 1,
       sections: [
@@ -309,7 +309,7 @@ class _NameIntro extends StatelessWidget {
                   height: 212,
                   children: [
                     const Art('characters/beru-wave', 19, 20, 186),
-                    if (!OnboardingArt.animationsEnabled(context))
+                    if (!IllustrationAsset.animationsEnabled(context))
                       const Art('objects/wave-marks', 35, 78, 24),
                     const Art('objects/sparkle', 249, 113, 26),
                     Positioned(

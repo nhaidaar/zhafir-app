@@ -3,8 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zhafir/core/theme/app_colors.dart';
-
-import 'onboarding_art.dart';
+import 'package:zhafir/shared/widgets/illustration_asset.dart';
 
 /// Positions are local to the illustration, independent of the screen size.
 class MeadowIllustration extends StatelessWidget {
@@ -108,6 +107,10 @@ class Art extends StatelessWidget {
   final String asset;
   final double x, y, width;
   @override
-  Widget build(BuildContext context) =>
-      Positioned(left: x, top: y, width: width, child: OnboardingArt(asset));
+  Widget build(BuildContext context) => Positioned(
+    left: x,
+    top: y,
+    width: width,
+    child: IllustrationAsset(asset),
+  );
 }

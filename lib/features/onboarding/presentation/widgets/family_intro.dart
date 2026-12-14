@@ -5,8 +5,7 @@ import 'package:zhafir/core/theme/app_theme.dart';
 import 'package:zhafir/core/utils/screen_size.dart';
 import 'package:zhafir/shared/widgets/app_icon.dart';
 import 'package:zhafir/shared/widgets/heading.dart';
-
-import 'meadow_illustration.dart';
+import 'package:zhafir/shared/widgets/meadow_illustration.dart';
 
 class FamilyIntro extends StatelessWidget {
   const FamilyIntro({
