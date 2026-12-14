@@ -2,13 +2,22 @@
 
 Zhafir is an Indonesian learning adventure for children aged 6–12. The Flutter app targets Android and iOS phones and tablets. Both platforms use `com.nhaidaar.zhafir`.
 
-This offline preview runs from [Selamat datang](https://www.figma.com/design/Z1qNlKUv5LuWaCrTjK921B/Zhafir?node-id=159-85345) through [Perjalananku](https://www.figma.com/design/Z1qNlKUv5LuWaCrTjK921B/Zhafir?node-id=159-89089). Parent access and consent are simulated. The app makes no backend requests and keeps profiles in memory until restart. Use sample names.
+This preview runs from [Selamat datang](https://www.figma.com/design/Z1qNlKUv5LuWaCrTjK921B/Zhafir?node-id=159-85345) through the first level’s lesson and practice. Parent access and consent are simulated. The app uses bundled content and makes no backend requests. Restarting clears profile changes, saved levels and lesson progress. Use sample names.
 
 1. Choose **Mulai bersama** → **Lanjutkan masuk** to review consent. After **Saya setuju**, enter a nickname of up to 12 letters and spaces, pick an avatar and choose a grade.
 2. Alternatively, choose **Sudah punya akun** → **Lanjutkan masuk** to pick Dara, Bima or another saved child. Use the settings button to rename a child or **Tambah profil** to add one.
 3. Review the profile, hand the device to the child and choose Rubi, Bilu or Luna. **Simpan teman** saves the selection for that child. **Selesai** opens subject selection.
-4. Choose a subject or open **Perjalananku** to revisit the child's latest selection. The [local catalog](assets/data/subjects.json) uses route IDs and first-level titles from the [curriculum sample](docs/samples/kurikulum-sd.json). Grades 3–6 also offer **Alam** and **Sejarah** under **IPAS**.
-5. The journey card previews level 1 with zero XP. **Lanjutkan** opens a preview dialog and **Level tersimpan** shows the empty state. Maps, downloads and lesson progress are outside this preview.
+4. Choose a subject or open [**Perjalananku**](https://www.figma.com/design/Z1qNlKUv5LuWaCrTjK921B/Zhafir?node-id=159-89089) to revisit the child's latest selection. The [local catalog](assets/data/subjects.json) uses route IDs and first-level titles from the [curriculum sample](docs/samples/kurikulum-sd.json). Grades 3–6 also offer **Alam** and **Sejarah** under **IPAS**.
+5. Tap **Lanjutkan** to open the adventure map. Choose **Mulai level 1** or select the first level in **Daftar level**. Small screens and enlarged text can open the list directly.
+6. Tap **Mulai belajar** to prepare the level automatically. Read **Materi**, then choose **Lihat contoh** → **Coba latihan**. Pause and choose **Simpan dan keluar** to resume later in the same session.
+7. For a counting exercise, choose Dara → **Matematika** → **Kebun jeruk**. Tap each basket, then **Pilih jawaban**. After a mistake, choose **Coba lagi** or **Baca materi**. After a correct answer, choose **Kembali ke peta** or **Coba sekali lagi**.
+
+Only level 1 of each path is playable. Quiz and XP labels preview future rewards. Practice gives feedback without awarding XP or unlocking the next level.
+
+## Try the download simulation
+
+- Open **Level tersimpan** from subject selection or **Perjalananku** to revisit prepared levels. Each child and grade has a simulated 10 MB allowance. Two 4 MB levels fit. Try a third path to see **Ruang unduhan**, then choose **Kelola unduhan**, remove a level and retry. Removing a download preserves lesson progress.
+- In debug builds, tap the signal icon on **Perjalananku** or **Persiapan** to simulate losing internet. A new download waits while saved levels remain available. Tap the icon again to simulate reconnecting and resume preparation. The connection, storage and sync indicators are simulated in memory.
 
 ## Run
 
@@ -25,22 +34,26 @@ Replace `<device-id>` with an ID from `flutter devices`. With one connected devi
 
 ## Feature-first architecture
 
-[main.dart](lib/main.dart) registers the font license and starts [ZhafirApp](lib/app/zhafir_app.dart). The app connects the Indonesian locale, [AppTheme](lib/core/theme/app_theme.dart) and [onboarding routes](lib/core/routes/onboarding_routes.dart) through `go_router`.
+[main.dart](lib/main.dart) registers the font license and starts [ZhafirApp](lib/app/zhafir_app.dart). The app connects the Indonesian locale, [AppTheme](lib/core/theme/app_theme.dart) and `go_router` with [onboarding](lib/core/routes/onboarding_routes.dart) and [learning routes](lib/core/routes/subject_routes.dart).
 
 Features own their presentation, business rules and data access. Onboarding currently needs only presentation.
 
 | Folder | Responsibility |
 | --- | --- |
-| [Shared models](lib/shared/models/) | Immutable child profiles and avatar and companion identifiers |
-| [Shared widgets](lib/shared/widgets/) | Buttons, cards, grids, headings and icons |
+| [Shared models](lib/shared/models/) | Child profiles, study paths, levels and lesson content |
+| [Shared widgets](lib/shared/widgets/) | Buttons, cards, grids, headings, icons and lesson pause controls |
 | [Shared services](lib/shared/services/) | Font license registration |
 | [Onboarding views](lib/features/onboarding/presentation/views/) | Parent and child screens |
 | [View models](lib/features/onboarding/presentation/view_models/) | Riverpod controllers, generated providers, saved state and editable drafts |
-| [Routes](lib/core/routes/) | App router, transitions and missing-draft redirects |
-| [Subjects](lib/features/subjects/) | Local catalog, subject and topic choices, and the journey preview |
+| [Routes](lib/core/routes/) | App router, transitions and route argument checks |
+| [Subjects](lib/features/subjects/) | Local catalog, subject and topic choices, and Perjalananku |
+| [Adventure](lib/features/adventure/) | Map, level list, locked levels and level details |
+| [Downloads](lib/features/downloads/) | Simulated preparation, connectivity, saved levels and storage management |
+| [Lessons](lib/features/lessons/) | Illustrated material, examples and per-child lesson and practice state |
+| [Practice](lib/features/practice/) | Counting, answer choices, feedback and retries |
 | [Feature widgets](lib/features/onboarding/presentation/widgets/) | Family illustrations and avatar cards |
 
-The root Riverpod `ProviderScope` keeps profiles available across routes. Regenerate `profiles_controller.g.dart` with `dart run build_runner build` after editing the annotated [controller](lib/features/onboarding/presentation/view_models/profiles_controller.dart). Tests cover [onboarding routes](test/core/routes/), [views](test/features/onboarding/presentation/views/) and [bundled assets](test/core/theme/assets_test.dart).
+The root Riverpod `ProviderScope` keeps profiles, saved levels and lesson progress available across routes. Regenerate `profiles_controller.g.dart` with `dart run build_runner build` after editing the annotated [controller](lib/features/onboarding/presentation/view_models/profiles_controller.dart). Tests cover [navigation](test/core/routes/), [feature behavior](test/features/) and [bundled assets](test/core/theme/assets_test.dart).
 
 See [AGENTS.md](AGENTS.md) for dependency rules and [CONTEXT.md](CONTEXT.md) for Indonesian product terms.
 

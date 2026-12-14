@@ -173,6 +173,10 @@ class _AdventureViewState extends State<AdventureView> {
                   right: 12,
                   top: 37,
                   child: Card(
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    elevation: 0,
                     color: AppColors.surface,
                     child: Padding(
                       padding: const EdgeInsets.all(12),
@@ -272,9 +276,10 @@ class _AdventureViewState extends State<AdventureView> {
                             AppColors.reward,
                           ),
                           pill(
-                            '★  ${level.xp} XP',
+                            '${level.xp} XP',
                             AppColors.honey,
                             AppColors.amber,
+                            icon: 'star',
                           ),
                         ],
                       ),
@@ -456,15 +461,24 @@ class _AdventureViewState extends State<AdventureView> {
     );
   }
 
-  Widget pill(String title, Color background, Color color) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-    decoration: ShapeDecoration(
-      shape: const StadiumBorder(),
-      color: background,
-    ),
-    child: Text(
-      title,
-      style: Theme.of(context).textTheme.labelMedium!.copyWith(color: color),
-    ),
-  );
+  Widget pill(String title, Color background, Color color, {String? icon}) =>
+      Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: ShapeDecoration(
+          shape: const StadiumBorder(),
+          color: background,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 6,
+          children: [
+            if (icon != null) AppIcon(icon, size: 18, color: color),
+            Text(
+              title,
+              style: Theme.of(context).textTheme.labelMedium!
+                  .copyWith(color: color),
+            ),
+          ],
+        ),
+      );
 }

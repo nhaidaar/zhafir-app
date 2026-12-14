@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:zhafir/app/zhafir_app.dart';
 import 'package:zhafir/core/routes/subject_routes.dart';
 import 'package:zhafir/features/subjects/data/subject_catalog.dart';
+import 'package:zhafir/shared/models/child_profile.dart';
 import 'package:zhafir/shared/models/study_path.dart';
 
 late List<StudyPath> catalog;
@@ -365,6 +366,7 @@ void main() {
     await tester.tapLabel('Semua pelajaran');
     await tester.tapLabel('Matematika');
     expect(find.text('Kebun jeruk'), findsOneWidget);
+    expect(find.text('Level 1  ·  Materi'), findsOneWidget);
     await tester.tapLabel('Level tersimpan');
     expect(find.text('Belum ada level tersimpan'), findsOneWidget);
     await tester.backOne();
@@ -375,6 +377,74 @@ void main() {
     await tester.tapLabel('Perjalananku');
     expect(find.text('Bilu'), findsOneWidget);
     expect(find.text('Kebun jeruk'), findsOneWidget);
+  });
+
+  testWidgets('counting practice resumes offline and exits to its origin', (
+    tester,
+  ) async {
+    await tester.launch();
+    for (final action in [
+      'Sudah punya akun',
+      'Lanjutkan masuk',
+      'Dara',
+      'Aku siap!',
+      'Simpan teman',
+      'Selesai',
+      'Matematika',
+      'Lanjutkan',
+      'Mulai level 1',
+      'Mulai belajar',
+      'Lihat contoh',
+      'Coba latihan',
+      '1',
+    ]) {
+      await tester.tapLabel(action);
+    }
+    expect(find.text('2 jeruk'), findsOneWidget);
+    await tester.backOne();
+    await tester.tapLabel('Simpan dan keluar');
+    await tester.backOne();
+    expect(find.text('Level 1  ·  Latihan'), findsOneWidget);
+    final signal = find.byTooltip('Simulasikan tanpa internet');
+    await tester.ensureVisible(signal);
+    await tester.pumpAndSettle();
+    await tester.tap(signal);
+    await tester.pumpAndSettle();
+    await tester.tapLabel('Level tersimpan');
+    await tester.tapLabel('Kebun jeruk');
+    expect(find.text('2 jeruk'), findsOneWidget);
+    for (final action in [
+      '2',
+      '3',
+      'Pilih jawaban',
+      '8 jeruk',
+      'Baca materi',
+      'Lihat contoh',
+      'Coba latihan',
+      '6 jeruk',
+    ]) {
+      await tester.tapLabel(action);
+    }
+    expect(find.text('Latihan selesai!'), findsOneWidget);
+    await tester.tapLabel('Coba sekali lagi');
+    expect(find.text('0 jeruk'), findsOneWidget);
+    for (final action in [
+      '1',
+      '2',
+      '3',
+      'Pilih jawaban',
+      '6 jeruk',
+      'Kembali ke level tersimpan',
+    ]) {
+      await tester.tapLabel(action);
+    }
+    expect(find.byTooltip('Kelola unduhan'), findsOneWidget);
+    await tester.backOne();
+    await tester.tapLabel('Lanjutkan');
+    await tester.tapLabel('Mulai level 1');
+    await tester.tapLabel('Lanjut belajar');
+    await tester.tapLabel('Kembali ke peta');
+    expect(find.byTooltip('Daftar level'), findsOneWidget);
   });
 
   testWidgets('a prepared level can be reopened offline and removed', (
@@ -395,8 +465,9 @@ void main() {
     ]) {
       await tester.tapLabel(action);
     }
-    expect(find.text('Tersimpan di perangkat'), findsOneWidget);
+    await tester.tapLabel('Lihat contoh');
     await tester.backOne();
+    await tester.tapLabel('Simpan dan keluar');
     await tester.backOne();
     await tester.ensureVisible(find.byTooltip('Simulasikan tanpa internet'));
     await tester.pumpAndSettle();
@@ -405,8 +476,9 @@ void main() {
     expect(find.text('Kamu tetap bisa belajar dan ikut kuis.'), findsOneWidget);
     await tester.tapLabel('Level tersimpan');
     await tester.tapLabel('Jeruk bertambah');
-    expect(find.text('Tersimpan di perangkat'), findsOneWidget);
+    expect(find.text('Materi 2 dari 2'), findsOneWidget);
     await tester.backOne();
+    await tester.tapLabel('Simpan dan keluar');
     await tester.ensureVisible(find.byTooltip('Kelola unduhan'));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Kelola unduhan'));
@@ -650,6 +722,24 @@ void main() {
     router.go('/companion');
     await tester.pumpAndSettle();
     expect(find.text('Mulai bersama'), findsOneWidget);
+  });
+
+  testWidgets('locked levels cannot open through a direct route', (
+    tester,
+  ) async {
+    await tester.launch();
+    final router = GoRouter.of(tester.element(find.text('Mulai bersama')));
+    final game = (
+      child: ChildProfile('Dara', Avatar.earth, 3),
+      path: catalog.firstWhere(
+        (p) => p.grades.contains(3) && p.levels.length > 1,
+      ),
+    );
+    for (final route in ['/level', '/download', '/lesson']) {
+      router.go(route, extra: (game: game, number: 2));
+      await tester.pumpAndSettle();
+      expect(find.text('Mulai bersama'), findsOneWidget);
+    }
   });
 
   testWidgets('a direct family link still opens parent access first', (

@@ -6,14 +6,17 @@ import 'package:zhafir/features/adventure/presentation/views/adventure_view.dart
 import 'package:zhafir/features/adventure/presentation/views/level_details_view.dart';
 import 'package:zhafir/features/downloads/presentation/views/download_view.dart';
 import 'package:zhafir/features/downloads/presentation/views/saved_levels_view.dart';
-import 'package:zhafir/shared/models/child_profile.dart';
+import 'package:zhafir/features/lessons/presentation/view_models/lesson_controller.dart';
+import 'package:zhafir/features/lessons/presentation/views/lesson_view.dart';
 import 'package:zhafir/features/onboarding/presentation/view_models/profiles_controller.dart';
 import 'package:zhafir/features/onboarding/presentation/view_models/profiles_state.dart';
+import 'package:zhafir/features/practice/presentation/views/practice_view.dart';
 import 'package:zhafir/features/subjects/data/subject_catalog.dart';
-import 'package:zhafir/shared/models/study_path.dart';
 import 'package:zhafir/features/subjects/presentation/views/journey_view.dart';
 import 'package:zhafir/features/subjects/presentation/views/subjects_view.dart';
 import 'package:zhafir/features/subjects/presentation/views/topics_view.dart';
+import 'package:zhafir/shared/models/child_profile.dart';
+import 'package:zhafir/shared/models/study_path.dart';
 import 'package:zhafir/shared/widgets/learning_scaffold.dart';
 import 'package:zhafir/shared/widgets/primary_action.dart';
 
@@ -26,7 +29,9 @@ typedef LevelArgs = ({Adventure game, int number});
 String? _validateLevel(BuildContext context, GoRouterState state) =>
     switch (state.extra) {
       (:final Adventure game, :final int number)
-          when number > 0 && number <= game.path.levels.length =>
+          when number == 1 &&
+              game.path.levels.isNotEmpty &&
+              game.path.grades.contains(game.child.grade) =>
         null,
       _ => '/',
     };
@@ -36,8 +41,10 @@ final subjectRoutes = [
     redirect: (_, s) => s.extra is ChildProfile ? null : '/',
     builder: (context, s) => SavedLevelsView(
       profile: s.extra as ChildProfile,
-      onOpen: (game, number) =>
-          context.push('/level', extra: (game: game, number: number)),
+      onOpen: (game, number) => context.push(
+        '/lesson?from=saved',
+        extra: (game: game, number: number),
+      ),
     ),
   ),
   GoRoute(
@@ -54,9 +61,38 @@ final subjectRoutes = [
       return DownloadView(
         game: args.game,
         number: args.number,
-        onReady: () => context.pop(),
+        onReady: () => context.pushReplacement('/lesson', extra: args),
       );
     },
+  ),
+  GoRoute(
+    path: 'lesson',
+    redirect: _validateLevel,
+    builder: (_, s) => Consumer(
+      builder: (context, ref, _) {
+        final (:game, :number) = s.extra as LevelArgs;
+        final provider = lessonProvider(game, number);
+        final practice = ref.watch(provider.select((state) => state.practice));
+        final save = ref.read(provider.notifier).save;
+        if (practice) {
+          return PracticeView(
+            game: game,
+            number: number,
+            exitLabel: s.uri.queryParameters['from'] == 'saved'
+                ? 'Kembali ke level tersimpan'
+                : 'Kembali ke peta',
+            onExit: () => context.pop(),
+            onReadMaterial: () => save(practice: false, example: false),
+          );
+        }
+        return LessonView(
+          game: game,
+          number: number,
+          onExit: () => context.pop(),
+          onPractice: () => save(practice: true),
+        );
+      },
+    ),
   ),
   GoRoute(
     path: 'level',
@@ -139,7 +175,12 @@ final subjectRoutes = [
   ),
   GoRoute(
     path: 'journey',
-    redirect: (_, state) => state.extra is _Journey ? null : '/',
+    redirect: (_, state) => switch (state.extra) {
+      (draft: ProfileDraft(saved: != null), :final StudyPath path)
+          when path.levels.isNotEmpty =>
+        null,
+      _ => '/',
+    },
     builder: (context, state) {
       final data = state.extra as _Journey;
       return JourneyView(
