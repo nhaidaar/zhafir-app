@@ -1,0 +1,111 @@
+import 'package:flutter/widgets.dart';
+import 'package:go_router/go_router.dart';
+import 'package:zhafir/core/routes/subject_routes.dart';
+
+import '../../features/onboarding/presentation/view_models/profiles_state.dart';
+import '../../features/onboarding/presentation/views/avatar_view.dart';
+import '../../features/onboarding/presentation/views/companion_view.dart';
+import '../../features/onboarding/presentation/views/consent_view.dart';
+import '../../features/onboarding/presentation/views/grade_view.dart';
+import '../../features/onboarding/presentation/views/handoff_view.dart';
+import '../../features/onboarding/presentation/views/nickname_view.dart';
+import '../../features/onboarding/presentation/views/parent_access_view.dart';
+import '../../features/onboarding/presentation/views/parent_notice_view.dart';
+import '../../features/onboarding/presentation/views/profiles_view.dart';
+import '../../features/onboarding/presentation/views/welcome_view.dart';
+
+const _returningParent = '/parent?returning=true';
+
+final onboardingRoutes = [
+  GoRoute(
+    path: '/',
+    builder: (context, _) => WelcomeView(
+      onStart: ({required returning}) =>
+          context.push(returning ? _returningParent : '/parent'),
+    ),
+    routes: [
+      ...subjectRoutes,
+      GoRoute(
+        path: 'parent',
+        builder: (context, state) => ParentAccessView(
+          onContinue: () => context.push(
+            state.uri.queryParameters['returning'] == 'true'
+                ? '/profiles'
+                : '/consent',
+            extra: true,
+          ),
+        ),
+      ),
+      GoRoute(
+        path: 'help',
+        builder: (_, _) => const ParentNoticeView(declined: false),
+      ),
+      GoRoute(
+        path: 'declined',
+        builder: (_, _) => const ParentNoticeView(declined: true),
+      ),
+      GoRoute(
+        path: 'profiles',
+        redirect: (_, state) => state.extra == true ? null : _returningParent,
+        builder: (context, _) => ProfilesView(
+          onAdd: () => context.push<void>('/consent', extra: true),
+          onSelect: (draft) => context.push<void>('/handoff', extra: draft),
+        ),
+      ),
+      GoRoute(
+        path: 'consent',
+        redirect: (_, state) => state.extra == true ? null : '/parent',
+        builder: (context, _) => ConsentView(
+          onAgree: () => context.push('/nickname', extra: ProfileDraft()),
+        ),
+      ),
+      _profileRoute(
+        'nickname',
+        (context, draft) => NicknameView(
+          profile: draft,
+          onNext: () => context.push<void>('/avatar', extra: draft),
+        ),
+      ),
+      _profileRoute(
+        'edit-name',
+        (_, draft) => NicknameView(profile: draft, onNext: null),
+      ),
+      _profileRoute(
+        'avatar',
+        (context, draft) => AvatarView(
+          onChoose: (avatar) {
+            draft.avatar = avatar;
+            context.push('/grade', extra: draft);
+          },
+        ),
+      ),
+      _profileRoute(
+        'grade',
+        (context, draft) => GradeView(
+          onChoose: (grade) {
+            draft.grade = grade;
+            context.push('/handoff', extra: draft);
+          },
+        ),
+      ),
+      _profileRoute(
+        'handoff',
+        (context, draft) => HandoffView(
+          profile: draft,
+          onReady: () => context.push('/companion', extra: draft),
+        ),
+      ),
+      _profileRoute('companion', (_, draft) => CompanionView(profile: draft)),
+    ],
+  ),
+];
+
+// Drafts stay in memory so a child's name never appears in a URL.
+GoRoute _profileRoute(
+  String path,
+  Widget Function(BuildContext, ProfileDraft) build,
+) => GoRoute(
+  path: path,
+  redirect: (_, state) => state.extra is ProfileDraft ? null : '/',
+  builder: (context, state) => build(context, state.extra as ProfileDraft),
+);
