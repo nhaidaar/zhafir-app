@@ -2,11 +2,13 @@
 
 Zhafir is an Indonesian learning adventure for children aged 6–12. The Flutter app targets Android and iOS phones and tablets. Both platforms use `com.nhaidaar.zhafir`.
 
-This offline preview runs from [Selamat datang](https://www.figma.com/design/Z1qNlKUv5LuWaCrTjK921B/Zhafir?node-id=159-85345) through [Pilih teman](https://www.figma.com/design/Z1qNlKUv5LuWaCrTjK921B/Zhafir?node-id=159-87536). Parent access and consent are simulated. The app makes no backend requests and keeps profiles in memory until restart. Use sample names.
+This offline preview runs from [Selamat datang](https://www.figma.com/design/Z1qNlKUv5LuWaCrTjK921B/Zhafir?node-id=159-85345) through [Perjalananku](https://www.figma.com/design/Z1qNlKUv5LuWaCrTjK921B/Zhafir?node-id=159-89089). Parent access and consent are simulated. The app makes no backend requests and keeps profiles in memory until restart. Use sample names.
 
 1. Choose **Mulai bersama** → **Lanjutkan masuk** to review consent. After **Saya setuju**, enter a nickname of up to 12 letters and spaces, pick an avatar and choose a grade.
 2. Alternatively, choose **Sudah punya akun** → **Lanjutkan masuk** to pick Dara, Bima or another saved child. Use the settings button to rename a child or **Tambah profil** to add one.
-3. Review the profile, hand the device to the child and choose Rubi, Bilu or Luna. **Simpan teman** saves the selection for that child. **Selesai** returns to the welcome screen. Subjects and adventure maps are outside this preview.
+3. Review the profile, hand the device to the child and choose Rubi, Bilu or Luna. **Simpan teman** saves the selection for that child. **Selesai** opens subject selection.
+4. Choose a subject or open **Perjalananku** to revisit the child's latest selection. The [local catalog](assets/data/subjects.json) uses route IDs and first-level titles from the [curriculum sample](docs/samples/kurikulum-sd.json). Grades 3–6 also offer **Alam** and **Sejarah** under **IPAS**.
+5. The journey card previews level 1 with zero XP. **Lanjutkan** opens a preview dialog and **Level tersimpan** shows the empty state. Maps, downloads and lesson progress are outside this preview.
 
 ## Run
 
@@ -35,7 +37,8 @@ Features own their presentation, business rules and data access. Onboarding curr
 | [Onboarding views](lib/features/onboarding/presentation/views/) | Parent and child screens |
 | [View models](lib/features/onboarding/presentation/view_models/) | Riverpod controllers, generated providers, saved state and editable drafts |
 | [Routes](lib/core/routes/) | App router, transitions and missing-draft redirects |
-| [Feature widgets](lib/features/onboarding/presentation/widgets/) | Onboarding layout, illustrations and visual extensions |
+| [Subjects](lib/features/subjects/) | Local catalog, subject and topic choices, and the journey preview |
+| [Feature widgets](lib/features/onboarding/presentation/widgets/) | Family illustrations and avatar cards |
 
 The root Riverpod `ProviderScope` keeps profiles available across routes. Regenerate `profiles_controller.g.dart` with `dart run build_runner build` after editing the annotated [controller](lib/features/onboarding/presentation/view_models/profiles_controller.dart). Tests cover [onboarding routes](test/core/routes/), [views](test/features/onboarding/presentation/views/) and [bundled assets](test/core/theme/assets_test.dart).
 

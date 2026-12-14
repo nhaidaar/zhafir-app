@@ -27,6 +27,7 @@ flutter:
   assets:
     - assets/branding/
     - assets/characters/
+    - assets/data/subjects.json
     - assets/fonts/OFL.txt
     - assets/icons/
     - assets/levels/

@@ -3,16 +3,16 @@ import 'package:material_ui/material_ui.dart';
 import 'package:zhafir/core/theme/app_colors.dart';
 import 'package:zhafir/core/theme/app_layout.dart';
 import 'package:zhafir/shared/widgets/info_card.dart';
+import 'package:zhafir/shared/widgets/learning_scaffold.dart';
 import 'package:zhafir/shared/widgets/primary_action.dart';
 
 import '../widgets/family_intro.dart';
-import '../widgets/onboarding_scaffold.dart';
 
 class ParentNoticeView extends StatelessWidget {
   const ParentNoticeView({super.key, required this.declined});
   final bool declined;
   @override
-  Widget build(BuildContext context) => OnboardingScaffold(
+  Widget build(BuildContext context) => LearningScaffold(
     label: declined ? 'Orang tua' : 'Akses akun',
     sections: [
       if (declined) ...[

@@ -5,9 +5,8 @@ import 'package:zhafir/core/theme/app_layout.dart';
 import 'package:zhafir/core/utils/screen_size.dart';
 import 'package:zhafir/shared/models/child_profile.dart';
 import 'package:zhafir/shared/widgets/choice_card.dart';
-
-import 'meadow_illustration.dart';
-import 'profile_visuals.dart';
+import 'package:zhafir/shared/widgets/meadow_illustration.dart';
+import 'package:zhafir/shared/widgets/profile_visuals.dart';
 
 class AvatarCard extends StatelessWidget {
   const AvatarCard({

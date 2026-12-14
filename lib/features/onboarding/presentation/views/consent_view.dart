@@ -4,16 +4,15 @@ import 'package:zhafir/core/theme/app_colors.dart';
 import 'package:zhafir/core/theme/app_layout.dart';
 import 'package:zhafir/shared/widgets/app_icon.dart';
 import 'package:zhafir/shared/widgets/heading.dart';
+import 'package:zhafir/shared/widgets/learning_scaffold.dart';
 import 'package:zhafir/shared/widgets/primary_action.dart';
-
-import '../widgets/onboarding_scaffold.dart';
 
 class ConsentView extends StatelessWidget {
   const ConsentView({super.key, required this.onAgree});
   final VoidCallback onAgree;
 
   @override
-  Widget build(BuildContext context) => OnboardingScaffold(
+  Widget build(BuildContext context) => LearningScaffold(
     label: 'Orang tua',
     sections: [
       const Heading(

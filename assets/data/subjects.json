@@ -1,0 +1,148 @@
+[
+  {
+    "id": "a-mtk",
+    "grades": [
+      1,
+      2
+    ],
+    "subject": "Matematika",
+    "art": "sempoa",
+    "firstLevel": "Jeruk bertambah"
+  },
+  {
+    "id": "a-bhs",
+    "grades": [
+      1,
+      2
+    ],
+    "subject": "Bahasa Indonesia",
+    "art": "cerita",
+    "firstLevel": "Kiki si burung"
+  },
+  {
+    "id": "a-pkn",
+    "grades": [
+      1,
+      2
+    ],
+    "subject": "Pancasila",
+    "art": "merah-putih",
+    "firstLevel": "Rumah rapi"
+  },
+  {
+    "id": "b-mtk",
+    "grades": [
+      3,
+      4
+    ],
+    "subject": "Matematika",
+    "art": "sempoa",
+    "firstLevel": "Kebun jeruk"
+  },
+  {
+    "id": "b-bhs",
+    "grades": [
+      3,
+      4
+    ],
+    "subject": "Bahasa Indonesia",
+    "art": "cerita",
+    "firstLevel": "Sepeda Raka"
+  },
+  {
+    "id": "b-pkn",
+    "grades": [
+      3,
+      4
+    ],
+    "subject": "Pancasila",
+    "art": "merah-putih",
+    "firstLevel": "Hak di sekolah"
+  },
+  {
+    "id": "b-alam",
+    "grades": [
+      3,
+      4
+    ],
+    "subject": "IPAS",
+    "art": "globe",
+    "firstLevel": "Es yang mencair",
+    "topic": "Alam",
+    "description": "Benda dan peristiwa alam",
+    "left": "es-batu",
+    "right": "rotasi"
+  },
+  {
+    "id": "b-sjr",
+    "grades": [
+      3,
+      4
+    ],
+    "subject": "IPAS",
+    "art": "globe",
+    "firstLevel": "Foto kampung",
+    "topic": "Sejarah",
+    "description": "Kisah dari masa lalu",
+    "left": "sekolah",
+    "right": "surat"
+  },
+  {
+    "id": "c-mtk",
+    "grades": [
+      5,
+      6
+    ],
+    "subject": "Matematika",
+    "art": "sempoa",
+    "firstLevel": "Kue lapis"
+  },
+  {
+    "id": "c-bhs",
+    "grades": [
+      5,
+      6
+    ],
+    "subject": "Bahasa Indonesia",
+    "art": "cerita",
+    "firstLevel": "Surat untuk Nara"
+  },
+  {
+    "id": "c-pkn",
+    "grades": [
+      5,
+      6
+    ],
+    "subject": "Pancasila",
+    "art": "merah-putih",
+    "firstLevel": "Musyawarah"
+  },
+  {
+    "id": "c-alam",
+    "grades": [
+      5,
+      6
+    ],
+    "subject": "IPAS",
+    "art": "globe",
+    "firstLevel": "Siang dan malam",
+    "topic": "Alam",
+    "description": "Benda dan peristiwa alam",
+    "left": "es-batu",
+    "right": "rotasi"
+  },
+  {
+    "id": "c-sjr",
+    "grades": [
+      5,
+      6
+    ],
+    "subject": "IPAS",
+    "art": "globe",
+    "firstLevel": "Surat Kartini",
+    "topic": "Sejarah",
+    "description": "Kisah dari masa lalu",
+    "left": "sekolah",
+    "right": "surat"
+  }
+]

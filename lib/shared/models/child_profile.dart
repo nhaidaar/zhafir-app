@@ -8,9 +8,11 @@ class ChildProfile {
     this.avatar,
     this.grade, [
     this.companion = Companion.rubi,
+    this.pathId,
   ]);
   final String name;
   final Avatar avatar;
   final int grade;
   final Companion companion;
+  final String? pathId;
 }

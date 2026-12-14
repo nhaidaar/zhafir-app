@@ -7,13 +7,13 @@ import 'package:zhafir/shared/widgets/app_icon.dart';
 import 'package:zhafir/shared/widgets/choice_card.dart';
 import 'package:zhafir/shared/widgets/choice_grid.dart';
 import 'package:zhafir/shared/widgets/heading.dart';
+import 'package:zhafir/shared/widgets/learning_scaffold.dart';
+import 'package:zhafir/shared/widgets/meadow_illustration.dart';
 import 'package:zhafir/shared/widgets/round_action.dart';
 
 import '../view_models/profiles_controller.dart';
 import '../view_models/profiles_state.dart';
 import '../widgets/avatar_card.dart';
-import '../widgets/meadow_illustration.dart';
-import '../widgets/onboarding_scaffold.dart';
 import 'nickname_view.dart';
 
 class ProfilesView extends ConsumerStatefulWidget {
@@ -47,7 +47,7 @@ class _ProfilesViewState extends ConsumerState<ProfilesView> {
   Widget build(BuildContext context) {
     final profiles = ref.watch(profilesControllerProvider).profiles;
     final text = Theme.of(context).textTheme;
-    return OnboardingScaffold(
+    return LearningScaffold(
       label: 'Keluarga',
       trailing: RoundAction(
         label: _editing ? 'Selesai mengatur profil' : 'Kelola profil',

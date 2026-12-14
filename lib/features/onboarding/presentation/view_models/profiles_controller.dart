@@ -13,13 +13,14 @@ class ProfilesController extends _$ProfilesController {
     ChildProfile('Bima', Avatar.orange, 1),
   ]);
 
-  void save(ProfileDraft draft) {
+  void save(ProfileDraft draft, {String? pathId}) {
     final previous = draft.saved;
     final next = ChildProfile(
       draft.name,
       draft.avatar,
       draft.grade,
       draft.companion,
+      pathId ?? previous?.pathId,
     );
     draft.saved = next;
     state = ProfilesState([

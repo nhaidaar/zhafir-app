@@ -5,9 +5,9 @@ import 'package:zhafir/core/utils/screen_size.dart';
 import 'package:zhafir/shared/widgets/choice_card.dart';
 import 'package:zhafir/shared/widgets/choice_grid.dart';
 import 'package:zhafir/shared/widgets/heading.dart';
+import 'package:zhafir/shared/widgets/learning_scaffold.dart';
+import 'package:zhafir/shared/widgets/meadow_illustration.dart';
 
-import '../widgets/meadow_illustration.dart';
-import '../widgets/onboarding_scaffold.dart';
 import '../widgets/setup_hint.dart';
 
 class GradeView extends StatelessWidget {
@@ -26,7 +26,7 @@ class GradeView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return OnboardingScaffold(
+    return LearningScaffold(
       label: 'Kelas anak',
       step: 3,
       sections: [

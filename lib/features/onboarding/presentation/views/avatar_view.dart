@@ -4,9 +4,9 @@ import 'package:zhafir/core/utils/screen_size.dart';
 import 'package:zhafir/shared/models/child_profile.dart';
 import 'package:zhafir/shared/widgets/choice_grid.dart';
 import 'package:zhafir/shared/widgets/heading.dart';
+import 'package:zhafir/shared/widgets/learning_scaffold.dart';
 
 import '../widgets/avatar_card.dart';
-import '../widgets/onboarding_scaffold.dart';
 import '../widgets/setup_hint.dart';
 
 class AvatarView extends StatelessWidget {
@@ -14,7 +14,7 @@ class AvatarView extends StatelessWidget {
   final ValueChanged<Avatar> onChoose;
 
   @override
-  Widget build(BuildContext context) => OnboardingScaffold(
+  Widget build(BuildContext context) => LearningScaffold(
     label: 'Avatar anak',
     step: 2,
     sections: [

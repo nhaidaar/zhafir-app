@@ -1,8 +1,14 @@
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zhafir/app/zhafir_app.dart';
+import 'package:zhafir/core/routes/subject_routes.dart';
+import 'package:zhafir/features/subjects/data/subject_catalog.dart';
+import 'package:zhafir/features/subjects/domain/study_path.dart';
+
+late List<StudyPath> catalog;
 
 extension on WidgetTester {
   Future<void> launch({
@@ -14,7 +20,12 @@ extension on WidgetTester {
     platformDispatcher.textScaleFactorTestValue = scale;
     addTearDown(view.reset);
     addTearDown(platformDispatcher.clearTextScaleFactorTestValue);
-    await pumpWidget(const ZhafirApp());
+    await pumpWidget(
+      ProviderScope(
+        overrides: [subjectCatalogProvider.overrideWith((ref) => catalog)],
+        child: const ZhafirApp(),
+      ),
+    );
     await pumpAndSettle();
   }
 
@@ -51,6 +62,7 @@ extension on WidgetTester {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() async {
+    catalog = await loadSubjectCatalog(rootBundle);
     await (FontLoader(
       'DM Sans',
     )..addFont(rootBundle.load('assets/fonts/DMSans.ttf'))).load();
@@ -221,6 +233,8 @@ void main() {
       await tester.tapLabel('Simpan teman');
       expect(find.text('Bilu siap menemanimu!'), findsOneWidget);
       await tester.tapLabel('Selesai');
+      expect(find.text('Mau belajar apa?'), findsOneWidget);
+      await tester.backOne();
       await tester.tapLabel('Sudah punya akun');
       await tester.tapLabel('Lanjutkan masuk');
       await tester.tapLabel('Naya');
@@ -324,9 +338,91 @@ void main() {
       await tester.tapLabel('Simpan teman');
       expect(find.text('Luna siap menemanimu!'), findsOneWidget);
       await tester.tapLabel('Selesai');
+      expect(find.text('Mau belajar apa?'), findsOneWidget);
+      await tester.backOne();
       expect(find.text('Mulai bersama'), findsOneWidget);
     });
   }
+
+  testWidgets('grade 3 can choose a topic, return and switch subjects', (
+    tester,
+  ) async {
+    await tester.launch();
+    await tester.tapLabel('Sudah punya akun');
+    await tester.tapLabel('Lanjutkan masuk');
+    await tester.tapLabel('Dara');
+    await tester.tapLabel('Aku siap!');
+    await tester.tapLabel('Luna');
+    await tester.tapLabel('Simpan teman');
+    await tester.tapLabel('Selesai');
+    await tester.tapLabel('IPAS');
+    await tester.tapLabel('Sejarah');
+    expect(find.text('Foto kampung'), findsOneWidget);
+    expect(find.text('Luna'), findsOneWidget);
+    await tester.tapLabel('Semua pelajaran');
+    await tester.tapLabel('Perjalananku');
+    expect(find.text('Foto kampung'), findsOneWidget);
+    await tester.tapLabel('Semua pelajaran');
+    await tester.tapLabel('Matematika');
+    expect(find.text('Kebun jeruk'), findsOneWidget);
+    await tester.tapLabel('Level tersimpan');
+    expect(find.text('Belum ada level tersimpan'), findsOneWidget);
+    await tester.backOne();
+    await tester.tapLabel('Ganti teman belajar');
+    await tester.tapLabel('Bilu');
+    await tester.tapLabel('Simpan teman');
+    await tester.tapLabel('Selesai');
+    await tester.tapLabel('Perjalananku');
+    expect(find.text('Bilu'), findsOneWidget);
+    expect(find.text('Kebun jeruk'), findsOneWidget);
+  });
+
+  testWidgets('grade 1 shows its own paths without IPAS', (tester) async {
+    await tester.launch(size: const Size(320, 568), scale: 2);
+    await tester.tapLabel('Sudah punya akun');
+    await tester.tapLabel('Lanjutkan masuk');
+    await tester.tapLabel('Bima');
+    await tester.tapLabel('Aku siap!');
+    await tester.tapLabel('Simpan teman');
+    await tester.tapLabel('Selesai');
+    expect(find.text('IPAS'), findsNothing);
+    await tester.tapLabel('Bahasa Indonesia');
+    expect(find.text('Kiki si burung'), findsOneWidget);
+  });
+
+  testWidgets(
+    'IPAS supports large tablet text, topic changes and a return to profiles',
+    (tester) async {
+      await tester.launch(size: const Size(768, 1024), scale: 2);
+      await tester.tapLabel('Sudah punya akun');
+      await tester.tapLabel('Lanjutkan masuk');
+      await tester.tapLabel('Dara');
+      await tester.tapLabel('Berikan kepada anak');
+      await tester.tapLabel('Simpan teman');
+      await tester.tapLabel('Selesai');
+      await tester.tapLabel('IPAS');
+      await tester.tapLabel('Pelajaran lain');
+      await tester.tapLabel('IPAS');
+      await tester.tapLabel('Alam');
+      expect(find.text('Es yang mencair'), findsOneWidget);
+      await tester.tapLabel('Lanjutkan');
+      expect(
+        find.textContaining('Peta petualangan belum tersedia'),
+        findsOneWidget,
+      );
+      await tester.backOne();
+      await tester.ensureVisible(find.byTooltip('Pilih profil anak'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Pilih profil anak'));
+      await tester.pumpAndSettle();
+      await tester.tapLabel('Bima');
+      await tester.tapLabel('Berikan kepada anak');
+      await tester.tapLabel('Simpan teman');
+      await tester.tapLabel('Selesai');
+      await tester.tapLabel('Perjalananku');
+      expect(find.text('Jeruk bertambah'), findsOneWidget);
+    },
+  );
 
   testWidgets('each stage has labeled controls with accessible tap targets', (
     tester,
@@ -429,6 +525,8 @@ void main() {
       await tester.tapLabel('Bilu');
       await tester.tapLabel('Simpan teman');
       await tester.tapLabel('Selesai');
+      expect(find.text('Mau belajar apa?'), findsOneWidget);
+      await tester.backOne();
       await tester.tapLabel('Sudah punya akun');
       await tester.tapLabel('Lanjutkan masuk');
       expect(find.text('Ayu'), findsOneWidget);

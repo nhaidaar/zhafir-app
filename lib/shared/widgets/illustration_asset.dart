@@ -2,8 +2,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:rive/rive.dart' as rive;
 
-class OnboardingArt extends StatelessWidget {
-  const OnboardingArt(this.asset, {super.key, this.label});
+class IllustrationAsset extends StatelessWidget {
+  const IllustrationAsset(this.asset, {super.key, this.label});
 
   final String asset;
   final String? label;
@@ -13,8 +13,11 @@ class OnboardingArt extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final stillAsset = asset.endsWith('-idle')
+        ? asset.replaceFirst('-idle', '-ready')
+        : asset;
     final still = SvgPicture.asset(
-      'assets/${asset.endsWith('-idle') ? asset.replaceFirst('-idle', '-ready') : asset}.svg',
+      'assets/$stillAsset.svg',
       excludeFromSemantics: true,
     );
     Widget art = still;

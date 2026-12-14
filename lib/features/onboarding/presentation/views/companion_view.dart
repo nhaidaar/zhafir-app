@@ -11,14 +11,14 @@ import 'package:zhafir/shared/models/child_profile.dart';
 import 'package:zhafir/shared/widgets/choice_card.dart';
 import 'package:zhafir/shared/widgets/choice_grid.dart';
 import 'package:zhafir/shared/widgets/heading.dart';
+import 'package:zhafir/shared/widgets/illustration_asset.dart';
+import 'package:zhafir/shared/widgets/learning_scaffold.dart';
+import 'package:zhafir/shared/widgets/meadow_illustration.dart';
 import 'package:zhafir/shared/widgets/primary_action.dart';
+import 'package:zhafir/shared/widgets/profile_visuals.dart';
 
 import '../view_models/profiles_controller.dart';
 import '../view_models/profiles_state.dart';
-import '../widgets/meadow_illustration.dart';
-import '../widgets/onboarding_art.dart';
-import '../widgets/onboarding_scaffold.dart';
-import '../widgets/profile_visuals.dart';
 
 class CompanionView extends ConsumerStatefulWidget {
   const CompanionView({super.key, required this.profile});
@@ -34,7 +34,7 @@ class _CompanionViewState extends ConsumerState<CompanionView> {
 
   void _confirm() {
     if (_saved) {
-      context.go('/');
+      context.go('/subjects', extra: widget.profile);
     } else {
       widget.profile.companion = _friend;
       ref.read(profilesControllerProvider.notifier).save(widget.profile);
@@ -46,7 +46,7 @@ class _CompanionViewState extends ConsumerState<CompanionView> {
   Widget build(BuildContext context) {
     final tablet = context.tablet;
     final text = Theme.of(context).textTheme;
-    return OnboardingScaffold(
+    return LearningScaffold(
       label: 'Teman belajar',
       step: tablet ? (_saved ? 2 : 1) : null,
       total: 2,
@@ -159,7 +159,7 @@ class _Greeting extends StatelessWidget {
     final compact = context.shortScreen;
     final large = MediaQuery.textScalerOf(context).scale(17) > 21;
     final asset = 'characters/${friend.name}-${saved ? 'cheer' : 'wave'}';
-    final animated = OnboardingArt.animationsEnabled(context);
+    final animated = IllustrationAsset.animationsEnabled(context);
 
     final greeting = Semantics(
       liveRegion: true,
@@ -215,7 +215,7 @@ class _Greeting extends StatelessWidget {
                               ),
                             ),
                           ),
-                        OnboardingArt(asset),
+                        IllustrationAsset(asset),
                       ],
                     ),
                   ),
