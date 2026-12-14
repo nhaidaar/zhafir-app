@@ -5,6 +5,32 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  for (final name in ['beru', 'rubi', 'bilu', 'luna']) {
+    test('$name animation is bundled as a Rive file', () async {
+      final bytes = await rootBundle.load('assets/rive/$name.riv');
+      final file = String.fromCharCodes(
+        bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes),
+      );
+      expect(file, startsWith('RIVE'));
+      for (final motion in [
+        'Idle',
+        'Welcome',
+        'Celebrate',
+        'Swing',
+        'Jump',
+        'Land',
+        'Read',
+        'Think',
+      ]) {
+        expect(
+          file.contains(motion),
+          isTrue,
+          reason: '$name is missing $motion',
+        );
+      }
+    });
+  }
+
   test(
     'all four companions have eight poses and every bundled SVG loads',
     () async {

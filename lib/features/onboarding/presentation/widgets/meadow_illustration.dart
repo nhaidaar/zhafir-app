@@ -4,6 +4,8 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zhafir/core/theme/app_colors.dart';
 
+import 'onboarding_art.dart';
+
 /// Positions are local to the illustration, independent of the screen size.
 class MeadowIllustration extends StatelessWidget {
   const MeadowIllustration({
@@ -106,10 +108,6 @@ class Art extends StatelessWidget {
   final String asset;
   final double x, y, width;
   @override
-  Widget build(BuildContext context) => Positioned(
-    left: x,
-    top: y,
-    width: width,
-    child: SvgPicture.asset('assets/$asset.svg', excludeFromSemantics: true),
-  );
+  Widget build(BuildContext context) =>
+      Positioned(left: x, top: y, width: width, child: OnboardingArt(asset));
 }

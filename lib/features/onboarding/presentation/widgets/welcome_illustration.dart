@@ -6,6 +6,8 @@ import 'package:zhafir/core/theme/app_colors.dart';
 import 'package:zhafir/core/theme/app_layout.dart';
 import 'package:zhafir/core/theme/app_theme.dart';
 
+import 'onboarding_art.dart';
+
 class WelcomeIllustration extends StatelessWidget {
   const WelcomeIllustration({
     super.key,
@@ -120,11 +122,7 @@ class _Illustration extends StatelessWidget {
           left: x(left),
           top: y(top),
           width: width * scale,
-          child: SvgPicture.asset(
-            'assets/$asset.svg',
-            semanticsLabel: label,
-            excludeFromSemantics: label == null,
-          ),
+          child: OnboardingArt(asset, label: label),
         );
 
         return Stack(
@@ -193,7 +191,8 @@ class _Illustration extends StatelessWidget {
               304,
               label: 'Beru melambaikan tangan',
             ),
-            art('objects/wave-marks', 21, 215, 43),
+            if (!OnboardingArt.animationsEnabled(context))
+              art('objects/wave-marks', 21, 215, 43),
             if (!tight) art('objects/sparkle', 318, 110, 25),
             art('objects/sparkle', 225, 248, 18),
             art('objects/sparkle', 51, 365, 24),

@@ -16,6 +16,7 @@ import 'package:zhafir/shared/widgets/primary_action.dart';
 import '../view_models/profiles_controller.dart';
 import '../view_models/profiles_state.dart';
 import '../widgets/meadow_illustration.dart';
+import '../widgets/onboarding_art.dart';
 import '../widgets/onboarding_scaffold.dart';
 import '../widgets/profile_visuals.dart';
 
@@ -157,8 +158,8 @@ class _Greeting extends StatelessWidget {
     final tablet = context.tablet;
     final compact = context.shortScreen;
     final large = MediaQuery.textScalerOf(context).scale(17) > 21;
-    final asset =
-        'assets/characters/${friend.name}-${saved ? 'cheer' : 'wave'}.svg';
+    final asset = 'characters/${friend.name}-${saved ? 'cheer' : 'wave'}';
+    final animated = OnboardingArt.animationsEnabled(context);
 
     final greeting = Semantics(
       liveRegion: true,
@@ -199,14 +200,14 @@ class _Greeting extends StatelessWidget {
                       key: ValueKey(asset),
                       children: [
                         // Bilu and the grass share the same green.
-                        if (friend == Companion.bilu)
+                        if (!animated && friend == Companion.bilu)
                           ImageFiltered(
                             imageFilter: ImageFilter.dilate(
                               radiusX: 2,
                               radiusY: 2,
                             ),
                             child: SvgPicture.asset(
-                              asset,
+                              'assets/$asset.svg',
                               excludeFromSemantics: true,
                               colorFilter: const ColorFilter.mode(
                                 AppColors.surface,
@@ -214,7 +215,7 @@ class _Greeting extends StatelessWidget {
                               ),
                             ),
                           ),
-                        SvgPicture.asset(asset, excludeFromSemantics: true),
+                        OnboardingArt(asset),
                       ],
                     ),
                   ),
@@ -231,7 +232,7 @@ class _Greeting extends StatelessWidget {
                   tablet ? 214 : 164,
                   tablet ? 30 : 24,
                 ),
-                if (!saved)
+                if (!saved && !animated)
                   Art(
                     'objects/wave-marks',
                     tablet ? 201 : 70,

@@ -13,6 +13,7 @@ import 'package:zhafir/shared/widgets/primary_action.dart';
 
 import '../view_models/profiles_state.dart';
 import '../widgets/meadow_illustration.dart';
+import '../widgets/onboarding_art.dart';
 import '../widgets/onboarding_scaffold.dart';
 import '../widgets/profile_visuals.dart';
 
@@ -308,7 +309,8 @@ class _NameIntro extends StatelessWidget {
                   height: 212,
                   children: [
                     const Art('characters/beru-wave', 19, 20, 186),
-                    const Art('objects/wave-marks', 35, 78, 24),
+                    if (!OnboardingArt.animationsEnabled(context))
+                      const Art('objects/wave-marks', 35, 78, 24),
                     const Art('objects/sparkle', 249, 113, 26),
                     Positioned(
                       left: 184,

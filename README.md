@@ -59,3 +59,15 @@ flutter build ios --debug --simulator
 ```
 
 The Android build was verified with SDK 36 and JDK 21 and 27. The iOS simulator build used Xcode 27.2 and the iOS 26.5 runtime. Android uses debug signing. Set up release signing separately before distribution.
+
+## Mascot animations
+
+Preview [Beru](docs/design/previews/beru.mp4) and [Rubi, Bilu and Luna](docs/design/previews/companions.mp4). Each [layered Rive scene](docs/design/rive/) has three state machines on its main artboard. `Welcome` plays Wave and `Celebrate` plays Cheer. Both settle into Idle, which can also play on its own. Five additional artboards each have a state machine with the same name. [Preview Swing, Jump, Land, Read and Think](docs/design/previews/mascot-motions.mp4). Jump and Land play once. The companion screen animates the selected friend and keeps the three thumbnails still. Flutter uses SVG poses when motion is disabled or Rive is unavailable.
+
+To rebuild a [bundled animation](assets/rive/), sign in with `rive login` once. The local export uses the workspace’s splash screen settings. The previews show the source animations before export. From the project root, set `mascot` to `beru`, `rubi`, `bilu` or `luna`.
+
+```sh
+mascot=rubi
+rive "docs/design/rive/$mascot" --verify
+rive "docs/design/rive/$mascot" --publish=local --output-dir="$PWD/assets/rive"
+```

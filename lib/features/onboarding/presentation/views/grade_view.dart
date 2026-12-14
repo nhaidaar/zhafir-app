@@ -39,7 +39,7 @@ class GradeView extends StatelessWidget {
           sky: AppColors.sky,
           sun: AppColors.honey,
           children: [
-            Art('characters/beru-ready', 6, 29, 148),
+            Art('characters/beru-idle', 6, 29, 148),
             Art('subjects/sekolah', 155, 18, 155),
           ],
         ),
