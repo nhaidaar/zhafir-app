@@ -44,8 +44,14 @@ class LessonHeader extends StatelessWidget {
             ),
             Expanded(
               child: Column(
+                spacing: 4,
                 children: [
-                  Text('Level $number', style: text.labelMedium),
+                  Text(
+                    'Level $number',
+                    style: text.labelMedium!.copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
                   Text(practice ? 'Latihan' : 'Materi', style: text.labelLarge),
                 ],
               ),
@@ -57,7 +63,7 @@ class LessonHeader extends StatelessWidget {
                 child: Center(
                   child: AppIcon(
                     'cloud-check',
-                    size: 32,
+                    size: 30,
                     color: AppColors.success,
                   ),
                 ),
@@ -67,27 +73,29 @@ class LessonHeader extends StatelessWidget {
         ),
         Semantics(
           label: 'Tahap ${practice ? 2 : 1} dari 3',
-          child: Row(
-            spacing: AppLayout.gap,
-            children: [
-              for (var i = 0; i < 3; i++)
-                Expanded(
-                  child: Container(
-                    height: 9,
-                    decoration: ShapeDecoration(
-                      shape: const StadiumBorder(),
-                      color: i <= (practice ? 1 : 0)
-                          ? null
-                          : AppColors.outlinePressed,
-                      gradient: i <= (practice ? 1 : 0)
-                          ? const LinearGradient(
-                              colors: [AppColors.honey, AppColors.primary],
-                            )
-                          : null,
+          child: SizedBox(
+            height: 12,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: AppLayout.gap,
+              children: [
+                for (var i = 0; i < 3; i++)
+                  Expanded(
+                    child: Container(
+                      height: 9,
+                      decoration: ShapeDecoration(
+                        shape: const StadiumBorder(),
+                        color: i <= (practice ? 1 : 0)
+                            ? null
+                            : AppColors.progressTrack,
+                        gradient: i <= (practice ? 1 : 0)
+                            ? AppColors.progressFill
+                            : null,
+                      ),
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
       ],

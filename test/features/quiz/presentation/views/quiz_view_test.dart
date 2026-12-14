@@ -52,6 +52,51 @@ void main() {
         ),
       );
 
+  testWidgets('the timed quiz keeps the clock, question and progress aligned', (
+    tester,
+  ) async {
+    tester.sizeFor(const Size(390, 844));
+    await tester.pumpWidget(app(seconds: 90, count: 3));
+    await tester.pumpAndSettle();
+    await tester.pick('Mulai kuis');
+    final title = find.text('Soal 1 dari 3');
+    expect(tester.getCenter(title), const Offset(160, 76));
+    expect(tester.getCenter(find.text('01:30')), const Offset(320, 64));
+    expect(
+      tester.getRect(find.bySemanticsLabel('Kemajuan kuis')),
+      const Rect.fromLTWH(24, 114, 342, 10),
+    );
+  });
+
+  testWidgets(
+    'progress fills between questions without moving the pinned controls',
+    (tester) async {
+      tester.sizeFor(const Size(390, 844));
+      await tester.pumpWidget(app(count: 3));
+      await tester.pumpAndSettle();
+      await tester.pick('Mulai kuis');
+      await tester.pick('8 jeruk');
+      final pause = tester.getRect(find.byTooltip('Jeda'));
+      final fill = find.descendant(
+        of: find.bySemanticsLabel('Kemajuan kuis'),
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is DecoratedBox &&
+              widget.decoration is ShapeDecoration &&
+              (widget.decoration as ShapeDecoration).gradient != null,
+        ),
+      );
+      expect(tester.getSize(fill).width, closeTo(114, 1));
+      await tester.tap(find.text('Soal berikutnya'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 90));
+      expect(tester.getSize(fill).width, inExclusiveRange(114, 228));
+      expect(tester.getRect(find.byTooltip('Jeda')), pause);
+      await tester.pumpAndSettle();
+      expect(tester.getSize(fill).width, closeTo(228, 1));
+    },
+  );
+
   testWidgets(
     'a regular quiz gives a hint and immediate feedback, then saves a partial answer per child',
     (tester) async {
@@ -269,7 +314,16 @@ void main() {
       tester.view.viewInsets = const FakeViewPadding(bottom: 200);
       await tester.enterText(find.byType(TextField), '10');
       await tester.pumpAndSettle();
+      final progress = find.bySemanticsLabel('Kemajuan kuis');
+      expect(tester.getBottomLeft(progress).dy, lessThan(148));
+      expect(find.byType(TextField).hitTestable(), findsOneWidget);
       tester.view.physicalSize = const Size(568, 320);
+      tester.view.padding = const FakeViewPadding(top: 16);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 156);
+      await tester.pumpAndSettle();
+      expect(tester.getBottomLeft(progress).dy, lessThan(100));
+      expect(find.byTooltip('Jeda').hitTestable(), findsOneWidget);
+      expect(find.byType(EditableText).hitTestable(), findsOneWidget);
       tester.view.viewInsets = const FakeViewPadding();
       await tester.pumpAndSettle();
       expect(find.text('10'), findsOneWidget);

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zhafir/core/theme/app_colors.dart';
 import 'package:zhafir/core/theme/app_layout.dart';
+import 'package:zhafir/core/theme/app_theme.dart';
 import 'package:zhafir/core/utils/screen_size.dart';
 import 'package:zhafir/shared/models/child_profile.dart';
 import 'package:zhafir/shared/widgets/choice_card.dart';
@@ -195,7 +196,7 @@ class _Greeting extends StatelessWidget {
                   child: AnimatedSwitcher(
                     duration: MediaQuery.disableAnimationsOf(context)
                         ? Duration.zero
-                        : const Duration(milliseconds: 200),
+                        : AppTheme.swapDuration,
                     child: Stack(
                       key: ValueKey(asset),
                       children: [

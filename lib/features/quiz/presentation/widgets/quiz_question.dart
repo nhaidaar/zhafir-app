@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:zhafir/core/theme/app_colors.dart';
 import 'package:zhafir/core/theme/app_layout.dart';
+import 'package:zhafir/core/theme/app_theme.dart';
 import 'package:zhafir/core/utils/screen_size.dart';
 import 'package:zhafir/shared/widgets/app_icon.dart';
 import 'package:zhafir/shared/widgets/illustration_asset.dart';
@@ -165,7 +166,7 @@ class QuizQuestion extends StatelessWidget {
     }
 
     return LearningScaffold(
-      key: ValueKey((state.index, state.phase)),
+      contentKey: ValueKey((state.index, state.phase)),
       maxWidth: wide ? 984 : null,
       label: 'Kuis',
       header: _QuizHeader(state: state, controller: controller),
@@ -266,12 +267,15 @@ class _QuizHeader extends StatelessWidget {
     final size = MediaQuery.sizeOf(context);
     final timed = state.secondsLeft > 0;
     final hint = state.phase == QuizPhase.hint;
+    final compact =
+        size.height - MediaQuery.viewInsetsOf(context).bottom < 440 ||
+        MediaQuery.textScalerOf(context).scale(240) > size.width;
     final roomy =
         (size.width - MediaQuery.paddingOf(context).horizontal) >= 380 &&
         MediaQuery.textScalerOf(context).scale(16) <= 17;
     final tone = state.secondsLeft <= 10 ? AppColors.amber : AppColors.reward;
 
-    Widget side(Widget child, Alignment alignment) => roomy
+    Widget side(Widget child, Alignment alignment) => context.tablet && roomy
         ? Expanded(
             child: Align(alignment: alignment, child: child),
           )
@@ -280,19 +284,26 @@ class _QuizHeader extends StatelessWidget {
       label: 'Sisa waktu ${state.secondsLeft} detik',
       excludeSemantics: true,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        constraints: roomy
+            ? const BoxConstraints(minWidth: 126, minHeight: 54)
+            : null,
+        padding: EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: compact ? 4 : 8,
+        ),
         decoration: ShapeDecoration(
           shape: const StadiumBorder(),
           color: state.secondsLeft <= 10 ? AppColors.honey : AppColors.lavender,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
           spacing: 8,
           children: [
-            if (roomy) AppIcon('clock', size: 20, color: tone),
+            if (roomy) AppIcon('clock', size: 26, color: tone),
             Text(
               state.time,
-              style: text.labelLarge!.copyWith(
+              style: (roomy ? text.titleLarge : text.labelLarge)!.copyWith(
                 color: tone,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
@@ -306,9 +317,10 @@ class _QuizHeader extends StatelessWidget {
         top: context.tablet && size.height >= 740 && size.height < 810 ? 32 : 0,
       ),
       child: Column(
-        spacing: 20,
+        spacing: compact ? 8 : 22,
         children: [
           Row(
+            spacing: roomy ? AppLayout.gap : 4,
             children: [
               side(
                 RoundAction(
@@ -324,18 +336,25 @@ class _QuizHeader extends StatelessWidget {
               ),
               Expanded(
                 child: Column(
+                  spacing: 4,
                   children: [
+                    if (!compact)
+                      Text(
+                        state.attempt.roundStart > 0
+                            ? 'Perbaikan'
+                            : timed
+                            ? 'Kuis cepat'
+                            : 'Kuis',
+                        textAlign: TextAlign.center,
+                        style: text.labelMedium!.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
                     Text(
-                      state.attempt.roundStart > 0
-                          ? 'Perbaikan'
-                          : timed
-                          ? 'Kuis cepat'
-                          : 'Kuis',
-                      textAlign: TextAlign.center,
-                      style: text.labelMedium,
-                    ),
-                    Text(
-                      state.progress,
+                      compact
+                          ? '${state.position} / ${state.total}'
+                          : state.progress,
+                      semanticsLabel: state.progress,
                       textAlign: TextAlign.center,
                       style: text.labelLarge,
                     ),
@@ -349,7 +368,7 @@ class _QuizHeader extends StatelessWidget {
                         radius: 28,
                         backgroundColor: AppColors.lavender,
                         child: Padding(
-                          padding: EdgeInsets.all(9),
+                          padding: EdgeInsets.all(7),
                           child: IllustrationAsset('objects/quiz'),
                         ),
                       ),
@@ -358,23 +377,26 @@ class _QuizHeader extends StatelessWidget {
             ],
           ),
           Semantics(
+            label: 'Kemajuan kuis',
             value: state.progress,
             child: Container(
-              height: 9,
+              height: 10,
               alignment: Alignment.centerLeft,
               decoration: const ShapeDecoration(
                 shape: StadiumBorder(),
-                color: AppColors.outlinePressed,
+                color: AppColors.progressTrack,
               ),
-              child: FractionallySizedBox(
+              child: AnimatedFractionallySizedBox(
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : AppTheme.progressDuration,
+                curve: Curves.easeOut,
                 heightFactor: 1,
                 widthFactor: state.position / state.total,
                 child: const DecoratedBox(
                   decoration: ShapeDecoration(
                     shape: StadiumBorder(),
-                    gradient: LinearGradient(
-                      colors: [AppColors.honey, AppColors.primary],
-                    ),
+                    gradient: AppColors.progressFill,
                   ),
                 ),
               ),

@@ -119,7 +119,7 @@ class LessonView extends ConsumerWidget {
         }
       },
       child: LearningScaffold(
-        key: ValueKey(example),
+        contentKey: ValueKey(example),
         label: 'Materi',
         maxWidth: split ? 1080 : null,
         header: LessonHeader(

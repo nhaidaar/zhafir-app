@@ -26,24 +26,24 @@ class DownloadStatus extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(downloadsProvider);
-    if (state.offline) {
-      return const InfoCard(
-        icon: 'offline',
-        title: 'Tersimpan di perangkat',
-        description: 'Kamu tetap bisa belajar dan ikut kuis.',
-        background: AppColors.honey,
-        color: AppColors.amber,
-      );
-    }
-    if (state.syncing) {
-      return const InfoCard(
-        icon: 'sync',
-        title: 'Internet kembali',
-        description: 'Kemajuanmu sedang disimpan ke akun.',
-        background: AppColors.sky,
-        color: AppColors.ocean,
-      );
-    }
-    return const SizedBox.shrink();
+    if (!state.offline && !state.syncing) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 20),
+      child: state.offline
+          ? const InfoCard(
+              icon: 'offline',
+              title: 'Tersimpan di perangkat',
+              description: 'Kamu tetap bisa belajar dan ikut kuis.',
+              background: AppColors.honey,
+              color: AppColors.amber,
+            )
+          : const InfoCard(
+              icon: 'sync',
+              title: 'Internet kembali',
+              description: 'Kemajuanmu sedang disimpan ke akun.',
+              background: AppColors.sky,
+              color: AppColors.ocean,
+            ),
+    );
   }
 }

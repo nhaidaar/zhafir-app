@@ -56,6 +56,7 @@ class _WelcomeLayout extends StatelessWidget {
                   child: SafeArea(
                     child: Center(
                       child: SingleChildScrollView(
+                        physics: const ClampingScrollPhysics(),
                         child: _Actions(
                           onStart: onStart,
                           wide: true,
@@ -76,6 +77,8 @@ class _WelcomeLayout extends StatelessWidget {
         final sheetHeight = (compact ? 292 : 316) + clearance;
         final skyHeight = height - sheetHeight;
         return CustomScrollView(
+          primary: false,
+          physics: const ClampingScrollPhysics(),
           paintOrder: SliverPaintOrder.lastIsTop,
           slivers: [
             SliverToBoxAdapter(

@@ -28,9 +28,9 @@ class LevelBadge extends StatelessWidget {
             children: [
               IllustrationAsset('scenery/$state'),
               Positioned(
-                top: 10,
-                width: 42,
-                height: 42,
+                top: 12,
+                width: 40,
+                height: 40,
                 child: locked
                     ? ColorFiltered(
                         colorFilter: const ColorFilter.matrix([
@@ -60,12 +60,9 @@ class LevelBadge extends StatelessWidget {
                     : art,
               ),
               Positioned(
-                top: 49,
+                top: 51,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 2,
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
                   decoration: BoxDecoration(
                     color: locked
                         ? AppColors.textSecondary
@@ -73,10 +70,14 @@ class LevelBadge extends StatelessWidget {
                         ? AppColors.success
                         : AppColors.reward,
                     borderRadius: BorderRadius.circular(24),
-                    border: Border.all(width: 3, color: AppColors.surface),
+                    border: Border.all(
+                      width: 3,
+                      color: AppColors.surface,
+                      strokeAlign: BorderSide.strokeAlignOutside,
+                    ),
                   ),
                   child: Row(
-                    spacing: 3,
+                    spacing: 4,
                     children: [
                       AppIcon(
                         locked
@@ -84,13 +85,17 @@ class LevelBadge extends StatelessWidget {
                             : done
                             ? 'done'
                             : 'play',
-                        size: 14,
+                        size: 16,
                         color: AppColors.surface,
                       ),
-                      Text(
-                        '$number',
-                        style: Theme.of(context).textTheme.labelMedium!
-                            .copyWith(color: AppColors.surface),
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(minWidth: 12),
+                        child: Text(
+                          '$number',
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.labelLarge!
+                              .copyWith(color: AppColors.surface),
+                        ),
                       ),
                     ],
                   ),

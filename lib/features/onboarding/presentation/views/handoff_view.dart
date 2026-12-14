@@ -17,6 +17,7 @@ import 'package:zhafir/shared/widgets/round_action.dart';
 
 import '../view_models/profiles_state.dart';
 import '../widgets/avatar_card.dart';
+import '../widgets/beru_hero.dart';
 import 'nickname_view.dart';
 
 class HandoffView extends StatefulWidget {
@@ -145,7 +146,7 @@ class _HandoffViewState extends State<HandoffView> {
             MeadowIllustration(
               height: 262,
               children: [
-                const Art('characters/beru-cheer', 4, 55, 194),
+                const BeruHero('cheer', 4, 55, 194),
                 const Art('objects/sparkle', 212, 25, 20),
                 Positioned(
                   left: 195,
@@ -219,7 +220,7 @@ class _TabletWelcome extends StatelessWidget {
       width: 672,
       height: 216,
       children: [
-        const Art('characters/beru-wave', 396, 12, 200),
+        const BeruHero('wave', 396, 12, 200),
         const Art('objects/sparkle', 551, 32, 32),
         Positioned(
           left: 24,

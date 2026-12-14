@@ -14,6 +14,7 @@ import 'package:zhafir/shared/widgets/round_action.dart';
 import '../view_models/profiles_controller.dart';
 import '../view_models/profiles_state.dart';
 import '../widgets/avatar_card.dart';
+import '../widgets/beru_hero.dart';
 import 'nickname_view.dart';
 
 class ProfilesView extends ConsumerStatefulWidget {
@@ -115,7 +116,7 @@ class _ProfilesViewState extends ConsumerState<ProfilesView> {
             const MeadowIllustration(
               height: 202,
               children: [
-                Art('characters/beru-wave', 83, 19, 174),
+                BeruHero('wave', 83, 19, 174),
                 Art('objects/sparkle', 74, 62, 28),
                 Art('objects/sparkle', 262, 84, 20),
               ],

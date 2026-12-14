@@ -5,8 +5,49 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zhafir/core/theme/app_colors.dart';
 import 'package:zhafir/core/theme/app_layout.dart';
+import 'package:zhafir/core/theme/app_theme.dart';
 import 'package:zhafir/core/utils/screen_size.dart';
+import 'package:zhafir/shared/widgets/app_badge.dart';
 import 'package:zhafir/shared/widgets/round_action.dart';
+
+double _gutter(BuildContext context) => context.tablet
+    ? AppLayout.tabletGutter
+    : (context.shortScreen ? 16 : AppLayout.gutter);
+
+class LearningAppBar extends StatelessWidget {
+  const LearningAppBar({super.key, required this.child, this.maxWidth});
+
+  final Widget child;
+  final double? maxWidth;
+
+  @override
+  Widget build(BuildContext context) {
+    final top = MediaQuery.paddingOf(context).top;
+    final preferred = MediaQuery.sizeOf(context).height >= 810
+        ? (context.tablet ? 48.0 : 36.0)
+        : 16.0;
+    return SafeArea(
+      bottom: false,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          _gutter(context),
+          math.max(context.shortScreen ? 4 : 8, preferred - top),
+          _gutter(context),
+          0,
+        ),
+        child: Center(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: maxWidth ?? (context.tablet ? 672 : 512),
+            ),
+            child: child,
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 class LearningScaffold extends StatelessWidget {
   const LearningScaffold({
@@ -18,6 +59,8 @@ class LearningScaffold extends StatelessWidget {
     this.trailing,
     this.onBack,
     this.header,
+    this.fadeBelowHeader = false,
+    this.contentKey,
     this.maxWidth,
     this.labelBackground = AppColors.lavender,
     this.labelColor = AppColors.reward,
@@ -30,6 +73,8 @@ class LearningScaffold extends StatelessWidget {
   final Widget? trailing;
   final VoidCallback? onBack;
   final Widget? header;
+  final bool fadeBelowHeader;
+  final Key? contentKey;
   final double? maxWidth;
   final Color labelBackground;
   final Color labelColor;
@@ -37,53 +82,92 @@ class LearningScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tablet = context.tablet;
-    final compact = context.shortScreen;
+    final compact =
+        MediaQuery.sizeOf(context).height -
+            MediaQuery.viewInsetsOf(context).bottom <
+        700;
     final tall =
         MediaQuery.sizeOf(context).height >= 810 &&
         MediaQuery.viewInsetsOf(context).bottom == 0;
     final insets = MediaQuery.paddingOf(context);
-    final gutter = tablet
-        ? AppLayout.tabletGutter
-        : (compact ? 16.0 : AppLayout.gutter);
-    final top = math.max(
-      compact ? 4.0 : 8.0,
-      (tall ? (tablet ? 48 : 36) : 16) - insets.top,
-    );
+    final gutter = _gutter(context);
+    final clearance = fadeBelowHeader ? 8.0 : 0.0;
+    final gap =
+        (compact ? AppLayout.gap : (tablet ? 40.0 : AppLayout.gutter)) -
+        clearance;
     final bottom = math.max(
       compact ? 8.0 : 12.0,
       (tall ? (tablet ? 48 : 56) : 20) - insets.bottom,
     );
-    final content = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      spacing: compact ? AppLayout.gap : 20,
-      children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: compact
-              ? AppLayout.gap
-              : tablet
-              ? 40
-              : AppLayout.gutter,
+    final bar =
+        header ??
+        Row(
           children: [
-            header ??
-                Row(
-                  children: [
-                    RoundAction(
-                      icon: 'back',
-                      label: 'Kembali',
-                      onTap: onBack ?? () => context.pop(),
-                    ),
-                    Expanded(child: _label(context)),
-                    trailing ?? const SizedBox(width: AppLayout.target),
-                  ],
-                ),
-            sections.first,
+            RoundAction(
+              icon: 'back',
+              label: 'Kembali',
+              onTap: onBack ?? () => context.pop(),
+            ),
+            Expanded(child: _label(context)),
+            trailing ?? const SizedBox(width: AppLayout.target),
           ],
+        );
+    final scrollView = NotificationListener<ScrollMetricsNotification>(
+      onNotification: (change) {
+        // A rotation can leave the caret behind the pinned bar in landscape.
+        if (change.depth == 0 &&
+            change.metrics.viewportDimension < 120 &&
+            MediaQuery.viewInsetsOf(context).bottom > 0) {
+          final focus = FocusScope.of(context).focusedChild?.context;
+          if (focus != null) Scrollable.ensureVisible(focus, alignment: .5);
+        }
+        return false;
+      },
+      child: LayoutBuilder(
+        builder: (context, bounds) => SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(gutter, gap, gutter, bottom),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: math.max(0, bounds.maxHeight - gap - bottom),
+                maxWidth: maxWidth ?? (tablet ? 672 : 512),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                spacing: compact ? AppLayout.gap : 20,
+                children: sections,
+              ),
+            ),
+          ),
         ),
-        ...sections.skip(1),
-      ],
+      ),
     );
+    final content = fadeBelowHeader
+        ? Stack(
+            fit: StackFit.expand,
+            children: [
+              scrollView,
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                height: math.min(gap, AppLayout.gap),
+                child: const IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [AppColors.lesson, Colors.transparent],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          )
+        : scrollView;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
       child: Scaffold(
@@ -95,21 +179,31 @@ class LearningScaffold extends StatelessWidget {
               colors: [AppColors.lesson, AppColors.surface],
             ),
           ),
-          child: SafeArea(
-            child: LayoutBuilder(
-              builder: (context, bounds) => SingleChildScrollView(
-                padding: EdgeInsets.fromLTRB(gutter, top, gutter, bottom),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      minHeight: math.max(0, bounds.maxHeight - top - bottom),
-                      maxWidth: maxWidth ?? (tablet ? 672 : 512),
-                    ),
-                    child: content,
-                  ),
+          child: Column(
+            children: [
+              LearningAppBar(maxWidth: maxWidth, child: bar),
+              if (fadeBelowHeader) SizedBox(height: clearance),
+              Expanded(
+                child: SafeArea(
+                  top: false,
+                  child: contentKey == null
+                      ? content
+                      : TweenAnimationBuilder<double>(
+                          key: contentKey,
+                          tween: Tween(begin: 0, end: 1),
+                          duration: MediaQuery.disableAnimationsOf(context)
+                              ? Duration.zero
+                              : AppTheme.swapDuration,
+                          curve: Curves.easeOutCubic,
+                          child: content,
+                          builder: (_, value, child) => Transform.translate(
+                            offset: Offset(0, 8 * (1 - value)),
+                            child: Opacity(opacity: value, child: child),
+                          ),
+                        ),
                 ),
               ),
-            ),
+            ],
           ),
         ),
       ),
@@ -117,33 +211,25 @@ class LearningScaffold extends StatelessWidget {
   }
 
   Widget _label(BuildContext context) {
-    final title = Text(
-      label,
-      textAlign: TextAlign.center,
-      style: Theme.of(context).textTheme.labelMedium!
-          .copyWith(color: step == null ? labelColor : AppColors.plum),
-    );
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8),
       child: step == null
           ? Center(
-              child: DecoratedBox(
-                decoration: ShapeDecoration(
-                  shape: const StadiumBorder(),
-                  color: labelBackground,
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 8,
-                  ),
-                  child: title,
-                ),
+              child: AppBadge(
+                label,
+                inset: 20,
+                background: labelBackground,
+                color: labelColor,
               ),
             )
           : Column(
               children: [
-                title,
+                Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.labelMedium!
+                      .copyWith(color: AppColors.plum),
+                ),
                 const SizedBox(height: 8),
                 Semantics(
                   label: 'Langkah $step dari $total',

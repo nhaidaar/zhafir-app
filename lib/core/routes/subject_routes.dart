@@ -148,10 +148,19 @@ final subjectRoutes = [
   GoRoute(
     path: 'level',
     redirect: _validateLevel,
-    builder: (_, s) {
-      final args = s.extra as LevelArgs;
-      return LevelDetailsView(args.game, args.number);
-    },
+    builder: (_, s) => Consumer(
+      builder: (_, ref, _) {
+        final (:game, :number) = s.extra as LevelArgs;
+        final id = game.path.levels[number - 1].id;
+        final quiz = ref.watch(quizCatalogProvider).asData?.value[id];
+        return LevelDetailsView(
+          game,
+          number,
+          questionCount: quiz?.count,
+          seconds: quiz?.seconds,
+        );
+      },
+    ),
   ),
   GoRoute(
     path: 'map',

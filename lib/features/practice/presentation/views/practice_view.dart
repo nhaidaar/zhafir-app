@@ -269,7 +269,7 @@ class PracticeView extends ConsumerWidget {
         }
       },
       child: LearningScaffold(
-        key: ValueKey((state.success, state.retry, counting)),
+        contentKey: ValueKey((state.success, state.retry, counting)),
         label: 'Latihan',
         header: LessonHeader(
           number: number,

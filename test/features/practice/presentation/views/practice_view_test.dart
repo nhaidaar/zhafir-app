@@ -49,6 +49,15 @@ void main() {
       addTearDown(tester.view.reset);
       await tester.pumpWidget(app());
       await tester.pumpAndSettle();
+      expect(
+        tester.getRect(find.bySemanticsLabel('Tahap 2 dari 3')),
+        const Rect.fromLTWH(24, 112, 342, 12),
+      );
+      expect(
+        tester.getTopLeft(find.text('Latihan')).dy -
+            tester.getBottomLeft(find.text('Level 1')).dy,
+        4,
+      );
       expect(find.text('0 jeruk'), findsOneWidget);
       await tester.choose('2');
       await tester.choose('2');

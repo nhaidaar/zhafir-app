@@ -7,6 +7,8 @@ import 'package:zhafir/shared/widgets/app_icon.dart';
 import 'package:zhafir/shared/widgets/heading.dart';
 import 'package:zhafir/shared/widgets/meadow_illustration.dart';
 
+import 'beru_hero.dart';
+
 class FamilyIntro extends StatelessWidget {
   const FamilyIntro({
     super.key,
@@ -35,7 +37,7 @@ class FamilyIntro extends StatelessWidget {
           sky: sky,
           sun: sky == null ? AppColors.sun : AppColors.honey,
           children: [
-            Art('characters/beru-$pose', 26, height - 176, 166),
+            BeruHero(pose, 26, height - 176, 166),
             Positioned(
               left: 202,
               top: height * .15,

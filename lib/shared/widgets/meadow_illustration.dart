@@ -14,12 +14,14 @@ class MeadowIllustration extends StatelessWidget {
     this.width = 342,
     this.sky,
     this.sun = AppColors.sun,
+    this.radius = 28,
     this.cloudDrop = 0,
   });
   final double width;
   final double height;
   final Color? sky;
   final Color sun;
+  final double radius;
   final double cloudDrop;
   final List<Widget> children;
 
@@ -32,10 +34,13 @@ class MeadowIllustration extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, bounds) {
         // Widen the scenery to keep the characters visible on short screens.
-        final canvas = math.max(width, bounds.maxWidth * height / limit);
+        final canvas = math.max(
+          width,
+          bounds.maxWidth * height / math.min(limit, bounds.maxHeight),
+        );
         final diameter = (height * .8).clamp(120.0, width * .48);
         return ClipRRect(
-          borderRadius: BorderRadius.circular(28),
+          borderRadius: BorderRadius.circular(radius),
           child: AspectRatio(
             aspectRatio: canvas / height,
             child: FittedBox(

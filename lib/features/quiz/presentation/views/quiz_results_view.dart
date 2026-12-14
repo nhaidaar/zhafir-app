@@ -43,6 +43,7 @@ class QuizResultsView extends StatelessWidget {
     final score =
         '${attempt.firstCorrect} dari $count benar ${attempt.quiz.seconds == null ? 'pada percobaan pertama' : 'tepat waktu'}.';
     return LearningScaffold(
+      contentKey: ValueKey(attempt),
       label: result == null ? 'Hasil kuis' : 'Kuis selesai',
       onBack: onExit,
       labelBackground: result == null ? AppColors.lavender : AppColors.mint,

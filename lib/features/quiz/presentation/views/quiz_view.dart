@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:zhafir/core/theme/app_colors.dart';
 import 'package:zhafir/core/theme/app_layout.dart';
 import 'package:zhafir/shared/models/study_path.dart';
+import 'package:zhafir/shared/widgets/app_badge.dart';
 import 'package:zhafir/shared/widgets/heading.dart';
 import 'package:zhafir/shared/widgets/illustration_asset.dart';
 import 'package:zhafir/shared/widgets/info_card.dart';
@@ -67,7 +68,7 @@ class QuizView extends ConsumerWidget {
     if (state == null || state.paused) {
       final paused = state != null;
       screen = LearningScaffold(
-        key: ValueKey(paused),
+        contentKey: ValueKey(paused),
         label: timed ? 'Kuis cepat' : 'Kuis',
         onBack: back,
         sections: [
@@ -148,18 +149,7 @@ class QuizView extends ConsumerWidget {
                                       : '${quiz.count} soal',
                                   style: text.bodyMedium,
                                 ),
-                                Chip(
-                                  label: Text(
-                                    '${level.xp} XP',
-                                    style: text.labelMedium!.copyWith(
-                                      color: AppColors.amber,
-                                    ),
-                                  ),
-                                  backgroundColor: AppColors.honey,
-                                  side: BorderSide.none,
-                                  shape: const StadiumBorder(),
-                                  visualDensity: VisualDensity.compact,
-                                ),
+                                AppBadge.xp(level.xp),
                               ],
                             ),
                           ],
@@ -217,6 +207,7 @@ class QuizView extends ConsumerWidget {
     } else if (state.phase == QuizPhase.timeout) {
       final attempt = state.attempt;
       screen = LearningScaffold(
+        contentKey: const ValueKey(QuizPhase.timeout),
         label: 'Kuis cepat',
         onBack: onExit,
         sections: [

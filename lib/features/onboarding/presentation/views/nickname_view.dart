@@ -88,11 +88,9 @@ class _NicknameViewState extends State<NicknameView> {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final empty = !_writing && _error != null;
-    final tight =
-        _writing &&
-        MediaQuery.sizeOf(context).height -
-                MediaQuery.viewInsetsOf(context).bottom <
-            400;
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    final available = MediaQuery.sizeOf(context).height - keyboard;
+    final tight = keyboard > 0 && available < 700;
     final preview = _editing && !_writing && !empty;
     final color = _error == null ? AppColors.reward : AppColors.retry;
     final border = OutlineInputBorder(
@@ -106,17 +104,15 @@ class _NicknameViewState extends State<NicknameView> {
       label: _editing ? 'Orang tua' : 'Nama anak',
       step: _editing ? null : 1,
       sections: [
-        if (preview)
+        if (_editing)
           _EditIntro(avatar: widget.profile.avatar)
-        else if (_writing)
-          const Heading('Nama panggilan anak', start: true)
         else
-          _NameIntro(empty: empty),
+          _NameIntro(empty: empty, compact: tight),
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: AppLayout.gap,
           children: [
-            if (!tight) Text('Nama panggilan', style: text.labelLarge),
+            Text('Nama panggilan anak', style: text.labelLarge),
             TextField(
               controller: _name,
               focusNode: _focus,
@@ -128,6 +124,8 @@ class _NicknameViewState extends State<NicknameView> {
               textCapitalization: TextCapitalization.words,
               keyboardType: TextInputType.name,
               textInputAction: TextInputAction.done,
+              // Leave space for the helper text and the next action above the keyboard.
+              scrollPadding: const EdgeInsets.fromLTRB(20, 20, 20, 180),
               onSubmitted: (_) => _submit(),
               onChanged: (_) => setState(() => _error = null),
               style: text.titleLarge,
@@ -221,7 +219,7 @@ class _NicknameViewState extends State<NicknameView> {
               ),
           ],
         ),
-        if (preview)
+        if (_editing && !_writing)
           const InfoCard(
             icon: 'shield',
             title: 'Kemajuan tetap sama',
@@ -283,17 +281,20 @@ class _EditIntro extends StatelessWidget {
 }
 
 class _NameIntro extends StatelessWidget {
-  const _NameIntro({required this.empty});
-  final bool empty;
+  const _NameIntro({required this.empty, required this.compact});
+  final bool empty, compact;
 
   @override
   Widget build(BuildContext context) => Column(
-    spacing: context.shortScreen ? 12 : 32,
+    spacing: compact || context.shortScreen ? 12 : 32,
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 460),
+          constraints: BoxConstraints(
+            maxWidth: 460,
+            maxHeight: compact ? 100 : double.infinity,
+          ),
           child: empty
               ? const MeadowIllustration(
                   height: 197,
@@ -348,12 +349,12 @@ class _NameIntro extends StatelessWidget {
               'Tuliskan nama yang biasa Anda gunakan untuk memanggil anak.',
         )
       else
-        const Heading(
+        Heading(
           'Siapa namanya?',
           start: true,
-          description:
-              'Gunakan nama panggilan anak.\n'
-              'Nama ini akan muncul saat anak belajar.',
+          description: compact
+              ? null
+              : 'Beru akan menyapa anak dengan nama ini.',
         ),
     ],
   );
