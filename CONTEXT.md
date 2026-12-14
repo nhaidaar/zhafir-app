@@ -54,5 +54,17 @@ An opportunity to try an idea and see how it works before the quiz.
 **Kuis (quiz)**  
 The questions used to check what the child has learned in a level.
 
-**XP**  
-Points earned once when a child finishes a level's quiz. Each level sets its own amount. Practice, retries and replays give feedback without extra XP.
+**Bank soal (question bank)**
+The pool of questions for a level. A child draws a new set on replay and keeps the current set on resume.
+
+**Percobaan (attempt)**
+One run through the drawn questions, including any untimed continuation and corrections. A replay starts a new attempt.
+
+**Ketuntasan (mastery)**
+Answering every question correctly, including corrections. A level can instead require a minimum percentage or only that all questions have been answered.
+
+**Bintang (stars)**
+One to three stars based on first answers, counting only answers submitted on time for a timed quiz. The child keeps the best result.
+
+**XP**
+Each level has a maximum reward per child. Regular quizzes earn the full amount on completion. Timed quizzes earn the proportion answered correctly on time, rounded down. A better replay earns only the difference.
