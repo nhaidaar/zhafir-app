@@ -1,6 +1,10 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zhafir/core/theme/app_colors.dart';
+import 'package:zhafir/features/downloads/presentation/widgets/download_status.dart';
+import 'package:zhafir/features/lessons/presentation/view_models/lesson_controller.dart';
 import 'package:zhafir/shared/models/child_profile.dart';
 import 'package:zhafir/shared/widgets/app_icon.dart';
 import 'package:zhafir/shared/widgets/choice_card.dart';
@@ -11,10 +15,9 @@ import 'package:zhafir/shared/widgets/primary_action.dart';
 import 'package:zhafir/shared/widgets/profile_visuals.dart';
 import 'package:zhafir/shared/widgets/round_action.dart';
 
-import '../../domain/study_path.dart';
-import '../widgets/saved_levels.dart';
+import 'package:zhafir/shared/models/study_path.dart';
 
-class JourneyView extends StatelessWidget {
+class JourneyView extends ConsumerWidget {
   const JourneyView({
     super.key,
     required this.profile,
@@ -26,7 +29,11 @@ class JourneyView extends StatelessWidget {
   final VoidCallback onChangeFriend;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final game = (child: profile, path: path);
+    final practice = ref.watch(
+      lessonProvider(game, 1).select((state) => state.practice),
+    );
     final text = Theme.of(context).textTheme;
     final friend = profile.companion;
     final largeText = MediaQuery.textScalerOf(context).scale(20) > 26;
@@ -75,6 +82,7 @@ class JourneyView extends StatelessWidget {
               ],
             ),
           ),
+          if (kDebugMode) const ConnectivityButton(),
           RoundAction(
             icon: 'family',
             label: 'Pilih profil anak',
@@ -87,6 +95,7 @@ class JourneyView extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 16,
           children: [
+            const DownloadStatus(),
             Wrap(
               alignment: WrapAlignment.spaceBetween,
               crossAxisAlignment: WrapCrossAlignment.center,
@@ -170,25 +179,14 @@ class JourneyView extends StatelessWidget {
                               color: AppColors.reward,
                             ),
                           ),
-                        Text(path.firstLevel, style: text.titleLarge),
-                        Text('Level 1  ·  Latihan', style: text.bodyMedium),
+                        Text(path.levels.first.title, style: text.titleLarge),
+                        Text(
+                          'Level 1  ·  ${practice ? 'Latihan' : 'Materi'}',
+                          style: text.bodyMedium,
+                        ),
                         PrimaryAction(
                           'Lanjutkan',
-                          onTap: () => showDialog<void>(
-                            context: context,
-                            builder: (context) => AlertDialog(
-                              title: Text(path.firstLevel),
-                              content: Text(
-                                '$subject · Level 1\nPeta petualangan belum tersedia.',
-                              ),
-                              actions: [
-                                TextButton(
-                                  onPressed: () => Navigator.pop(context),
-                                  child: const Text('Kembali'),
-                                ),
-                              ],
-                            ),
-                          ),
+                          onTap: () => context.push('/map', extra: game),
                         ),
                       ],
                     ),
@@ -212,7 +210,7 @@ class JourneyView extends StatelessWidget {
               ),
               'Level tersimpan',
               'Buka lagi tanpa internet',
-              () => showSavedLevels(context),
+              () => context.push('/saved', extra: profile),
             ),
             row(
               IllustrationAsset('characters/${friend.name}-ready'),

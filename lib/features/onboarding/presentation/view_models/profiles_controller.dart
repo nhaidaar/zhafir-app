@@ -21,6 +21,7 @@ class ProfilesController extends _$ProfilesController {
       draft.grade,
       draft.companion,
       pathId ?? previous?.pathId,
+      previous?.id,
     );
     draft.saved = next;
     state = ProfilesState([
