@@ -1,9 +1,20 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zhafir/app/zhafir_app.dart';
 
 void main() {
+  testWidgets('unknown links return to the welcome route', (tester) async {
+    await tester.pumpWidget(const ZhafirApp());
+    await tester.pumpAndSettle();
+    final router = GoRouter.of(tester.element(find.text('Mulai bersama')));
+    router.go('/missing');
+    await tester.pumpAndSettle();
+    expect(router.state.uri.path, '/');
+    expect(find.text('Mulai bersama'), findsOneWidget);
+  });
+
   testWidgets('routes share the app Riverpod container', (tester) async {
     await tester.pumpWidget(const ZhafirApp());
     await tester.pumpAndSettle();
