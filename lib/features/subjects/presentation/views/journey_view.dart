@@ -31,8 +31,8 @@ class JourneyView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final game = (child: profile, path: path);
-    final practice = ref.watch(
-      lessonProvider(game, 1).select((state) => state.practice),
+    final stage = ref.watch(
+      lessonProvider(game, 1).select((state) => state.stage),
     );
     final text = Theme.of(context).textTheme;
     final friend = profile.companion;
@@ -181,7 +181,7 @@ class JourneyView extends ConsumerWidget {
                           ),
                         Text(path.levels.first.title, style: text.titleLarge),
                         Text(
-                          'Level 1  ·  ${practice ? 'Latihan' : 'Materi'}',
+                          'Level 1  ·  ${stage.label}',
                           style: text.bodyMedium,
                         ),
                         PrimaryAction(

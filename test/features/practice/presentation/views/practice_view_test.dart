@@ -36,6 +36,7 @@ void main() {
         number: number,
         onReadMaterial: () => reviews++,
         onExit: () => exits++,
+        onQuiz: () {},
       ),
     ),
   );

@@ -5,11 +5,14 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zhafir/app/zhafir_app.dart';
 import 'package:zhafir/core/routes/subject_routes.dart';
+import 'package:zhafir/features/quiz/data/quiz_catalog.dart';
+import 'package:zhafir/features/quiz/domain/quiz.dart';
 import 'package:zhafir/features/subjects/data/subject_catalog.dart';
 import 'package:zhafir/shared/models/child_profile.dart';
 import 'package:zhafir/shared/models/study_path.dart';
 
 late List<StudyPath> catalog;
+late Map<String, Quiz> quizzes;
 
 extension on WidgetTester {
   Future<void> launch({
@@ -23,7 +26,10 @@ extension on WidgetTester {
     addTearDown(platformDispatcher.clearTextScaleFactorTestValue);
     await pumpWidget(
       ProviderScope(
-        overrides: [subjectCatalogProvider.overrideWith((ref) => catalog)],
+        overrides: [
+          subjectCatalogProvider.overrideWith((ref) => catalog),
+          quizCatalogProvider.overrideWith((ref) => quizzes),
+        ],
         child: const ZhafirApp(),
       ),
     );
@@ -64,6 +70,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() async {
     catalog = await loadSubjectCatalog(rootBundle);
+    quizzes = await loadQuizCatalog(rootBundle);
     await (FontLoader(
       'DM Sans',
     )..addFont(rootBundle.load('assets/fonts/DMSans.ttf'))).load();
@@ -426,6 +433,9 @@ void main() {
       await tester.tapLabel(action);
     }
     expect(find.text('Latihan selesai!'), findsOneWidget);
+    await tester.tapLabel('Lanjut ke kuis');
+    expect(find.text('Siap ikut kuis?'), findsOneWidget);
+    await tester.backOne();
     await tester.tapLabel('Coba sekali lagi');
     expect(find.text('0 jeruk'), findsOneWidget);
     for (final action in [

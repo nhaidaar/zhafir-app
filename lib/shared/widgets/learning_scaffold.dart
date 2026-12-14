@@ -16,6 +16,7 @@ class LearningScaffold extends StatelessWidget {
     this.step,
     this.total = 4,
     this.trailing,
+    this.onBack,
     this.header,
     this.maxWidth,
     this.labelBackground = AppColors.lavender,
@@ -27,6 +28,7 @@ class LearningScaffold extends StatelessWidget {
   final int? step;
   final int total;
   final Widget? trailing;
+  final VoidCallback? onBack;
   final Widget? header;
   final double? maxWidth;
   final Color labelBackground;
@@ -70,7 +72,7 @@ class LearningScaffold extends StatelessWidget {
                     RoundAction(
                       icon: 'back',
                       label: 'Kembali',
-                      onTap: () => context.pop(),
+                      onTap: onBack ?? () => context.pop(),
                     ),
                     Expanded(child: _label(context)),
                     trailing ?? const SizedBox(width: AppLayout.target),

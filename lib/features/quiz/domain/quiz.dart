@@ -57,6 +57,16 @@ class Question {
       type == ActivityType.matching ||
       mode == BlankMode.tiles;
 
+  String describe(List<String> input) => switch (type) {
+    ActivityType.counting => input.length.toString(),
+    ActivityType.matching => [
+      for (final (index, label) in input.indexed) '${stems[index]} → $label',
+    ].join('\n'),
+    ActivityType.ordering => input.join(' → '),
+    ActivityType.fillBlank => input.join(),
+    _ => input.join(', '),
+  };
+
   bool canSubmit(List<String> input) {
     if (input.isEmpty) return false;
     if (type == ActivityType.fillBlank) {

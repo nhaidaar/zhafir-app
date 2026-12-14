@@ -37,3 +37,12 @@ typedef StudyPath = ({
   List<Level> levels,
   ({String name, String description, String left, String right})? topic,
 });
+
+typedef LevelKey = ({Object child, int grade, String path, String level});
+
+LevelKey levelKey(Adventure game, int number) => (
+  child: game.child.id,
+  grade: game.child.grade,
+  path: game.path.id,
+  level: game.path.levels[number - 1].id,
+);

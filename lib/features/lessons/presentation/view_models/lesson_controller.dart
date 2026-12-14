@@ -3,22 +3,15 @@ import 'package:zhafir/shared/models/study_path.dart';
 
 import 'lesson_state.dart';
 
-typedef _LessonKey = (Object, int, String, String);
-
 final _lessons =
-    NotifierProvider.family<LessonController, LessonState, _LessonKey>(
+    NotifierProvider.family<LessonController, LessonState, LevelKey>(
       (_) => LessonController(),
     );
 
 NotifierProvider<LessonController, LessonState> lessonProvider(
   Adventure game,
   int number,
-) => _lessons((
-  game.child.id,
-  game.child.grade,
-  game.path.id,
-  game.path.levels[number - 1].id,
-));
+) => _lessons(levelKey(game, number));
 
 class LessonController extends Notifier<LessonState> {
   @override
@@ -26,7 +19,7 @@ class LessonController extends Notifier<LessonState> {
 
   void save({
     bool? example,
-    bool? practice,
+    LessonStage? stage,
     Set<int>? counted,
     bool? choosing,
     bool? retry,
@@ -34,7 +27,7 @@ class LessonController extends Notifier<LessonState> {
   }) {
     state = LessonState(
       example: example ?? state.example,
-      practice: practice ?? state.practice,
+      stage: stage ?? state.stage,
       counted: counted == null ? state.counted : Set.unmodifiable(counted),
       choosing: choosing ?? state.choosing,
       retry: retry ?? state.retry,
