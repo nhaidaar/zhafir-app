@@ -13,6 +13,8 @@ import 'package:zhafir/features/onboarding/presentation/view_models/profiles_con
 import 'package:zhafir/features/onboarding/presentation/view_models/profiles_state.dart';
 import 'package:zhafir/features/practice/presentation/views/practice_view.dart';
 import 'package:zhafir/features/quiz/data/quiz_catalog.dart';
+import 'package:zhafir/features/quiz/presentation/view_models/quiz_controller.dart';
+import 'package:zhafir/features/quiz/presentation/view_models/quiz_state.dart';
 import 'package:zhafir/features/quiz/presentation/views/quiz_view.dart';
 import 'package:zhafir/features/subjects/data/subject_catalog.dart';
 import 'package:zhafir/features/subjects/presentation/views/journey_view.dart';
@@ -32,15 +34,22 @@ final quizCatalogProvider = FutureProvider(
 typedef _Journey = ({ProfileDraft draft, StudyPath path});
 
 typedef LevelArgs = ({Adventure game, int number});
-String? _validateLevel(BuildContext context, GoRouterState state) =>
-    switch (state.extra) {
-      (:final Adventure game, :final int number)
-          when number == 1 &&
-              game.path.levels.isNotEmpty &&
-              game.path.grades.contains(game.child.grade) =>
-        null,
-      _ => '/',
-    };
+String? _validateLevel(BuildContext context, GoRouterState state) {
+  final args = state.extra;
+  if (args is! LevelArgs) return '/';
+  final (:game, :number) = args;
+  if (number < 1 ||
+      number > game.path.levels.length ||
+      !game.path.grades.contains(game.child.grade)) {
+    return '/';
+  }
+  final results = ProviderScope.containerOf(
+    context,
+    listen: false,
+  ).read(quizResultsControllerProvider);
+  return number <= results.pathProgress(game).completed + 1 ? null : '/';
+}
+
 final subjectRoutes = [
   GoRoute(
     path: 'saved',
@@ -147,7 +156,19 @@ final subjectRoutes = [
   GoRoute(
     path: 'map',
     redirect: (_, s) => s.extra is Adventure ? null : '/',
-    builder: (_, s) => AdventureView(adventure: s.extra as Adventure),
+    builder: (_, s) => Consumer(
+      builder: (context, ref, _) {
+        final game = s.extra as Adventure;
+        final progress = ref.watch(
+          quizResultsControllerProvider.select((r) => r.pathProgress(game)),
+        );
+        return AdventureView(
+          adventure: game,
+          completed: progress.completed,
+          earned: progress.earned,
+        );
+      },
+    ),
   ),
   GoRoute(
     path: 'subjects',

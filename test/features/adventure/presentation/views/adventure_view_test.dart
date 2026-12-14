@@ -26,7 +26,11 @@ void main() {
 
   Widget app(int active) => MaterialApp(
     theme: AppTheme.light,
-    home: AdventureView(adventure: adventure, active: active),
+    home: AdventureView(
+      adventure: adventure,
+      completed: active - 1,
+      earned: active == 3 ? 50 : 35,
+    ),
   );
 
   testWidgets('advancing focuses the new level and reveals one more stop', (

@@ -147,6 +147,86 @@ void main() {
       expect(find.text('Waktu habis'), findsOneWidget);
     },
   );
+  testWidgets(
+    'review explanations, retry only misses, replay for stars and keep the XP cap',
+    (tester) async {
+      tester.sizeFor(const Size(390, 844));
+      await tester.pumpWidget(app(count: 1));
+      await tester.pumpAndSettle();
+      await tester.pick('Mulai kuis');
+      await tester.pick('6 jeruk');
+      await tester.pick('Lihat hasil');
+      expect(find.text('1 soal lagi'), findsOneWidget);
+      await tester.pick('Lihat pembahasan');
+      expect(find.text(questions.first.explanation), findsOneWidget);
+      await tester.pick('Kembali ke hasil');
+      await tester.pick('Coba lagi');
+      await tester.pick('8 jeruk');
+      await tester.pick('Lihat hasil');
+      expect(find.text('Level 1 selesai!'), findsOneWidget);
+      expect(find.text('+35 XP'), findsOneWidget);
+      expect(find.bySemanticsLabel('1 dari 3 bintang'), findsOneWidget);
+      await tester.pick('Main lagi');
+      await tester.pick('Mulai kuis');
+      await tester.pick('8 jeruk');
+      await tester.pick('Lihat hasil');
+      expect(find.text('+0 XP'), findsOneWidget);
+      expect(find.bySemanticsLabel('3 dari 3 bintang'), findsOneWidget);
+      expect(find.text('Rekor baru!'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'timed results keep the best XP and stars across several replays',
+    (tester) async {
+      tester.sizeFor(const Size(390, 844));
+      await tester.pumpWidget(app(seconds: 90));
+      await tester.pumpAndSettle();
+      for (final (first, earned) in [
+        ('6 jeruk', 17),
+        ('8 jeruk', 18),
+        ('6 jeruk', 0),
+      ]) {
+        await tester.pick('Mulai kuis');
+        await tester.pick(first);
+        await tester.pick('Kirim jawaban');
+        await tester.pick('2 + 2 + 2');
+        await tester.pick('3 × 2');
+        await tester.pick('Kirim jawaban');
+        if (first == '6 jeruk') {
+          await tester.pick('Coba lagi');
+          await tester.pick('8 jeruk');
+          await tester.pick('Lihat hasil');
+        }
+        expect(find.text('+$earned XP'), findsOneWidget);
+        await tester.pick('Main lagi');
+      }
+    },
+  );
+  testWidgets('a timed replay explains the cap and timeout shows only new XP', (
+    tester,
+  ) async {
+    tester.sizeFor(const Size(390, 844));
+    await tester.pumpWidget(app(seconds: 90, count: 1));
+    await tester.pumpAndSettle();
+    await tester.pick('Mulai kuis');
+    await tester.pick('8 jeruk');
+    await tester.pick('Kirim jawaban');
+    await tester.pick('Main lagi');
+    expect(find.text('XP sudah penuh'), findsOneWidget);
+    await tester.pick('Mulai kuis');
+    await tester.pump(const Duration(seconds: 91));
+    await tester.pumpAndSettle();
+    expect(find.text('Tambahan 0 XP'), findsOneWidget);
+    await tester.pick('Lanjutkan sisa soal');
+    await tester.pick('8 jeruk');
+    await tester.pick('Kirim jawaban');
+    expect(find.text('+0 XP'), findsOneWidget);
+    expect(
+      find.textContaining('Rekor terbaikmu · 3 bintang · 35 XP'),
+      findsOneWidget,
+    );
+  });
 }
 
 extension on WidgetTester {

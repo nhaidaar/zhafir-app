@@ -18,8 +18,13 @@ import 'package:zhafir/shared/widgets/round_action.dart';
 import '../widgets/level_badge.dart';
 
 class AdventureView extends StatefulWidget {
-  const AdventureView({super.key, required this.adventure, this.active = 1});
-  final int active;
+  const AdventureView({
+    super.key,
+    required this.adventure,
+    required this.completed,
+    required this.earned,
+  });
+  final int completed, earned;
   final Adventure adventure;
   @override
   State<AdventureView> createState() => _AdventureViewState();
@@ -27,7 +32,8 @@ class AdventureView extends StatefulWidget {
 
 class _AdventureViewState extends State<AdventureView> {
   bool list = false;
-  int get active => widget.active;
+  int get active => math.min(levels.length, widget.completed + 1);
+  bool get finished => widget.completed == levels.length;
   Adventure get game => widget.adventure;
   List<Level> get levels => game.path.levels;
   int get visible => math.min(levels.length, active + 4);
@@ -67,7 +73,7 @@ class _AdventureViewState extends State<AdventureView> {
   @override
   void didUpdateWidget(AdventureView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.active != active) focusLevel(animate: true);
+    if (oldWidget.completed != widget.completed) focusLevel(animate: true);
   }
 
   void toggleList() {
@@ -152,7 +158,7 @@ class _AdventureViewState extends State<AdventureView> {
         MediaQuery.textScalerOf(context).scale(16) > 21;
     final level = levels[active - 1];
     if (list || compact) {
-      final earned = levels.take(active - 1).fold(0, (sum, l) => sum + l.xp);
+      final earned = widget.earned;
       final total = levels.fold(0, (sum, l) => sum + l.xp);
       final points = '$earned / $total XP';
       return LearningScaffold(
@@ -202,7 +208,7 @@ class _AdventureViewState extends State<AdventureView> {
               child: Row(
                 spacing: 10,
                 children: [
-                  LevelBadge(levels[i - 1], i, active),
+                  LevelBadge(levels[i - 1], i, widget.completed + 1),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -271,12 +277,14 @@ class _AdventureViewState extends State<AdventureView> {
                         alignment: WrapAlignment.spaceBetween,
                         children: [
                           pill(
-                            'Level $active dari ${levels.length}',
+                            finished
+                                ? 'Semua level selesai!'
+                                : 'Level $active dari ${levels.length}',
                             AppColors.lavender,
                             AppColors.reward,
                           ),
                           pill(
-                            '${level.xp} XP',
+                            finished ? '${widget.earned} XP' : '${level.xp} XP',
                             AppColors.honey,
                             AppColors.amber,
                             icon: 'star',
@@ -304,7 +312,11 @@ class _AdventureViewState extends State<AdventureView> {
                         ],
                       ),
                       PrimaryAction(
-                        active == 1 ? 'Mulai level 1' : 'Lanjutkan',
+                        finished
+                            ? 'Lihat hasil'
+                            : active == 1
+                            ? 'Mulai level 1'
+                            : 'Lanjutkan',
                         onTap: () => open(active),
                       ),
                     ],
@@ -318,10 +330,10 @@ class _AdventureViewState extends State<AdventureView> {
     );
   }
 
-  String status(int number) => number == active
-      ? 'Aktif'
-      : number < active
+  String status(int number) => number <= widget.completed
       ? 'Selesai'
+      : number == active
+      ? 'Aktif'
       : 'Terkunci';
 
   // Each 390 × 660 island has three stops, counted from the bottom.
@@ -399,7 +411,7 @@ class _AdventureViewState extends State<AdventureView> {
                       onTap: () => open(i),
                       child: Column(
                         children: [
-                          LevelBadge(levels[i - 1], i, active),
+                          LevelBadge(levels[i - 1], i, widget.completed + 1),
                           Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 12,

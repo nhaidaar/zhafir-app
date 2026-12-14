@@ -7,6 +7,7 @@ import 'package:zhafir/app/zhafir_app.dart';
 import 'package:zhafir/core/routes/subject_routes.dart';
 import 'package:zhafir/features/quiz/data/quiz_catalog.dart';
 import 'package:zhafir/features/quiz/domain/quiz.dart';
+import 'package:zhafir/features/quiz/presentation/view_models/quiz_controller.dart';
 import 'package:zhafir/features/subjects/data/subject_catalog.dart';
 import 'package:zhafir/shared/models/child_profile.dart';
 import 'package:zhafir/shared/models/study_path.dart';
@@ -18,6 +19,7 @@ extension on WidgetTester {
   Future<void> launch({
     Size size = const Size(390, 844),
     double scale = 1,
+    Map<String, Quiz>? banks,
   }) async {
     view.devicePixelRatio = 1;
     view.physicalSize = size;
@@ -28,7 +30,8 @@ extension on WidgetTester {
       ProviderScope(
         overrides: [
           subjectCatalogProvider.overrideWith((ref) => catalog),
-          quizCatalogProvider.overrideWith((ref) => quizzes),
+          quizClockProvider.overrideWithValue(binding.clock.stopwatch),
+          quizCatalogProvider.overrideWith((ref) => banks ?? quizzes),
         ],
         child: const ZhafirApp(),
       ),
@@ -456,6 +459,86 @@ void main() {
     await tester.tapLabel('Kembali ke peta');
     expect(find.byTooltip('Daftar level'), findsOneWidget);
   });
+
+  testWidgets(
+    'a quiz unlocks the next stop and the map shows earned XP after a timed finish',
+    (tester) async {
+      await tester.launch(
+        banks: {
+          'b-mtk-1': Quiz(
+            questions: quizzes['b-mtk-1']!.questions,
+            count: 1,
+            shuffle: false,
+          ),
+          'b-mtk-2': Quiz(
+            questions: quizzes['b-mtk-2']!.questions,
+            count: 2,
+            shuffle: false,
+            seconds: 90,
+          ),
+        },
+      );
+      for (final action in [
+        'Sudah punya akun',
+        'Lanjutkan masuk',
+        'Dara',
+        'Aku siap!',
+        'Simpan teman',
+        'Selesai',
+        'Matematika',
+        'Lanjutkan',
+        'Mulai level 1',
+        'Mulai belajar',
+        'Lihat contoh',
+        'Coba latihan',
+        '1',
+        '2',
+        '3',
+        'Pilih jawaban',
+        '6 jeruk',
+        'Lanjut ke kuis',
+        'Mulai kuis',
+        '8 jeruk',
+        'Lihat hasil',
+        'Kembali ke peta',
+      ]) {
+        await tester.tapLabel(action);
+      }
+      expect(find.text('Level 2 dari 2'), findsOneWidget);
+      await tester.backOne();
+      expect(find.text('35 XP'), findsOneWidget);
+      expect(find.text('Level 2  ·  Materi'), findsOneWidget);
+      for (final action in [
+        'Lanjutkan',
+        'Lanjutkan',
+        'Mulai belajar',
+        'Lihat contoh',
+        'Coba latihan',
+        '2 jeruk',
+        'Lanjut ke kuis',
+        'Mulai kuis',
+      ]) {
+        await tester.tapLabel(action);
+      }
+      await tester.enterText(find.byType(TextField), '3');
+      await tester.pumpAndSettle();
+      await tester.tapLabel('Kirim jawaban');
+      await tester.pump(const Duration(seconds: 91));
+      await tester.pumpAndSettle();
+      await tester.tapLabel('Lanjutkan sisa soal');
+      await tester.tapLabel('Salah');
+      await tester.tapLabel('Kirim jawaban');
+      expect(find.text('+7 XP'), findsOneWidget);
+      await tester.tapLabel('Kembali ke peta');
+      expect(find.text('Semua level selesai!'), findsOneWidget);
+      await tester.tap(find.byTooltip('Daftar level'));
+      await tester.pumpAndSettle();
+      expect(find.text('42 / 50 XP'), findsOneWidget);
+      expect(find.text('Selesai'), findsNWidgets(2));
+      await tester.backOne();
+      expect(find.text('42 XP'), findsOneWidget);
+    },
+  );
 
   testWidgets('a prepared level can be reopened offline and removed', (
     tester,

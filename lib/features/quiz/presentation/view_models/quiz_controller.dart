@@ -16,6 +16,7 @@ final quizClockProvider = Provider<Stopwatch Function()>((_) => Stopwatch.new);
 @Riverpod(keepAlive: true)
 class QuizController extends _$QuizController {
   late final Stopwatch _clock;
+  late int _maximum;
   Timer? _tick;
   AppLifecycleListener? _lifecycle;
 
@@ -26,8 +27,9 @@ class QuizController extends _$QuizController {
     return null;
   }
 
-  void start(Quiz quiz) {
+  void start(Quiz quiz, int maximum) {
     if (state != null) return;
+    _maximum = maximum;
     state = QuizState(QuizAttempt.start(quiz), secondsLeft: quiz.seconds ?? 0);
     if (quiz.seconds != null) {
       _clock.reset();
@@ -133,6 +135,11 @@ class QuizController extends _$QuizController {
       onTime: !current.timedRound || current.secondsLeft > 0,
     );
     if (attempt == current.attempt) return;
+    if (attempt.passed) {
+      ref
+          .read(quizResultsControllerProvider.notifier)
+          .record(key, attempt, _maximum);
+    }
     if (current.timedRound) {
       if (attempt.pending.isEmpty) _stop();
       state = QuizState(
@@ -145,11 +152,38 @@ class QuizController extends _$QuizController {
     }
   }
 
+  void retry() {
+    final current = state!;
+    if (current.phase == QuizPhase.review && !current.attempt.passed) {
+      state = QuizState(current.attempt.retry());
+    }
+  }
+
+  void replay() {
+    if (state?.phase == QuizPhase.review && state!.attempt.passed) state = null;
+  }
+
   void next() {
     final attempt = state!.attempt;
     state = QuizState(
       attempt,
       phase: attempt.pending.isEmpty ? QuizPhase.review : QuizPhase.question,
     );
+  }
+}
+
+@Riverpod(keepAlive: true)
+class QuizResultsController extends _$QuizResultsController {
+  @override
+  QuizHistory build() => const {};
+
+  void record(LevelKey key, QuizAttempt attempt, int maximum) {
+    final history = state[key] ?? const [];
+    if (history.lastOrNull?.attempt == attempt) return;
+    final result = attempt.finish(maximum, previous: history.lastOrNull);
+    state = {
+      ...state,
+      key: [...history, result],
+    };
   }
 }

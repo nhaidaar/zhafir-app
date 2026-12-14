@@ -1,3 +1,5 @@
+import 'package:zhafir/shared/models/study_path.dart';
+
 import '../../domain/quiz.dart';
 import '../../domain/quiz_attempt.dart';
 
@@ -43,4 +45,23 @@ class QuizState {
     paused: paused ?? this.paused,
     secondsLeft: secondsLeft ?? this.secondsLeft,
   );
+}
+
+typedef QuizHistory = Map<LevelKey, List<QuizResult>>;
+
+extension QuizProgress on QuizHistory {
+  int xpFor(Object child) => entries
+      .where((e) => e.key.child == child)
+      .fold(0, (sum, e) => sum + e.value.last.bestXp);
+
+  ({int completed, int earned}) pathProgress(Adventure game) {
+    var completed = 0, earned = 0;
+    for (int i = 1; i <= game.path.levels.length; i++) {
+      final result = this[levelKey(game, i)]?.lastOrNull;
+      if (result == null) break;
+      completed++;
+      earned += result.bestXp;
+    }
+    return (completed: completed, earned: earned);
+  }
 }

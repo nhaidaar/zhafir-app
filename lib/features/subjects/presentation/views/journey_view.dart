@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:zhafir/core/theme/app_colors.dart';
 import 'package:zhafir/features/downloads/presentation/widgets/download_status.dart';
 import 'package:zhafir/features/lessons/presentation/view_models/lesson_controller.dart';
+import 'package:zhafir/features/quiz/presentation/view_models/quiz_controller.dart';
+import 'package:zhafir/features/quiz/presentation/view_models/quiz_state.dart';
 import 'package:zhafir/shared/models/child_profile.dart';
 import 'package:zhafir/shared/widgets/app_icon.dart';
 import 'package:zhafir/shared/widgets/choice_card.dart';
@@ -31,8 +33,12 @@ class JourneyView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final game = (child: profile, path: path);
+    final results = ref.watch(quizResultsControllerProvider);
+    final completed = results.pathProgress(game).completed;
+    final finished = completed == path.levels.length;
+    final number = finished ? completed : completed + 1;
     final stage = ref.watch(
-      lessonProvider(game, 1).select((state) => state.stage),
+      lessonProvider(game, number).select((state) => state.stage),
     );
     final text = Theme.of(context).textTheme;
     final friend = profile.companion;
@@ -109,7 +115,7 @@ class JourneyView extends ConsumerWidget {
                   side: BorderSide.none,
                   avatar: const IllustrationAsset('objects/medal'),
                   label: Text(
-                    '0 XP',
+                    '${results.xpFor(profile.id)} XP',
                     style: text.labelMedium!.copyWith(color: AppColors.amber),
                   ),
                 ),
@@ -179,13 +185,18 @@ class JourneyView extends ConsumerWidget {
                               color: AppColors.reward,
                             ),
                           ),
-                        Text(path.levels.first.title, style: text.titleLarge),
                         Text(
-                          'Level 1  ·  ${stage.label}',
+                          path.levels[number - 1].title,
+                          style: text.titleLarge,
+                        ),
+                        Text(
+                          finished
+                              ? 'Semua level selesai!'
+                              : 'Level $number  ·  ${stage.label}',
                           style: text.bodyMedium,
                         ),
                         PrimaryAction(
-                          'Lanjutkan',
+                          finished ? 'Lihat peta' : 'Lanjutkan',
                           onTap: () => context.push('/map', extra: game),
                         ),
                       ],

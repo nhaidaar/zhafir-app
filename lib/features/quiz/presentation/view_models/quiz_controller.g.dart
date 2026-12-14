@@ -58,7 +58,7 @@ final class QuizControllerProvider
   }
 }
 
-String _$quizControllerHash() => r'ec1d5ddeb0e60cc76b9d19c45de549b63fff86d1';
+String _$quizControllerHash() => r'71fdb6312237b37fa5d9e2bfca9c14856fcb5e00';
 
 final class QuizControllerFamily extends $Family
     with
@@ -103,5 +103,58 @@ abstract class _$QuizController extends $Notifier<QuizState?> {
               Object?
             >;
     return element.handleCreate(ref, () => build(_$args));
+  }
+}
+
+@ProviderFor(QuizResultsController)
+final quizResultsControllerProvider = QuizResultsControllerProvider._();
+
+final class QuizResultsControllerProvider
+    extends $NotifierProvider<QuizResultsController, QuizHistory> {
+  QuizResultsControllerProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'quizResultsControllerProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$quizResultsControllerHash();
+
+  @$internal
+  @override
+  QuizResultsController create() => QuizResultsController();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(QuizHistory value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<QuizHistory>(value),
+    );
+  }
+}
+
+String _$quizResultsControllerHash() =>
+    r'8c341953e3efe677df8510a7acf9799cdecce818';
+
+abstract class _$QuizResultsController extends $Notifier<QuizHistory> {
+  QuizHistory build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<QuizHistory, QuizHistory>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<QuizHistory, QuizHistory>,
+              QuizHistory,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
   }
 }

@@ -14,6 +14,7 @@ import '../../domain/quiz.dart';
 import '../view_models/quiz_controller.dart';
 import '../view_models/quiz_state.dart';
 import '../widgets/quiz_question.dart';
+import 'quiz_results_view.dart';
 
 class QuizView extends ConsumerWidget {
   const QuizView({
@@ -33,13 +34,20 @@ class QuizView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final provider = quizControllerProvider(levelKey(game, number));
+    final key = levelKey(game, number);
+    final provider = quizControllerProvider(key);
+    final history = ref.watch(
+      quizResultsControllerProvider.select(
+        (records) => records[key] ?? const [],
+      ),
+    );
     final state = ref.watch(provider);
     final controller = ref.read(provider.notifier);
     final level = game.path.levels[number - 1];
     final friend = 'characters/${game.child.companion.name}';
     final text = Theme.of(context).textTheme;
     final timed = quiz.seconds != null;
+    final remaining = level.xp - (history.lastOrNull?.bestXp ?? 0);
     void back() {
       if (state == null) {
         onBack();
@@ -161,7 +169,17 @@ class QuizView extends ConsumerWidget {
                   ),
                 ),
               ),
-              if (!paused && timed)
+              if (!paused && history.isNotEmpty)
+                InfoCard(
+                  icon: 'star',
+                  title: remaining <= 0
+                      ? 'XP sudah penuh'
+                      : 'Masih ada $remaining XP',
+                  description: remaining <= 0
+                      ? 'Main lagi untuk berlatih. Rekor terbaikmu tetap tersimpan.'
+                      : 'Jawab lebih banyak soal dengan benar sebelum waktu habis untuk menambah XP.',
+                )
+              else if (!paused && timed)
                 const InfoCard(
                   icon: 'clock',
                   title: 'Kumpulkan XP',
@@ -185,7 +203,7 @@ class QuizView extends ConsumerWidget {
                 paused ? 'Lanjutkan kuis' : 'Mulai kuis',
                 onTap: paused
                     ? controller.resume
-                    : () => controller.start(quiz),
+                    : () => controller.start(quiz, level.xp),
               ),
               if (paused)
                 OutlinedButton(
@@ -217,7 +235,8 @@ class QuizView extends ConsumerWidget {
           ),
           InfoCard(
             icon: 'star',
-            title: '${attempt.timedXp(level.xp)} XP saat kuis selesai',
+            title:
+                'Tambahan ${attempt.additionalXp(level.xp, history.lastOrNull)} XP',
             description:
                 'Jawabanmu aman. Selesaikan ${attempt.pending.length} soal lagi tanpa batas waktu dan tanpa tambahan XP.',
             color: AppColors.reward,
@@ -240,13 +259,14 @@ class QuizView extends ConsumerWidget {
         ],
       );
     } else if (state.phase == QuizPhase.review) {
-      screen = LearningScaffold(
-        label: 'Kuis',
-        onBack: onExit,
-        sections: [
-          const Heading('Semua soal terjawab'),
-          PrimaryAction(exitLabel, onTap: onExit),
-        ],
+      screen = QuizResultsView(
+        attempt: state.attempt,
+        history: history,
+        friend: friend,
+        number: number,
+        exitLabel: exitLabel,
+        onExit: onExit,
+        onAgain: state.attempt.passed ? controller.replay : controller.retry,
       );
     } else {
       screen = QuizQuestion(
