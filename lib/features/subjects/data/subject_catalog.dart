@@ -21,6 +21,7 @@ Future<List<StudyPath>> loadSubjectCatalog(AssetBundle bundle) async {
               title: item['title'] as String,
               art: item['art'] as String,
               xp: item['xp'] as int,
+              lesson: _lesson(item['lesson'] as Map<String, dynamic>),
             ),
         ],
         topic: row['topic'] == null
@@ -34,3 +35,16 @@ Future<List<StudyPath>> loadSubjectCatalog(AssetBundle bundle) async {
       ),
   ];
 }
+
+Lesson _lesson(Map<String, dynamic> data) => Lesson(
+  material: data['material'] as String,
+  example: data['example'] as String,
+  artwork: (data['artwork'] as List).cast<String>(),
+  prompt: data['prompt'] as String,
+  choices: (data['choices'] as List).cast<String>(),
+  correctIndex: data['correctIndex'] as int,
+  explanation: data['explanation'] as String,
+  pattern: (data['pattern'] as List?)?.cast<int>() ?? const [],
+  groups: data['groups'] as int? ?? 0,
+  perGroup: data['perGroup'] as int? ?? 0,
+);
