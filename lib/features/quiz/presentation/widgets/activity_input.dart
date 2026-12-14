@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:zhafir/core/utils/screen_size.dart';
 import 'package:zhafir/core/theme/app_colors.dart';
 import 'package:zhafir/core/theme/app_layout.dart';
 import 'package:zhafir/features/quiz/domain/quiz.dart';
@@ -99,7 +100,11 @@ class ActivityInput extends StatelessWidget {
             onTap: () => q.type == ActivityType.multipleChoice
                 ? toggle(option)
                 : onChanged([option]),
-            padding: 16,
+            padding: context.tablet
+                ? 24
+                : item.choices.length >= 4
+                ? AppLayout.gap
+                : 16,
             child: Row(
               spacing: AppLayout.gap,
               children: [
@@ -165,18 +170,19 @@ class ActivityInput extends StatelessWidget {
                   ),
           ),
         ),
-        Wrap(
-          spacing: AppLayout.gap,
-          runSpacing: AppLayout.gap,
-          alignment: WrapAlignment.center,
-          children: [
-            for (final option in available)
-              OutlinedButton(
-                onPressed: () => onChanged([...value, option]),
-                child: Text(option, textAlign: TextAlign.center),
-              ),
-          ],
-        ),
+        if (available.isNotEmpty)
+          Wrap(
+            spacing: AppLayout.gap,
+            runSpacing: AppLayout.gap,
+            alignment: WrapAlignment.center,
+            children: [
+              for (final option in available)
+                OutlinedButton(
+                  onPressed: () => onChanged([...value, option]),
+                  child: Text(option, textAlign: TextAlign.center),
+                ),
+            ],
+          ),
         if (value.isNotEmpty)
           TextButton(
             style: TextButton.styleFrom(minimumSize: const Size(56, 56)),

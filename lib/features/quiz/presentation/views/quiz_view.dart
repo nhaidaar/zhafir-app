@@ -144,7 +144,7 @@ class QuizView extends ConsumerWidget {
                               children: [
                                 Text(
                                   paused
-                                      ? 'Soal ${state.index + 1} dari ${quiz.count}'
+                                      ? state.progress
                                       : '${quiz.count} soal',
                                   style: text.bodyMedium,
                                 ),

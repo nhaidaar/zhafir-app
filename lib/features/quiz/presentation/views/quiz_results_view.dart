@@ -118,6 +118,7 @@ class QuizResultsView extends StatelessWidget {
             OutlinedButton(
               onPressed: () => showDialog<void>(
                 context: context,
+                useSafeArea: false,
                 builder: (_) => _Review(attempt),
               ),
               child: const Text('Lihat pembahasan'),

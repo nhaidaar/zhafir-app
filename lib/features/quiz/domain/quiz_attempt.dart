@@ -20,11 +20,20 @@ typedef QuizResult = ({
 
 class QuizAttempt {
   QuizAttempt.start(this.quiz)
-    : items = quiz.draw(Random()),
+    : roundStart = 0,
+      items = quiz.draw(Random()),
       pending = List.generate(quiz.count, (index) => index),
       answers = const [];
 
-  const QuizAttempt._(this.quiz, this.items, this.pending, this.answers);
+  const QuizAttempt._(
+    this.quiz,
+    this.items,
+    this.pending,
+    this.answers,
+    this.roundStart,
+  );
+
+  final int roundStart;
 
   final Quiz quiz;
   final List<DrawnQuestion> items;
@@ -60,7 +69,7 @@ class QuizAttempt {
     if (passed || pending.isNotEmpty) {
       throw StateError('Round is not ready for corrections');
     }
-    return QuizAttempt._(quiz, items, mistakes, answers);
+    return QuizAttempt._(quiz, items, mistakes, answers, answers.length);
   }
 
   QuizResult finish(int maximum, {QuizResult? previous}) {
@@ -99,9 +108,9 @@ class QuizAttempt {
         usedHint: usedHint,
         onTime: onTime,
       ),
-    ]);
+    ], roundStart);
     if (next.pending.isNotEmpty && next.passed) {
-      return QuizAttempt._(quiz, items, const [], next.answers);
+      return QuizAttempt._(quiz, items, const [], next.answers, roundStart);
     }
     return next;
   }

@@ -1,5 +1,7 @@
 # Lessons, maps, and progress in D1
 
+> **Prototype reference.** The [current quiz rules](../README.md#quiz-content-and-rewards) supersede the online-only grading and one-time award assumptions below. The Flutter preview grades locally and caps each child's lifetime XP per level. Cloudflare sync remains future work.
+
 The [app plan](app-plan.md) describes the experience. This is the proposed data contract for Flutter and Cloudflare Workers. The content source for the first release is a reviewed private import of the [curriculum sample](samples/kurikulum-sd.json). A future editor can produce the same records. The full file includes answers and draft content. Keep it out of Flutter builds, downloadable packs, and public buckets.
 
 ## One example across two grades

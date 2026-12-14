@@ -161,6 +161,8 @@ void main() {
       expect(find.text(questions.first.explanation), findsOneWidget);
       await tester.pick('Kembali ke hasil');
       await tester.pick('Coba lagi');
+      expect(find.text('Perbaikan'), findsOneWidget);
+      expect(find.text('Soal 1 dari 1'), findsOneWidget);
       await tester.pick('8 jeruk');
       await tester.pick('Lihat hasil');
       expect(find.text('Level 1 selesai!'), findsOneWidget);
@@ -227,6 +229,119 @@ void main() {
       findsOneWidget,
     );
   });
+  testWidgets(
+    'the four choices, submit and hint fit above the phone bottom inset',
+    (tester) async {
+      tester.sizeFor(const Size(390, 844));
+      tester.view.padding = const FakeViewPadding(top: 44, bottom: 34);
+      await tester.pumpWidget(app());
+      await tester.pumpAndSettle();
+      await tester.pick('Mulai kuis');
+      await tester.pick('8 jeruk');
+      await tester.pick('Soal berikutnya');
+      final hint = find.widgetWithText(OutlinedButton, 'Lihat petunjuk');
+      final submit = find.widgetWithText(FilledButton, 'Periksa jawaban');
+      expect(tester.getBottomLeft(hint).dy, lessThanOrEqualTo(810));
+      expect(
+        tester.getTopLeft(hint).dy - tester.getBottomLeft(submit).dy,
+        greaterThanOrEqualTo(12),
+      );
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    },
+  );
+
+  testWidgets(
+    'large text, insets, rotation and keyboard keep typed answers accessible',
+    (tester) async {
+      tester.sizeFor(const Size(320, 568));
+      tester.view.padding = const FakeViewPadding(top: 38, bottom: 24);
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpWidget(app(seconds: 90, count: 3));
+      await tester.pumpAndSettle();
+      await tester.pick('Mulai kuis');
+      await tester.pick('8 jeruk');
+      await tester.pick('Kirim jawaban');
+      await tester.pick('3 × 2');
+      await tester.pick('2 + 2 + 2');
+      await tester.pick('Kirim jawaban');
+      tester.view.viewInsets = const FakeViewPadding(bottom: 200);
+      await tester.enterText(find.byType(TextField), '10');
+      await tester.pumpAndSettle();
+      tester.view.physicalSize = const Size(568, 320);
+      tester.view.viewInsets = const FakeViewPadding();
+      await tester.pumpAndSettle();
+      expect(find.text('10'), findsOneWidget);
+      await tester.pick('Kirim jawaban');
+      expect(find.text('Level 1 selesai!'), findsOneWidget);
+      await tester.pick('Lihat pembahasan');
+      await tester.pick('Kembali ke hasil');
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'tablet rotation preserves the selection and puts choices beside the prompt',
+    (tester) async {
+      tester.sizeFor(const Size(768, 1024));
+      await tester.pumpWidget(app(seconds: 90, count: 1));
+      await tester.pumpAndSettle();
+      await tester.pick('Mulai kuis');
+      await tester.pick('8 jeruk');
+      tester.view.physicalSize = const Size(1080, 768);
+      await tester.pumpAndSettle();
+      expect(tester.getCenter(find.text('Soal 1 dari 1')).dx, closeTo(540, 1));
+      expect(
+        tester.getTopLeft(find.byTooltip('Jeda')).dy,
+        greaterThanOrEqualTo(40),
+      );
+      expect(
+        tester.getBottomRight(find.text('Kirim jawaban')).dy,
+        inInclusiveRange(605, 740),
+      );
+      expect(tester.getTopLeft(find.text('8 jeruk')).dx, greaterThan(540));
+      expect(
+        tester.getTopRight(find.text(questions.first.prompt)).dx,
+        lessThan(540),
+      );
+      await tester.pick('Kirim jawaban');
+      expect(find.text('+35 XP'), findsOneWidget);
+    },
+  );
+  testWidgets(
+    'a renamed child keeps earned XP while a sibling starts a separate record',
+    (tester) async {
+      tester.sizeFor(const Size(390, 844));
+      await tester.pumpWidget(app(count: 1));
+      await tester.pumpAndSettle();
+      await tester.pick('Mulai kuis');
+      await tester.pick('8 jeruk');
+      await tester.pick('Lihat hasil');
+      expect(find.text('+35 XP'), findsOneWidget);
+      final renamed = ChildProfile(
+        'Laras',
+        Avatar.bird,
+        3,
+        Companion.bilu,
+        null,
+        dara.id,
+      );
+      await tester.pumpWidget(app(child: renamed, count: 1));
+      await tester.pumpAndSettle();
+      await tester.pick('Main lagi');
+      expect(find.text('XP sudah penuh'), findsOneWidget);
+      await tester.pumpWidget(
+        app(child: ChildProfile('Laras', Avatar.bird, 3), count: 1),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('XP sudah penuh'), findsNothing);
+      await tester.pick('Mulai kuis');
+      await tester.pick('8 jeruk');
+      await tester.pick('Lihat hasil');
+      expect(find.text('+35 XP'), findsOneWidget);
+    },
+  );
 }
 
 extension on WidgetTester {

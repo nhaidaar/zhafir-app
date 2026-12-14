@@ -2,7 +2,7 @@
 
 Zhafir is an Indonesian learning adventure for children aged 6–12. The Flutter app targets Android and iOS phones and tablets. Both platforms use `com.nhaidaar.zhafir`.
 
-This preview runs from [Selamat datang](https://www.figma.com/design/Z1qNlKUv5LuWaCrTjK921B/Zhafir?node-id=159-85345) through the first level’s lesson and practice. Parent access and consent are simulated. The app uses bundled content and makes no backend requests. Restarting clears profile changes, saved levels and lesson progress. Use sample names.
+This preview runs from [Selamat datang](https://www.figma.com/design/Z1qNlKUv5LuWaCrTjK921B/Zhafir?node-id=159-85345) through lessons, quizzes, results and sequential level unlocks. Parent access and consent are simulated. The app uses bundled content and makes no backend requests. Restarting clears profile changes, saved levels, answers, stars and XP. Use sample names.
 
 1. Choose **Mulai bersama** → **Lanjutkan masuk** to review consent. After **Saya setuju**, enter a nickname of up to 12 letters and spaces, pick an avatar and choose a grade.
 2. Alternatively, choose **Sudah punya akun** → **Lanjutkan masuk** to pick Dara, Bima or another saved child. Use the settings button to rename a child or **Tambah profil** to add one.
@@ -10,9 +10,19 @@ This preview runs from [Selamat datang](https://www.figma.com/design/Z1qNlKUv5Lu
 4. Choose a subject or open [**Perjalananku**](https://www.figma.com/design/Z1qNlKUv5LuWaCrTjK921B/Zhafir?node-id=159-89089) to revisit the child's latest selection. The [local catalog](assets/data/subjects.json) uses route IDs and first-level titles from the [curriculum sample](docs/samples/kurikulum-sd.json). Grades 3–6 also offer **Alam** and **Sejarah** under **IPAS**.
 5. Tap **Lanjutkan** to open the adventure map. Choose **Mulai level 1** or select the first level in **Daftar level**. Small screens and enlarged text can open the list directly.
 6. Tap **Mulai belajar** to prepare the level automatically. Read **Materi**, then choose **Lihat contoh** → **Coba latihan**. Pause and choose **Simpan dan keluar** to resume later in the same session.
-7. For a counting exercise, choose Dara → **Matematika** → **Kebun jeruk**. Tap each basket, then **Pilih jawaban**. After a mistake, choose **Coba lagi** or **Baca materi**. After a correct answer, choose **Kembali ke peta** or **Coba sekali lagi**.
+7. For a counting exercise, choose Dara → **Matematika** → **Kebun jeruk**. Tap each basket, then **Pilih jawaban**. After a mistake, choose **Coba lagi** or **Baca materi**. After a correct answer, choose **Lanjut ke kuis** → **Mulai kuis**.
+8. Answer three questions from the **Kebun jeruk** bank. Use **Lihat petunjuk** for a clue. **Lihat pembahasan** shows the original answers and explanations. **Coba lagi** revisits only missed questions.
+9. Choose **Kembali ke peta** to see **Berbagi rata** unlock, or **Main lagi** to improve the score. For a 90-second quiz, choose Dara → **Bahasa Indonesia** → **Sepeda Raka**. Submit two correct answers and let time expire. Finish the last question without a timer to earn 23 of 35 XP. A perfect replay adds 12.
 
-Only level 1 of each path is playable. Quiz and XP labels preview future rewards. Practice gives feedback without awarding XP or unlocking the next level.
+## Quiz content and rewards
+
+The [question banks](assets/data/quizzes.json) cover all 33 distinct [level IDs](assets/data/subjects.json). Grade-specific paths can share a bank. Each child keeps separate attempts and records by grade, path and level. These are sample questions for the preview. The bundle includes answer keys for offline play, so treat client scores as untrusted when implementing sync.
+
+- Each bank contains `questions` with unique IDs. Set `count` to draw a subset. `shuffle` and `shuffleChoices` default to true. The draw stays fixed through pauses, retries and timeouts.
+- Omit `seconds` for a regular quiz. A timed quiz has one countdown for the entire first round. Only submitted answers count toward the timed score. Leaving the app, pausing or reading a hint stops the clock. `hints` defaults to true for regular quizzes and false for timed quizzes.
+- `passPercent` defaults to 100 for mastery. A lower threshold permits some mistakes. Zero requires answering every question. Corrections count toward completion. First answers determine stars, with two at 70% and three at 90%.
+- Regular completion earns the configured level XP. Timed completion earns the maximum multiplied by correct answers submitted on time divided by the question count, rounded down. Keep the highest stars and XP across replays. Only the improvement in XP is added to the child's total.
+- The [quiz parser](lib/features/quiz/data/quiz_catalog.dart) accepts single choice, true or false, multiple selection, image choice, matching, ordering, counting and fill-in-the-blank. Blank modes support plain text with alternatives, numbers, decimals, a word bank and letter tiles. See [the tests](test/features/quiz/) for validation, scoring and accessible interaction examples.
 
 ## Try the download simulation
 
@@ -51,6 +61,7 @@ Features own their presentation, business rules and data access. Onboarding curr
 | [Downloads](lib/features/downloads/) | Simulated preparation, connectivity, saved levels and storage management |
 | [Lessons](lib/features/lessons/) | Illustrated material, examples and per-child lesson and practice state |
 | [Practice](lib/features/practice/) | Counting, answer choices, feedback and retries |
+| [Quiz](lib/features/quiz/) | Offline question banks, activities, timers, review, stars and XP |
 | [Feature widgets](lib/features/onboarding/presentation/widgets/) | Family illustrations and avatar cards |
 
 The root Riverpod `ProviderScope` keeps profiles, saved levels and lesson progress available across routes. Regenerate `profiles_controller.g.dart` with `dart run build_runner build` after editing the annotated [controller](lib/features/onboarding/presentation/view_models/profiles_controller.dart). Tests cover [navigation](test/core/routes/), [feature behavior](test/features/) and [bundled assets](test/core/theme/assets_test.dart).

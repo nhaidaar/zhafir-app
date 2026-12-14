@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:zhafir/core/theme/app_colors.dart';
 import 'package:zhafir/core/theme/app_layout.dart';
+import 'package:zhafir/core/utils/screen_size.dart';
+import 'package:zhafir/shared/widgets/app_icon.dart';
 import 'package:zhafir/shared/widgets/illustration_asset.dart';
 import 'package:zhafir/shared/widgets/info_card.dart';
 import 'package:zhafir/shared/widgets/learning_scaffold.dart';
@@ -40,7 +42,10 @@ class QuizQuestion extends StatelessWidget {
         Text(title, style: text.labelMedium!.copyWith(color: AppColors.reward)),
         Semantics(
           header: true,
-          child: Text(question.prompt, style: text.titleLarge),
+          child: Text(
+            question.prompt,
+            style: context.tablet ? text.headlineMedium : text.titleLarge,
+          ),
         ),
       ],
     );
@@ -107,13 +112,34 @@ class QuizQuestion extends StatelessWidget {
             if (instant) controller.submit();
           },
         ),
-        _Coach(
-          friend: friend,
-          heading: instruction,
-          message: quiz.hints
-              ? 'Kalau masih bingung, lihat petunjuk, ya.'
-              : 'Baca pelan-pelan, ya.',
-        ),
+        if (wide || question.isSequence || state.item.choices.length >= 4)
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: AppColors.lavender,
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Row(
+              spacing: 12,
+              children: [
+                const AppIcon('hint', color: AppColors.reward),
+                Expanded(
+                  child: Text(
+                    instruction,
+                    style: text.bodyMedium!.copyWith(color: AppColors.reward),
+                  ),
+                ),
+              ],
+            ),
+          )
+        else
+          _Coach(
+            friend: friend,
+            heading: instruction,
+            message: quiz.hints
+                ? 'Kalau masih bingung, lihat petunjuk, ya.'
+                : 'Baca pelan-pelan, ya.',
+          ),
         if (quiz.hints || !instant)
           Column(
             spacing: AppLayout.gap,
@@ -142,81 +168,7 @@ class QuizQuestion extends StatelessWidget {
       key: ValueKey((state.index, state.phase)),
       maxWidth: wide ? 984 : null,
       label: 'Kuis',
-      header: Column(
-        spacing: 20,
-        children: [
-          Row(
-            children: [
-              RoundAction(
-                icon: hint
-                    ? 'back'
-                    : state.secondsLeft > 0
-                    ? 'pause'
-                    : 'close',
-                label: hint ? 'Kembali' : 'Jeda',
-                onTap: hint ? controller.closeHint : controller.pause,
-              ),
-              Expanded(
-                child: Column(
-                  children: [
-                    Text(
-                      state.secondsLeft > 0 ? 'Kuis cepat' : 'Kuis',
-                      style: text.labelMedium,
-                      textAlign: TextAlign.center,
-                    ),
-                    Text(
-                      'Soal ${state.index + 1} dari ${quiz.count}',
-                      textAlign: TextAlign.center,
-                      style: text.labelLarge,
-                    ),
-                  ],
-                ),
-              ),
-              if (state.secondsLeft > 0)
-                Semantics(
-                  label: 'Sisa waktu ${state.secondsLeft} detik',
-                  excludeSemantics: true,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
-                    ),
-                    decoration: ShapeDecoration(
-                      shape: const StadiumBorder(),
-                      color: state.secondsLeft <= 10
-                          ? AppColors.honey
-                          : AppColors.lavender,
-                    ),
-                    child: Text(
-                      state.time,
-                      style: text.labelLarge!.copyWith(
-                        color: state.secondsLeft <= 10
-                            ? AppColors.amber
-                            : AppColors.reward,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                    ),
-                  ),
-                )
-              else
-                const CircleAvatar(
-                  radius: 28,
-                  backgroundColor: AppColors.lavender,
-                  child: Padding(
-                    padding: EdgeInsets.all(9),
-                    child: IllustrationAsset('objects/quiz'),
-                  ),
-                ),
-            ],
-          ),
-          LinearProgressIndicator(
-            value: (state.index + 1) / quiz.count,
-            minHeight: 9,
-            borderRadius: BorderRadius.circular(8),
-            backgroundColor: AppColors.outlinePressed,
-          ),
-        ],
-      ),
+      header: _QuizHeader(state: state, controller: controller),
       sections: wide
           ? [
               Row(
@@ -228,19 +180,20 @@ class QuizQuestion extends StatelessWidget {
                       spacing: 32,
                       children: [
                         prompt,
-                        MeadowIllustration(
-                          height: 216,
-                          children: [
-                            Art('$friend-idle', 74, 8, 200),
-                            const Art('objects/sparkle', 46, 38, 28),
-                          ],
-                        ),
+                        if (state.phase == QuizPhase.question)
+                          MeadowIllustration(
+                            height: 216,
+                            children: [
+                              Art('$friend-idle', 74, 8, 200),
+                              const Art('objects/sparkle', 46, 38, 28),
+                            ],
+                          ),
                       ],
                     ),
                   ),
                   Expanded(
                     child: Column(
-                      spacing: 24,
+                      spacing: 36,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: actions,
                     ),
@@ -297,6 +250,137 @@ class _Coach extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _QuizHeader extends StatelessWidget {
+  const _QuizHeader({required this.state, required this.controller});
+  final QuizState state;
+  final QuizController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final size = MediaQuery.sizeOf(context);
+    final timed = state.secondsLeft > 0;
+    final hint = state.phase == QuizPhase.hint;
+    final roomy =
+        (size.width - MediaQuery.paddingOf(context).horizontal) >= 380 &&
+        MediaQuery.textScalerOf(context).scale(16) <= 17;
+    final tone = state.secondsLeft <= 10 ? AppColors.amber : AppColors.reward;
+
+    Widget side(Widget child, Alignment alignment) => roomy
+        ? Expanded(
+            child: Align(alignment: alignment, child: child),
+          )
+        : child;
+    final clock = Semantics(
+      label: 'Sisa waktu ${state.secondsLeft} detik',
+      excludeSemantics: true,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: ShapeDecoration(
+          shape: const StadiumBorder(),
+          color: state.secondsLeft <= 10 ? AppColors.honey : AppColors.lavender,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 8,
+          children: [
+            if (roomy) AppIcon('clock', size: 20, color: tone),
+            Text(
+              state.time,
+              style: text.labelLarge!.copyWith(
+                color: tone,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    return Padding(
+      padding: EdgeInsets.only(
+        top: context.tablet && size.height >= 740 && size.height < 810 ? 32 : 0,
+      ),
+      child: Column(
+        spacing: 20,
+        children: [
+          Row(
+            children: [
+              side(
+                RoundAction(
+                  icon: hint
+                      ? 'back'
+                      : timed
+                      ? 'pause'
+                      : 'close',
+                  label: hint ? 'Kembali' : 'Jeda',
+                  onTap: hint ? controller.closeHint : controller.pause,
+                ),
+                Alignment.centerLeft,
+              ),
+              Expanded(
+                child: Column(
+                  children: [
+                    Text(
+                      state.attempt.roundStart > 0
+                          ? 'Perbaikan'
+                          : timed
+                          ? 'Kuis cepat'
+                          : 'Kuis',
+                      textAlign: TextAlign.center,
+                      style: text.labelMedium,
+                    ),
+                    Text(
+                      state.progress,
+                      textAlign: TextAlign.center,
+                      style: text.labelLarge,
+                    ),
+                  ],
+                ),
+              ),
+              side(
+                timed
+                    ? clock
+                    : const CircleAvatar(
+                        radius: 28,
+                        backgroundColor: AppColors.lavender,
+                        child: Padding(
+                          padding: EdgeInsets.all(9),
+                          child: IllustrationAsset('objects/quiz'),
+                        ),
+                      ),
+                Alignment.centerRight,
+              ),
+            ],
+          ),
+          Semantics(
+            value: state.progress,
+            child: Container(
+              height: 9,
+              alignment: Alignment.centerLeft,
+              decoration: const ShapeDecoration(
+                shape: StadiumBorder(),
+                color: AppColors.outlinePressed,
+              ),
+              child: FractionallySizedBox(
+                heightFactor: 1,
+                widthFactor: state.position / state.total,
+                child: const DecoratedBox(
+                  decoration: ShapeDecoration(
+                    shape: StadiumBorder(),
+                    gradient: LinearGradient(
+                      colors: [AppColors.honey, AppColors.primary],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

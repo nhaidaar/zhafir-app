@@ -26,6 +26,11 @@ class QuizState {
   String get time =>
       '${(secondsLeft ~/ 60).toString().padLeft(2, '0')}:${(secondsLeft % 60).toString().padLeft(2, '0')}';
 
+  int get answered => attempt.answers.length - attempt.roundStart;
+  int get position => phase == QuizPhase.feedback ? answered : answered + 1;
+  int get total => answered + attempt.pending.length;
+  String get progress => 'Soal $position dari $total';
+
   int get index => phase == QuizPhase.feedback || phase == QuizPhase.review
       ? attempt.answers.last.index
       : attempt.pending.first;
