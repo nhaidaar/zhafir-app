@@ -2,10 +2,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:zhafir/features/adventure/presentation/views/adventure_view.dart';
+import 'package:zhafir/features/adventure/presentation/views/level_details_view.dart';
 import 'package:zhafir/features/onboarding/presentation/view_models/profiles_controller.dart';
 import 'package:zhafir/features/onboarding/presentation/view_models/profiles_state.dart';
 import 'package:zhafir/features/subjects/data/subject_catalog.dart';
-import 'package:zhafir/features/subjects/domain/study_path.dart';
+import 'package:zhafir/shared/models/study_path.dart';
 import 'package:zhafir/features/subjects/presentation/views/journey_view.dart';
 import 'package:zhafir/features/subjects/presentation/views/subjects_view.dart';
 import 'package:zhafir/features/subjects/presentation/views/topics_view.dart';
@@ -17,7 +19,21 @@ final subjectCatalogProvider = FutureProvider(
 );
 typedef _Journey = ({ProfileDraft draft, StudyPath path});
 
+typedef LevelArgs = ({Adventure game, int number});
 final subjectRoutes = [
+  GoRoute(
+    path: 'level',
+    redirect: (_, s) => s.extra is LevelArgs ? null : '/',
+    builder: (_, s) {
+      final args = s.extra as LevelArgs;
+      return LevelDetailsView(args.game, args.number);
+    },
+  ),
+  GoRoute(
+    path: 'map',
+    redirect: (_, s) => s.extra is Adventure ? null : '/',
+    builder: (_, s) => AdventureView(adventure: s.extra as Adventure),
+  ),
   GoRoute(
     path: 'subjects',
     redirect: (_, state) => switch (state.extra) {

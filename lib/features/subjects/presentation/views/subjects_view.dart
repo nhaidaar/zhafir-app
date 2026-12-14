@@ -9,7 +9,8 @@ import 'package:zhafir/shared/widgets/illustration_asset.dart';
 import 'package:zhafir/shared/widgets/learning_scaffold.dart';
 import 'package:zhafir/shared/widgets/round_action.dart';
 
-import '../../domain/study_path.dart';
+import 'package:zhafir/shared/models/study_path.dart';
+
 import '../widgets/saved_levels.dart';
 
 class SubjectsView extends StatelessWidget {

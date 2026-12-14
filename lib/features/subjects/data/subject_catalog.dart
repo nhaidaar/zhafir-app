@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 
-import '../domain/study_path.dart';
+import 'package:zhafir/shared/models/study_path.dart';
 
 Future<List<StudyPath>> loadSubjectCatalog(AssetBundle bundle) async {
   final rows =
@@ -14,7 +14,15 @@ Future<List<StudyPath>> loadSubjectCatalog(AssetBundle bundle) async {
         grades: (row['grades'] as List).cast<int>(),
         subject: row['subject'] as String,
         art: row['art'] as String,
-        firstLevel: row['firstLevel'] as String,
+        levels: [
+          for (final item in row['levels'] as List)
+            (
+              id: item['id'] as String,
+              title: item['title'] as String,
+              art: item['art'] as String,
+              xp: item['xp'] as int,
+            ),
+        ],
         topic: row['topic'] == null
             ? null
             : (

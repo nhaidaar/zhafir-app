@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:zhafir/app/zhafir_app.dart';
 import 'package:zhafir/core/routes/subject_routes.dart';
 import 'package:zhafir/features/subjects/data/subject_catalog.dart';
-import 'package:zhafir/features/subjects/domain/study_path.dart';
+import 'package:zhafir/shared/models/study_path.dart';
 
 late List<StudyPath> catalog;
 
@@ -390,6 +390,29 @@ void main() {
     expect(find.text('Kiki si burung'), findsOneWidget);
   });
 
+  testWidgets('long maps expose only five upcoming levels', (tester) async {
+    await tester.launch();
+    await tester.startProfile();
+    await tester.fillName('Nara');
+    await tester.tapLabel('Bumi');
+    await tester.tapLabel('Kelas 4');
+    await tester.tapLabel('Aku siap!');
+    await tester.tapLabel('Simpan teman');
+    await tester.tapLabel('Selesai');
+    await tester.tapLabel('Matematika');
+    await tester.tapLabel('Lanjutkan');
+    expect(find.text('Level 1 dari 9'), findsOneWidget);
+    await tester.drag(find.byType(ListView), const Offset(0, 1400));
+    await tester.pumpAndSettle();
+    expect(find.text('Sampai level 5'), findsOneWidget);
+    await tester.tap(find.byTooltip('Daftar level'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pasar buah'), findsOneWidget);
+    expect(find.text('Barisan pohon'), findsNothing);
+    await tester.tapLabel('Pola buah');
+    expect(find.text('Level terkunci'), findsOneWidget);
+  });
+
   testWidgets(
     'IPAS supports large tablet text, topic changes and a return to profiles',
     (tester) async {
@@ -406,10 +429,13 @@ void main() {
       await tester.tapLabel('Alam');
       expect(find.text('Es yang mencair'), findsOneWidget);
       await tester.tapLabel('Lanjutkan');
-      expect(
-        find.textContaining('Peta petualangan belum tersedia'),
-        findsOneWidget,
-      );
+      expect(find.text('Daftar level'), findsOneWidget);
+      await tester.tapLabel('Tarik dan dorong');
+      expect(find.text('Level terkunci'), findsOneWidget);
+      await tester.backOne();
+      await tester.tapLabel('Es yang mencair');
+      expect(find.text('Mulai belajar'), findsOneWidget);
+      await tester.backOne();
       await tester.backOne();
       await tester.ensureVisible(find.byTooltip('Pilih profil anak'));
       await tester.pumpAndSettle();

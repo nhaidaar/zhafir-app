@@ -11,7 +11,8 @@ import 'package:zhafir/shared/widgets/primary_action.dart';
 import 'package:zhafir/shared/widgets/profile_visuals.dart';
 import 'package:zhafir/shared/widgets/round_action.dart';
 
-import '../../domain/study_path.dart';
+import 'package:zhafir/shared/models/study_path.dart';
+
 import '../widgets/saved_levels.dart';
 
 class JourneyView extends StatelessWidget {
@@ -170,24 +171,13 @@ class JourneyView extends StatelessWidget {
                               color: AppColors.reward,
                             ),
                           ),
-                        Text(path.firstLevel, style: text.titleLarge),
+                        Text(path.levels.first.title, style: text.titleLarge),
                         Text('Level 1  ·  Latihan', style: text.bodyMedium),
                         PrimaryAction(
                           'Lanjutkan',
-                          onTap: () => showDialog<void>(
-                            context: context,
-                            builder: (context) => AlertDialog(
-                              title: Text(path.firstLevel),
-                              content: Text(
-                                '$subject · Level 1\nPeta petualangan belum tersedia.',
-                              ),
-                              actions: [
-                                TextButton(
-                                  onPressed: () => Navigator.pop(context),
-                                  child: const Text('Kembali'),
-                                ),
-                              ],
-                            ),
+                          onTap: () => context.push(
+                            '/map',
+                            extra: (child: profile, path: path),
                           ),
                         ),
                       ],

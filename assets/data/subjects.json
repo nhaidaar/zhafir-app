@@ -7,7 +7,20 @@
     ],
     "subject": "Matematika",
     "art": "sempoa",
-    "firstLevel": "Jeruk bertambah"
+    "levels": [
+      {
+        "id": "a-mtk-1",
+        "title": "Jeruk bertambah",
+        "art": "jeruk-bertambah",
+        "xp": 35
+      },
+      {
+        "id": "a-mtk-2",
+        "title": "Berapa sisanya?",
+        "art": "berapa-sisanya",
+        "xp": 15
+      }
+    ]
   },
   {
     "id": "a-bhs",
@@ -17,7 +30,20 @@
     ],
     "subject": "Bahasa Indonesia",
     "art": "cerita",
-    "firstLevel": "Kiki si burung"
+    "levels": [
+      {
+        "id": "a-bhs-1",
+        "title": "Kiki si burung",
+        "art": "kiki-si-burung",
+        "xp": 35
+      },
+      {
+        "id": "a-bhs-2",
+        "title": "Di mana Kiki?",
+        "art": "di-mana-kiki",
+        "xp": 15
+      }
+    ]
   },
   {
     "id": "a-pkn",
@@ -27,17 +53,42 @@
     ],
     "subject": "Pancasila",
     "art": "merah-putih",
-    "firstLevel": "Rumah rapi"
+    "levels": [
+      {
+        "id": "a-pkn-1",
+        "title": "Rumah rapi",
+        "art": "rumah-rapi",
+        "xp": 35
+      },
+      {
+        "id": "a-pkn-2",
+        "title": "Tugas bersama",
+        "art": "tugas-bersama",
+        "xp": 15
+      }
+    ]
   },
   {
     "id": "b-mtk",
     "grades": [
-      3,
-      4
+      3
     ],
     "subject": "Matematika",
     "art": "sempoa",
-    "firstLevel": "Kebun jeruk"
+    "levels": [
+      {
+        "id": "b-mtk-1",
+        "title": "Kebun jeruk",
+        "art": "kebun-jeruk",
+        "xp": 35
+      },
+      {
+        "id": "b-mtk-2",
+        "title": "Berbagi rata",
+        "art": "berbagi-rata",
+        "xp": 15
+      }
+    ]
   },
   {
     "id": "b-bhs",
@@ -47,7 +98,20 @@
     ],
     "subject": "Bahasa Indonesia",
     "art": "cerita",
-    "firstLevel": "Sepeda Raka"
+    "levels": [
+      {
+        "id": "b-bhs-1",
+        "title": "Sepeda Raka",
+        "art": "sepeda-raka",
+        "xp": 35
+      },
+      {
+        "id": "b-bhs-2",
+        "title": "Bekal untuk Sari",
+        "art": "bekal-untuk-sari",
+        "xp": 15
+      }
+    ]
   },
   {
     "id": "b-pkn",
@@ -57,7 +121,20 @@
     ],
     "subject": "Pancasila",
     "art": "merah-putih",
-    "firstLevel": "Hak di sekolah"
+    "levels": [
+      {
+        "id": "b-pkn-1",
+        "title": "Hak di sekolah",
+        "art": "hak-di-sekolah",
+        "xp": 35
+      },
+      {
+        "id": "b-pkn-2",
+        "title": "Jaga buku kita",
+        "art": "jaga-buku-kita",
+        "xp": 15
+      }
+    ]
   },
   {
     "id": "b-alam",
@@ -67,11 +144,24 @@
     ],
     "subject": "IPAS",
     "art": "globe",
-    "firstLevel": "Es yang mencair",
     "topic": "Alam",
     "description": "Benda dan peristiwa alam",
     "left": "es-batu",
-    "right": "rotasi"
+    "right": "rotasi",
+    "levels": [
+      {
+        "id": "b-alam-1",
+        "title": "Es yang mencair",
+        "art": "es-yang-mencair",
+        "xp": 35
+      },
+      {
+        "id": "b-alam-2",
+        "title": "Tarik dan dorong",
+        "art": "tarik-dan-dorong",
+        "xp": 15
+      }
+    ]
   },
   {
     "id": "b-sjr",
@@ -81,11 +171,24 @@
     ],
     "subject": "IPAS",
     "art": "globe",
-    "firstLevel": "Foto kampung",
     "topic": "Sejarah",
     "description": "Kisah dari masa lalu",
     "left": "sekolah",
-    "right": "surat"
+    "right": "surat",
+    "levels": [
+      {
+        "id": "b-sjr-1",
+        "title": "Foto kampung",
+        "art": "foto-kampung",
+        "xp": 35
+      },
+      {
+        "id": "b-sjr-2",
+        "title": "Cerita Nenek",
+        "art": "cerita-nenek",
+        "xp": 15
+      }
+    ]
   },
   {
     "id": "c-mtk",
@@ -95,7 +198,20 @@
     ],
     "subject": "Matematika",
     "art": "sempoa",
-    "firstLevel": "Kue lapis"
+    "levels": [
+      {
+        "id": "c-mtk-1",
+        "title": "Kue lapis",
+        "art": "kue-lapis",
+        "xp": 35
+      },
+      {
+        "id": "c-mtk-2",
+        "title": "Sisa kue",
+        "art": "sisa-kue",
+        "xp": 15
+      }
+    ]
   },
   {
     "id": "c-bhs",
@@ -105,7 +221,20 @@
     ],
     "subject": "Bahasa Indonesia",
     "art": "cerita",
-    "firstLevel": "Surat untuk Nara"
+    "levels": [
+      {
+        "id": "c-bhs-1",
+        "title": "Surat untuk Nara",
+        "art": "surat-untuk-nara",
+        "xp": 35
+      },
+      {
+        "id": "c-bhs-2",
+        "title": "Kebun sekolah",
+        "art": "kebun-sekolah",
+        "xp": 15
+      }
+    ]
   },
   {
     "id": "c-pkn",
@@ -115,7 +244,20 @@
     ],
     "subject": "Pancasila",
     "art": "merah-putih",
-    "firstLevel": "Musyawarah"
+    "levels": [
+      {
+        "id": "c-pkn-1",
+        "title": "Musyawarah",
+        "art": "musyawarah",
+        "xp": 35
+      },
+      {
+        "id": "c-pkn-2",
+        "title": "Janji satu kelas",
+        "art": "janji-satu-kelas",
+        "xp": 15
+      }
+    ]
   },
   {
     "id": "c-alam",
@@ -125,11 +267,24 @@
     ],
     "subject": "IPAS",
     "art": "globe",
-    "firstLevel": "Siang dan malam",
     "topic": "Alam",
     "description": "Benda dan peristiwa alam",
     "left": "es-batu",
-    "right": "rotasi"
+    "right": "rotasi",
+    "levels": [
+      {
+        "id": "c-alam-1",
+        "title": "Siang dan malam",
+        "art": "siang-dan-malam",
+        "xp": 35
+      },
+      {
+        "id": "c-alam-2",
+        "title": "Satu tahun",
+        "art": "satu-tahun",
+        "xp": 15
+      }
+    ]
   },
   {
     "id": "c-sjr",
@@ -139,10 +294,87 @@
     ],
     "subject": "IPAS",
     "art": "globe",
-    "firstLevel": "Surat Kartini",
     "topic": "Sejarah",
     "description": "Kisah dari masa lalu",
     "left": "sekolah",
-    "right": "surat"
+    "right": "surat",
+    "levels": [
+      {
+        "id": "c-sjr-1",
+        "title": "Surat Kartini",
+        "art": "surat-kartini",
+        "xp": 35
+      },
+      {
+        "id": "c-sjr-2",
+        "title": "Taman Siswa",
+        "art": "taman-siswa",
+        "xp": 15
+      }
+    ]
+  },
+  {
+    "id": "4-mtk",
+    "grades": [
+      4
+    ],
+    "subject": "Matematika",
+    "art": "sempoa",
+    "levels": [
+      {
+        "id": "b-mtk-1",
+        "title": "Kebun jeruk",
+        "art": "kebun-jeruk",
+        "xp": 35
+      },
+      {
+        "id": "b-mtk-2",
+        "title": "Berbagi rata",
+        "art": "berbagi-rata",
+        "xp": 15
+      },
+      {
+        "id": "4-mtk-3",
+        "title": "Pola buah",
+        "art": "pola-buah",
+        "xp": 25
+      },
+      {
+        "id": "4-mtk-4",
+        "title": "Hasil kebun",
+        "art": "hasil-kebun",
+        "xp": 25
+      },
+      {
+        "id": "4-mtk-5",
+        "title": "Pasar buah",
+        "art": "pasar-buah",
+        "xp": 25
+      },
+      {
+        "id": "4-mtk-6",
+        "title": "Barisan pohon",
+        "art": "barisan-pohon",
+        "xp": 25
+      },
+      {
+        "id": "4-mtk-7",
+        "title": "Dua keranjang",
+        "art": "dua-keranjang",
+        "xp": 25
+      },
+      {
+        "id": "4-mtk-8",
+        "title": "Bekal piknik",
+        "art": "bekal-piknik",
+        "xp": 25
+      },
+      {
+        "id": "4-mtk-9",
+        "title": "Pesta panen",
+        "art": "pesta-panen",
+        "xp": 25
+      }
+    ]
   }
 ]

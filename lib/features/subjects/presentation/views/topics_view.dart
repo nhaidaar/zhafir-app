@@ -7,7 +7,7 @@ import 'package:zhafir/shared/widgets/heading.dart';
 import 'package:zhafir/shared/widgets/learning_scaffold.dart';
 import 'package:zhafir/shared/widgets/meadow_illustration.dart';
 
-import '../../domain/study_path.dart';
+import 'package:zhafir/shared/models/study_path.dart';
 
 class TopicsView extends StatelessWidget {
   const TopicsView({super.key, required this.paths});
