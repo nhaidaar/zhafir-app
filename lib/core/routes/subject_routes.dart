@@ -6,6 +6,7 @@ import 'package:zhafir/features/adventure/presentation/views/adventure_view.dart
 import 'package:zhafir/features/adventure/presentation/views/level_details_view.dart';
 import 'package:zhafir/features/downloads/presentation/views/download_view.dart';
 import 'package:zhafir/features/downloads/presentation/views/saved_levels_view.dart';
+import 'package:zhafir/features/lessons/presentation/views/lesson_view.dart';
 import 'package:zhafir/shared/models/child_profile.dart';
 import 'package:zhafir/features/onboarding/presentation/view_models/profiles_controller.dart';
 import 'package:zhafir/features/onboarding/presentation/view_models/profiles_state.dart';
@@ -37,7 +38,7 @@ final subjectRoutes = [
     builder: (context, s) => SavedLevelsView(
       profile: s.extra as ChildProfile,
       onOpen: (game, number) =>
-          context.push('/level', extra: (game: game, number: number)),
+          context.push('/lesson', extra: (game: game, number: number)),
     ),
   ),
   GoRoute(
@@ -54,7 +55,32 @@ final subjectRoutes = [
       return DownloadView(
         game: args.game,
         number: args.number,
-        onReady: () => context.pop(),
+        onReady: () => context.pushReplacement('/lesson', extra: args),
+      );
+    },
+  ),
+  GoRoute(
+    path: 'lesson',
+    redirect: _validateLevel,
+    builder: (context, s) {
+      final args = s.extra as LevelArgs;
+      return LessonView(
+        game: args.game,
+        number: args.number,
+        onExit: () => context.pop(),
+        onPractice: () => showDialog<void>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Text('Latihan'),
+            content: Text(args.game.path.levels[args.number - 1].lesson.prompt),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Baca materi'),
+              ),
+            ],
+          ),
+        ),
       );
     },
   ),

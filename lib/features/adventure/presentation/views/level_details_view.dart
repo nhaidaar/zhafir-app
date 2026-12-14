@@ -64,14 +64,13 @@ class LevelDetailsView extends ConsumerWidget {
             ),
           ],
         ),
-        if (saved)
-          PrimaryAction('Selesai', onTap: () => context.pop())
-        else
-          PrimaryAction(
-            'Mulai belajar',
-            onTap: () =>
-                context.push('/download', extra: (game: game, number: number)),
+        PrimaryAction(
+          saved ? 'Lanjut belajar' : 'Mulai belajar',
+          onTap: () => context.pushReplacement(
+            saved ? '/lesson' : '/download',
+            extra: (game: game, number: number),
           ),
+        ),
       ],
     );
   }

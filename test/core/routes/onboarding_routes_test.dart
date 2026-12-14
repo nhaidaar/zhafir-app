@@ -395,8 +395,9 @@ void main() {
     ]) {
       await tester.tapLabel(action);
     }
-    expect(find.text('Tersimpan di perangkat'), findsOneWidget);
+    await tester.tapLabel('Lihat contoh');
     await tester.backOne();
+    await tester.tapLabel('Simpan dan keluar');
     await tester.backOne();
     await tester.ensureVisible(find.byTooltip('Simulasikan tanpa internet'));
     await tester.pumpAndSettle();
@@ -405,8 +406,9 @@ void main() {
     expect(find.text('Kamu tetap bisa belajar dan ikut kuis.'), findsOneWidget);
     await tester.tapLabel('Level tersimpan');
     await tester.tapLabel('Jeruk bertambah');
-    expect(find.text('Tersimpan di perangkat'), findsOneWidget);
+    expect(find.text('Materi 2 dari 2'), findsOneWidget);
     await tester.backOne();
+    await tester.tapLabel('Simpan dan keluar');
     await tester.ensureVisible(find.byTooltip('Kelola unduhan'));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Kelola unduhan'));

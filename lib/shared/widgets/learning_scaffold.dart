@@ -17,6 +17,7 @@ class LearningScaffold extends StatelessWidget {
     this.total = 4,
     this.trailing,
     this.header,
+    this.maxWidth,
     this.labelBackground = AppColors.lavender,
     this.labelColor = AppColors.reward,
   });
@@ -27,6 +28,7 @@ class LearningScaffold extends StatelessWidget {
   final int total;
   final Widget? trailing;
   final Widget? header;
+  final double? maxWidth;
   final Color labelBackground;
   final Color labelColor;
 
@@ -99,7 +101,7 @@ class LearningScaffold extends StatelessWidget {
                   child: ConstrainedBox(
                     constraints: BoxConstraints(
                       minHeight: math.max(0, bounds.maxHeight - top - bottom),
-                      maxWidth: tablet ? 672 : 512,
+                      maxWidth: maxWidth ?? (tablet ? 672 : 512),
                     ),
                     child: content,
                   ),

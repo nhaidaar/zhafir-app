@@ -12,13 +12,49 @@
         "id": "a-mtk-1",
         "title": "Jeruk bertambah",
         "art": "jeruk-bertambah",
-        "xp": 35
+        "xp": 35,
+        "lesson": {
+          "material": "Ada 3 jeruk. Ibu memberi 2 jeruk lagi. Kita bisa menjumlahkan kedua kelompok itu.",
+          "example": "Hitung 3 jeruk pertama. Lalu hitung 2 jeruk di sebelahnya. Setelah 3, ada 4 dan 5.",
+          "artwork": [
+            "subjects/jeruk",
+            "subjects/jeruk",
+            "subjects/jeruk",
+            "subjects/jeruk",
+            "subjects/jeruk"
+          ],
+          "prompt": "Ada 3 jeruk dan 2 jeruk lagi. Berapa jumlahnya?",
+          "choices": [
+            "5 jeruk",
+            "4 jeruk"
+          ],
+          "correctIndex": 0,
+          "explanation": "Mulai dari 3. Hitung dua langkah lagi, 4 lalu 5. Jadi, 3 + 2 = 5."
+        }
       },
       {
         "id": "a-mtk-2",
         "title": "Berapa sisanya?",
         "art": "berapa-sisanya",
-        "xp": 15
+        "xp": 15,
+        "lesson": {
+          "material": "Ada 5 jeruk. Kamu memberikan 2 jeruk kepada teman. Jumlah jerukmu berkurang.",
+          "example": "Bayangkan kamu memberi teman 2 jeruk di ujung kanan. Coba hitung jeruk yang tersisa.",
+          "artwork": [
+            "subjects/jeruk",
+            "subjects/jeruk",
+            "subjects/jeruk",
+            "subjects/jeruk",
+            "subjects/jeruk"
+          ],
+          "prompt": "Dari 5 jeruk, kamu memberikan 2. Berapa sisanya?",
+          "choices": [
+            "7 jeruk",
+            "3 jeruk"
+          ],
+          "correctIndex": 1,
+          "explanation": "Hitung mundur dua langkah dari 5. Empat, lalu tiga. Jadi, 5 − 2 = 3."
+        }
       }
     ]
   },
@@ -35,13 +71,42 @@
         "id": "a-bhs-1",
         "title": "Kiki si burung",
         "art": "kiki-si-burung",
-        "xp": 35
+        "xp": 35,
+        "lesson": {
+          "material": "Dina melihat burung kecil. Namanya Kiki. Dina memberi Kiki minum.",
+          "example": "Tokoh adalah orang atau hewan dalam cerita. Misalnya, Kiki si burung kecil.",
+          "artwork": [
+            "objects/bird"
+          ],
+          "prompt": "Siapa yang memberi Kiki minum?",
+          "choices": [
+            "Dina",
+            "Kiki"
+          ],
+          "correctIndex": 0,
+          "explanation": "Dina memberi Kiki minum. Dina dan Kiki adalah tokoh dalam cerita."
+        }
       },
       {
         "id": "a-bhs-2",
         "title": "Di mana Kiki?",
         "art": "di-mana-kiki",
-        "xp": 15
+        "xp": 15,
+        "lesson": {
+          "material": "Kiki hinggap di atas meja. Ibu datang. Kiki terbang ke pohon.",
+          "example": "Kiki terbang ke pohon setelah Ibu datang. Apa yang terjadi lebih dulu?",
+          "artwork": [
+            "objects/bird",
+            "objects/table"
+          ],
+          "prompt": "Di mana Kiki sebelum Ibu datang?",
+          "choices": [
+            "Di pohon",
+            "Di atas meja"
+          ],
+          "correctIndex": 1,
+          "explanation": "Kiki ada di atas meja. Kata “sebelum” mengajak kita mengingat awal cerita."
+        }
       }
     ]
   },
@@ -58,13 +123,41 @@
         "id": "a-pkn-1",
         "title": "Rumah rapi",
         "art": "rumah-rapi",
-        "xp": 35
+        "xp": 35,
+        "lesson": {
+          "material": "Di rumah Beni, semua mainan harus kembali ke kotak setelah dipakai. Itu aturan keluarga Beni.",
+          "example": "Beni selesai menyusun balok. Ia memasukkan semua balok ke kotak.",
+          "artwork": [
+            "subjects/rumah"
+          ],
+          "prompt": "Apa yang Beni lakukan setelah selesai bermain?",
+          "choices": [
+            "Merapikan mainan",
+            "Meninggalkan mainan di lantai"
+          ],
+          "correctIndex": 0,
+          "explanation": "Beni menaruh mainan di kotak. Lantai pun rapi dan aman untuk dilewati."
+        }
       },
       {
         "id": "a-pkn-2",
         "title": "Tugas bersama",
         "art": "tugas-bersama",
-        "xp": 15
+        "xp": 15,
+        "lesson": {
+          "material": "Pagi ini, Ayah menyapu. Ibu mengelap meja. Beni merapikan buku. Mereka bekerja sama.",
+          "example": "Saat semua ikut membantu, rumah cepat rapi. Ayah sudah menyapu lantai.",
+          "artwork": [
+            "subjects/sapu"
+          ],
+          "prompt": "Apa tugas Beni pagi ini?",
+          "choices": [
+            "Menyapu",
+            "Merapikan buku"
+          ],
+          "correctIndex": 1,
+          "explanation": "Beni merapikan buku. Setiap orang membantu agar pekerjaan cepat selesai."
+        }
       }
     ]
   },
@@ -80,13 +173,46 @@
         "id": "b-mtk-1",
         "title": "Kebun jeruk",
         "art": "kebun-jeruk",
-        "xp": 35
+        "xp": 35,
+        "lesson": {
+          "material": "Ada 3 keranjang. Tiap keranjang berisi 2 jeruk. Perkalian membantu kita menghitung semuanya.",
+          "example": "Tiga kelompok berisi dua bisa ditulis 3 × 2. Ayo kita hitung!",
+          "artwork": [
+            "subjects/keranjang"
+          ],
+          "prompt": "Berapa jeruk dalam 3 keranjang yang masing-masing berisi 2 jeruk?",
+          "choices": [
+            "8 jeruk",
+            "6 jeruk"
+          ],
+          "correctIndex": 1,
+          "explanation": "Hitung 2 + 2 + 2 = 6. Kita juga bisa menulisnya sebagai 3 × 2 = 6.",
+          "groups": 3,
+          "perGroup": 2
+        }
       },
       {
         "id": "b-mtk-2",
         "title": "Berbagi rata",
         "art": "berbagi-rata",
-        "xp": 15
+        "xp": 15,
+        "lesson": {
+          "material": "Kita punya 8 jeruk untuk 4 teman. Agar adil, setiap teman perlu mendapat jumlah yang sama.",
+          "example": "Bagikan satu jeruk kepada tiap teman. Ulangi sampai semua jeruk habis.",
+          "artwork": [
+            "subjects/keranjang",
+            "subjects/keranjang",
+            "subjects/keranjang",
+            "subjects/keranjang"
+          ],
+          "prompt": "Jika 8 jeruk dibagi rata untuk 4 teman, tiap teman dapat berapa?",
+          "choices": [
+            "2 jeruk",
+            "4 jeruk"
+          ],
+          "correctIndex": 0,
+          "explanation": "Bagikan satu per satu. Setelah dua putaran, jeruk habis. Jadi, 8 ÷ 4 = 2."
+        }
       }
     ]
   },
@@ -103,13 +229,41 @@
         "id": "b-bhs-1",
         "title": "Sepeda Raka",
         "art": "sepeda-raka",
-        "xp": 35
+        "xp": 35,
+        "lesson": {
+          "material": "Raka merawat sepedanya. Ia mengelap rangka dan memompa ban. Ia juga memeriksa rem.",
+          "example": "Ide pokok merangkum isi bacaan. Apa tujuan Raka mengelap rangka dan memompa ban?",
+          "artwork": [
+            "subjects/sepeda"
+          ],
+          "prompt": "Apa ide pokok bacaan tentang Raka?",
+          "choices": [
+            "Raka membeli sepeda",
+            "Raka merawat sepeda"
+          ],
+          "correctIndex": 1,
+          "explanation": "Raka merawat sepeda. Mengelap, memompa ban, dan memeriksa rem adalah contohnya."
+        }
       },
       {
         "id": "b-bhs-2",
         "title": "Bekal untuk Sari",
         "art": "bekal-untuk-sari",
-        "xp": 15
+        "xp": 15,
+        "lesson": {
+          "material": "Sari lupa membawa bekal. Lala membagi kuenya menjadi dua. Mereka makan bersama saat istirahat.",
+          "example": "Sari tidak membawa makanan. Lala memastikan Sari juga bisa makan saat istirahat.",
+          "artwork": [
+            "subjects/kue-lapis"
+          ],
+          "prompt": "Apa yang bisa kita pelajari dari Lala?",
+          "choices": [
+            "Peduli kepada teman",
+            "Menyimpan semua kue"
+          ],
+          "correctIndex": 0,
+          "explanation": "Lala peduli kepada temannya. Ia berbagi makanan saat Sari tidak membawa bekal."
+        }
       }
     ]
   },
@@ -126,13 +280,41 @@
         "id": "b-pkn-1",
         "title": "Hak di sekolah",
         "art": "hak-di-sekolah",
-        "xp": 35
+        "xp": 35,
+        "lesson": {
+          "material": "Hak adalah sesuatu yang boleh kita terima. Semua anak di kelas berhak belajar dan bertanya.",
+          "example": "Saat ada kata yang belum kamu pahami, kamu boleh meminta guru menjelaskannya.",
+          "artwork": [
+            "subjects/sekolah"
+          ],
+          "prompt": "Rani belum paham materi. Hak apa yang bisa ia gunakan?",
+          "choices": [
+            "Meminta penjelasan",
+            "Melarang teman bertanya"
+          ],
+          "correctIndex": 0,
+          "explanation": "Rani boleh bertanya kepada guru. Teman lain juga punya hak yang sama."
+        }
       },
       {
         "id": "b-pkn-2",
         "title": "Jaga buku kita",
         "art": "jaga-buku-kita",
-        "xp": 15
+        "xp": 15,
+        "lesson": {
+          "material": "Kewajiban adalah sesuatu yang harus kita lakukan. Saat meminjam buku, kita wajib menjaga dan mengembalikannya.",
+          "example": "Perpustakaan meminjamkan buku sampai hari Jumat. Pastikan buku sudah kembali hari Jumat.",
+          "artwork": [
+            "subjects/cerita"
+          ],
+          "prompt": "Apa kewajibanmu setelah membaca buku pinjaman?",
+          "choices": [
+            "Menyimpannya selamanya",
+            "Mengembalikannya tepat waktu"
+          ],
+          "correctIndex": 1,
+          "explanation": "Kembalikan buku tepat waktu agar teman lain juga bisa membacanya."
+        }
       }
     ]
   },
@@ -153,13 +335,41 @@
         "id": "b-alam-1",
         "title": "Es yang mencair",
         "art": "es-yang-mencair",
-        "xp": 35
+        "xp": 35,
+        "lesson": {
+          "material": "Es batu berbentuk padat. Saat menerima panas, es berubah menjadi air. Perubahan dari padat menjadi cair disebut mencair.",
+          "example": "Es dalam gelas menerima panas dari udara di sekitarnya. Perhatikan bentuk es setelah beberapa saat.",
+          "artwork": [
+            "subjects/es-batu"
+          ],
+          "prompt": "Apa yang terjadi pada es di dalam gelas saat dibiarkan di meja?",
+          "choices": [
+            "Mencair",
+            "Bertambah besar"
+          ],
+          "correctIndex": 0,
+          "explanation": "Es menyerap panas dari sekitarnya. Lama-kelamaan es mencair menjadi air."
+        }
       },
       {
         "id": "b-alam-2",
         "title": "Tarik dan dorong",
         "art": "tarik-dan-dorong",
-        "xp": 15
+        "xp": 15,
+        "lesson": {
+          "material": "Tarikan dan dorongan adalah gaya. Gaya bisa membuat benda diam mulai bergerak atau mengubah arahnya.",
+          "example": "Saat kamu mendorong troli ke depan, troli mulai bergerak mengikuti doronganmu.",
+          "artwork": [
+            "subjects/sepeda"
+          ],
+          "prompt": "Sepeda sedang diam. Apa yang terjadi jika didorong ke depan?",
+          "choices": [
+            "Bergerak mundur",
+            "Bergerak maju"
+          ],
+          "correctIndex": 1,
+          "explanation": "Dorongan membuat sepeda bergerak maju. Kita bisa mengubah geraknya dengan gaya."
+        }
       }
     ]
   },
@@ -180,13 +390,41 @@
         "id": "b-sjr-1",
         "title": "Foto kampung",
         "art": "foto-kampung",
-        "xp": 35
+        "xp": 35,
+        "lesson": {
+          "material": "Foto lama Kampung Melati memperlihatkan jalan tanah. Di foto baru, jalan yang sama sudah beraspal. Di kedua foto ada rumah biru.",
+          "example": "Dulu jalan di depan rumah biru masih berupa tanah. Kini jalan itu beraspal.",
+          "artwork": [
+            "subjects/rumah"
+          ],
+          "prompt": "Apa yang berubah di Kampung Melati?",
+          "choices": [
+            "Permukaan jalan",
+            "Warna rumah"
+          ],
+          "correctIndex": 0,
+          "explanation": "Permukaan jalannya berubah dari tanah menjadi aspal. Rumah biru tetap ada."
+        }
       },
       {
         "id": "b-sjr-2",
         "title": "Cerita Nenek",
         "art": "cerita-nenek",
-        "xp": 15
+        "xp": 15,
+        "lesson": {
+          "material": "Dulu Nenek berjalan kaki ke sekolah. Setelah ada jalan baru, ia naik sepeda. Kita bisa bertanya kepada warga tentang masa lalu.",
+          "example": "Nenek ingat kapan jalan dibangun. Warga lain mungkin punya foto saat pembangunan jalan itu.",
+          "artwork": [
+            "subjects/sepeda"
+          ],
+          "prompt": "Bagaimana kita bisa memeriksa cerita tentang jalan baru itu?",
+          "choices": [
+            "Menebak dari warna sepeda",
+            "Membandingkan cerita dengan foto lama"
+          ],
+          "correctIndex": 1,
+          "explanation": "Bandingkan cerita Nenek dengan foto lama atau cerita warga lain dari masa yang sama."
+        }
       }
     ]
   },
@@ -203,13 +441,41 @@
         "id": "c-mtk-1",
         "title": "Kue lapis",
         "art": "kue-lapis",
-        "xp": 35
+        "xp": 35,
+        "lesson": {
+          "material": "Satu kue lapis dipotong menjadi 4 bagian sama besar. Satu potong berarti seperempat atau 1/4 kue.",
+          "example": "Dua potong seperempat jika disatukan menjadi 2/4 kue. Itu sama dengan setengah kue.",
+          "artwork": [
+            "subjects/kue-lapis"
+          ],
+          "prompt": "Rani mengambil 1/4 kue, lalu 2/4 lagi. Berapa bagian yang ia ambil?",
+          "choices": [
+            "2/4 kue",
+            "3/4 kue"
+          ],
+          "correctIndex": 1,
+          "explanation": "Penyebutnya sama. Jumlahkan pembilangnya. Jadi, 1/4 + 2/4 = 3/4."
+        }
       },
       {
         "id": "c-mtk-2",
         "title": "Sisa kue",
         "art": "sisa-kue",
-        "xp": 15
+        "xp": 15,
+        "lesson": {
+          "material": "Setengah kue sama dengan dua potong seperempat. Samakan penyebut agar mudah mengurangi pecahan.",
+          "example": "Tiap potong berukuran 1/4 kue. Untuk mengambil setengah kue, kamu perlu dua potong.",
+          "artwork": [
+            "subjects/kue-lapis"
+          ],
+          "prompt": "Ada 3/4 kue. Adik makan 1/2 kue utuh. Berapa sisanya?",
+          "choices": [
+            "1/4 kue",
+            "2/4 kue"
+          ],
+          "correctIndex": 0,
+          "explanation": "Ubah 1/2 menjadi 2/4. Kurangi 3/4 dengan 2/4. Sisanya 1/4 kue."
+        }
       }
     ]
   },
@@ -226,13 +492,41 @@
         "id": "c-bhs-1",
         "title": "Surat untuk Nara",
         "art": "surat-untuk-nara",
-        "xp": 35
+        "xp": 35,
+        "lesson": {
+          "material": "Nara sakit. Dito menulis ringkasan pelajaran dan mengirimkannya bersama surat agar Nara bisa belajar di rumah.",
+          "example": "Kita bisa mengenali sifat tokoh dari tindakannya. Dito meluangkan waktu untuk membantu Nara.",
+          "artwork": [
+            "subjects/surat"
+          ],
+          "prompt": "Apa yang bisa kita simpulkan tentang sifat Dito?",
+          "choices": [
+            "Dito acuh",
+            "Dito peduli"
+          ],
+          "correctIndex": 1,
+          "explanation": "Dito peduli. Tindakannya membantu Nara mengikuti pelajaran meski ia sedang sakit."
+        }
       },
       {
         "id": "c-bhs-2",
         "title": "Kebun sekolah",
         "art": "kebun-sekolah",
-        "xp": 15
+        "xp": 15,
+        "lesson": {
+          "material": "Tanah di kebun mulai kering karena hujan jarang turun. Para siswa bergiliran menyiram tanaman. Daunnya kembali segar.",
+          "example": "Tanaman kembali segar karena siswa menyiramnya. Menyiram tanaman adalah sebab, daun segar adalah akibat.",
+          "artwork": [
+            "subjects/bibit"
+          ],
+          "prompt": "Apa penyebab tanah di kebun menjadi kering?",
+          "choices": [
+            "Hujan jarang turun",
+            "Siswa bergiliran menyiram"
+          ],
+          "correctIndex": 0,
+          "explanation": "Hujan jarang turun. Itu sebabnya tanah mengering. Tanah kering adalah akibatnya."
+        }
       }
     ]
   },
@@ -249,13 +543,41 @@
         "id": "c-pkn-1",
         "title": "Musyawarah",
         "art": "musyawarah",
-        "xp": 35
+        "xp": 35,
+        "lesson": {
+          "material": "Kelas akan memilih kegiatan bersama. Setiap anak boleh memberi usul. Mereka saling mendengarkan untuk mencapai mufakat.",
+          "example": "Adi ingin berkebun. Sinta ingin melukis. Keduanya bisa bergantian menjelaskan alasan mereka.",
+          "artwork": [
+            "subjects/mufakat"
+          ],
+          "prompt": "Apa yang perlu kita lakukan saat teman menyampaikan usul?",
+          "choices": [
+            "Memotong pembicaraan",
+            "Mendengarkan sampai selesai"
+          ],
+          "correctIndex": 1,
+          "explanation": "Dengarkan sampai selesai. Setelah itu, sampaikan pendapat dengan sopan."
+        }
       },
       {
         "id": "c-pkn-2",
         "title": "Janji satu kelas",
         "art": "janji-satu-kelas",
-        "xp": 15
+        "xp": 15,
+        "lesson": {
+          "material": "Hasil musyawarah kelas adalah kerja bakti setiap Jumat. Ada yang menyapu dan ada yang menyiram tanaman.",
+          "example": "Kamu mengusulkan hari Kamis. Setelah berdiskusi, kelas sepakat kerja bakti pada hari Jumat.",
+          "artwork": [
+            "subjects/sapu"
+          ],
+          "prompt": "Usulmu dulu berbeda. Apa yang kamu lakukan setelah sepakat?",
+          "choices": [
+            "Ikut kerja bakti hari Jumat",
+            "Tidak ikut kerja bakti"
+          ],
+          "correctIndex": 0,
+          "explanation": "Ikut kerja bakti dan jalankan tugasmu. Kesepakatan menjadi tanggung jawab bersama."
+        }
       }
     ]
   },
@@ -276,13 +598,41 @@
         "id": "c-alam-1",
         "title": "Siang dan malam",
         "art": "siang-dan-malam",
-        "xp": 35
+        "xp": 35,
+        "lesson": {
+          "material": "Bumi berputar pada porosnya. Gerak ini disebut rotasi. Bagian yang menghadap Matahari mengalami siang, sedangkan sisi lain mengalami malam.",
+          "example": "Saat tempat tinggalmu menghadap Matahari, kamu mengalami siang. Saat membelakangi Matahari, kamu mengalami malam.",
+          "artwork": [
+            "subjects/rotasi"
+          ],
+          "prompt": "Mengapa siang dan malam datang bergantian?",
+          "choices": [
+            "Bumi berputar pada porosnya",
+            "Matahari padam setiap malam"
+          ],
+          "correctIndex": 0,
+          "explanation": "Saat Bumi berotasi, tempat kita bergantian menghadap dan membelakangi Matahari."
+        }
       },
       {
         "id": "c-alam-2",
         "title": "Satu tahun",
         "art": "satu-tahun",
-        "xp": 15
+        "xp": 15,
+        "lesson": {
+          "material": "Bumi bergerak mengelilingi Matahari. Gerak ini disebut revolusi. Satu putaran penuh memerlukan waktu sekitar 365¼ hari.",
+          "example": "Satu putaran Bumi pada porosnya memerlukan sekitar satu hari. Mengelilingi Matahari jauh lebih lama.",
+          "artwork": [
+            "subjects/orbit"
+          ],
+          "prompt": "Berapa lama Bumi mengelilingi Matahari satu kali?",
+          "choices": [
+            "Satu hari",
+            "Satu tahun"
+          ],
+          "correctIndex": 1,
+          "explanation": "Sekitar satu tahun. Bumi juga tetap berputar pada porosnya selama mengelilingi Matahari."
+        }
       }
     ]
   },
@@ -303,13 +653,41 @@
         "id": "c-sjr-1",
         "title": "Surat Kartini",
         "art": "surat-kartini",
-        "xp": 35
+        "xp": 35,
+        "lesson": {
+          "material": "R.A. Kartini berasal dari Jepara. Lewat surat, ia berbagi gagasan agar anak perempuan juga punya kesempatan untuk bersekolah.",
+          "example": "Surat bisa menjadi sumber sejarah. Dari surat Kartini, kita tahu ia ingin lebih banyak anak perempuan bersekolah.",
+          "artwork": [
+            "subjects/surat"
+          ],
+          "prompt": "Apa yang Kartini perjuangkan melalui suratnya?",
+          "choices": [
+            "Kesempatan belajar bagi anak perempuan",
+            "Pembangunan jalan"
+          ],
+          "correctIndex": 0,
+          "explanation": "Kartini ingin anak perempuan mendapat kesempatan belajar. Suratnya membantu kita mengenal gagasannya."
+        }
       },
       {
         "id": "c-sjr-2",
         "title": "Taman Siswa",
         "art": "taman-siswa",
-        "xp": 15
+        "xp": 15,
+        "lesson": {
+          "material": "Pada 1922, Ki Hadjar Dewantara dan rekan-rekannya mendirikan Taman Siswa di Yogyakarta agar lebih banyak anak bisa bersekolah.",
+          "example": "Kartini menulis surat tentang kesempatan belajar. Ki Hadjar Dewantara membuka sekolah bersama rekan-rekannya.",
+          "artwork": [
+            "subjects/sekolah"
+          ],
+          "prompt": "Apa persamaan perjuangan Kartini dan Ki Hadjar Dewantara?",
+          "choices": [
+            "Keduanya mendirikan Taman Siswa",
+            "Keduanya memperjuangkan pendidikan"
+          ],
+          "correctIndex": 1,
+          "explanation": "Keduanya memperjuangkan pendidikan. Kartini menulis surat. Ki Hadjar ikut mendirikan sekolah."
+        }
       }
     ]
   },
@@ -325,55 +703,191 @@
         "id": "b-mtk-1",
         "title": "Kebun jeruk",
         "art": "kebun-jeruk",
-        "xp": 35
+        "xp": 35,
+        "lesson": {
+          "material": "Ada 3 keranjang. Tiap keranjang berisi 2 jeruk. Perkalian membantu kita menghitung semuanya.",
+          "example": "Tiga kelompok berisi dua bisa ditulis 3 × 2. Ayo kita hitung!",
+          "artwork": [
+            "subjects/keranjang"
+          ],
+          "prompt": "Berapa jeruk dalam 3 keranjang yang masing-masing berisi 2 jeruk?",
+          "choices": [
+            "8 jeruk",
+            "6 jeruk"
+          ],
+          "correctIndex": 1,
+          "explanation": "Hitung 2 + 2 + 2 = 6. Kita juga bisa menulisnya sebagai 3 × 2 = 6.",
+          "groups": 3,
+          "perGroup": 2
+        }
       },
       {
         "id": "b-mtk-2",
         "title": "Berbagi rata",
         "art": "berbagi-rata",
-        "xp": 15
+        "xp": 15,
+        "lesson": {
+          "material": "Kita punya 8 jeruk untuk 4 teman. Agar adil, setiap teman perlu mendapat jumlah yang sama.",
+          "example": "Bagikan satu jeruk kepada tiap teman. Ulangi sampai semua jeruk habis.",
+          "artwork": [
+            "subjects/keranjang",
+            "subjects/keranjang",
+            "subjects/keranjang",
+            "subjects/keranjang"
+          ],
+          "prompt": "Jika 8 jeruk dibagi rata untuk 4 teman, tiap teman dapat berapa?",
+          "choices": [
+            "2 jeruk",
+            "4 jeruk"
+          ],
+          "correctIndex": 0,
+          "explanation": "Bagikan satu per satu. Setelah dua putaran, jeruk habis. Jadi, 8 ÷ 4 = 2."
+        }
       },
       {
         "id": "4-mtk-3",
         "title": "Pola buah",
         "art": "pola-buah",
-        "xp": 25
+        "xp": 25,
+        "lesson": {
+          "material": "Pola bilangan mengikuti aturan. Misalnya, tiap keranjang berisi 2 jeruk lebih banyak dari keranjang sebelumnya.",
+          "example": "Keranjang pertama berisi 2 jeruk. Berikutnya ada 4 jeruk, lalu 6 jeruk.",
+          "artwork": [
+            "subjects/jeruk"
+          ],
+          "prompt": "Jika polanya 2, 4, 6, berapa jeruk di keranjang berikutnya?",
+          "choices": [
+            "7 jeruk",
+            "8 jeruk"
+          ],
+          "correctIndex": 1,
+          "explanation": "Tambahkan 2 pada 6. Jadi, keranjang berikutnya berisi 8 jeruk.",
+          "pattern": [
+            2,
+            4,
+            6
+          ]
+        }
       },
       {
         "id": "4-mtk-4",
         "title": "Hasil kebun",
         "art": "hasil-kebun",
-        "xp": 25
+        "xp": 25,
+        "lesson": {
+          "material": "Kita bisa membandingkan hasil panen dengan menghitung selisihnya.",
+          "example": "Hari Senin ada 10 jeruk. Hari Selasa ada 7 jeruk. Selisihnya 10 − 7 = 3 jeruk.",
+          "artwork": [
+            "levels/hasil-kebun"
+          ],
+          "prompt": "Kebun A menghasilkan 12 jeruk dan kebun B menghasilkan 8 jeruk. Berapa selisihnya?",
+          "choices": [
+            "4 jeruk",
+            "5 jeruk"
+          ],
+          "correctIndex": 0,
+          "explanation": "Kurangi hasil panen yang lebih banyak dengan yang lebih sedikit. Jadi, 12 − 8 = 4."
+        }
       },
       {
         "id": "4-mtk-5",
         "title": "Pasar buah",
         "art": "pasar-buah",
-        "xp": 25
+        "xp": 25,
+        "lesson": {
+          "material": "Harga satu jeruk Rp3.000. Untuk membeli beberapa jeruk, kalikan jumlah jeruk dengan harga satuannya.",
+          "example": "Dua jeruk harganya 2 × Rp3.000 = Rp6.000.",
+          "artwork": [
+            "levels/pasar-buah"
+          ],
+          "prompt": "Berapa harga 3 jeruk jika satu jeruk harganya Rp3.000?",
+          "choices": [
+            "Rp6.000",
+            "Rp9.000"
+          ],
+          "correctIndex": 1,
+          "explanation": "Jumlahkan Rp3.000 sebanyak tiga kali. Harga tiga jeruk Rp9.000."
+        }
       },
       {
         "id": "4-mtk-6",
         "title": "Barisan pohon",
         "art": "barisan-pohon",
-        "xp": 25
+        "xp": 25,
+        "lesson": {
+          "material": "Bibit pohon ditanam dalam beberapa baris. Tiap baris berisi jumlah bibit yang sama.",
+          "example": "Ada 2 baris berisi 4 bibit per baris. Jumlahnya 2 × 4 = 8 bibit.",
+          "artwork": [
+            "levels/barisan-pohon"
+          ],
+          "prompt": "Ada 3 baris. Tiap baris berisi 4 bibit. Berapa jumlah semua bibit?",
+          "choices": [
+            "12 bibit",
+            "7 bibit"
+          ],
+          "correctIndex": 0,
+          "explanation": "Jumlahkan 4 + 4 + 4 = 12. Jadi, ada 12 bibit."
+        }
       },
       {
         "id": "4-mtk-7",
         "title": "Dua keranjang",
         "art": "dua-keranjang",
-        "xp": 25
+        "xp": 25,
+        "lesson": {
+          "material": "Kita bisa membuat isi dua keranjang sama banyak dengan memindahkan beberapa jeruk.",
+          "example": "Ada 6 jeruk di satu keranjang dan 4 di keranjang lain. Pindahkan 1 jeruk dari keranjang pertama. Keduanya kini berisi 5 jeruk.",
+          "artwork": [
+            "levels/dua-keranjang"
+          ],
+          "prompt": "Ada 8 jeruk di keranjang A dan 4 di B. Berapa jeruk yang perlu kamu pindahkan dari A ke B agar sama banyak?",
+          "choices": [
+            "4 jeruk",
+            "2 jeruk"
+          ],
+          "correctIndex": 1,
+          "explanation": "Pindahkan 2 jeruk. Di A tersisa 8 − 2 = 6. Di B ada 4 + 2 = 6."
+        }
       },
       {
         "id": "4-mtk-8",
         "title": "Bekal piknik",
         "art": "bekal-piknik",
-        "xp": 25
+        "xp": 25,
+        "lesson": {
+          "material": "Kita akan menyiapkan bekal piknik. Tiap kantong berisi 3 jeruk.",
+          "example": "Untuk 6 jeruk, kita perlu 2 kantong karena 2 × 3 = 6.",
+          "artwork": [
+            "levels/bekal-piknik"
+          ],
+          "prompt": "Jika ada 15 jeruk dan tiap kantong berisi 3 jeruk, berapa kantong yang diperlukan?",
+          "choices": [
+            "5 kantong",
+            "3 kantong"
+          ],
+          "correctIndex": 0,
+          "explanation": "Bagi 15 dengan 3. Kita perlu 5 kantong karena 5 × 3 = 15."
+        }
       },
       {
         "id": "4-mtk-9",
         "title": "Pesta panen",
         "art": "pesta-panen",
-        "xp": 25
+        "xp": 25,
+        "lesson": {
+          "material": "Ada beberapa keranjang jeruk untuk pesta panen. Hitung jumlah semua jeruk sebelum membagikannya.",
+          "example": "Ada 2 keranjang berisi 5 jeruk per keranjang. Setelah 3 jeruk dibagikan, tersisa 10 − 3 = 7 jeruk.",
+          "artwork": [
+            "levels/pesta-panen"
+          ],
+          "prompt": "Ada 3 keranjang berisi 5 jeruk per keranjang. Setelah 4 jeruk dibagikan, berapa sisanya?",
+          "choices": [
+            "11 jeruk",
+            "19 jeruk"
+          ],
+          "correctIndex": 0,
+          "explanation": "Mula-mula ada 3 × 5 = 15 jeruk. Setelah dibagikan, tersisa 15 − 4 = 11 jeruk."
+        }
       }
     ]
   }
