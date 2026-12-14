@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
+import 'package:zhafir/core/routes/subject_routes.dart';
 
 import '../../features/onboarding/presentation/view_models/profiles_state.dart';
 import '../../features/onboarding/presentation/views/avatar_view.dart';
@@ -23,6 +24,7 @@ final onboardingRoutes = [
           context.push(returning ? _returningParent : '/parent'),
     ),
     routes: [
+      ...subjectRoutes,
       GoRoute(
         path: 'parent',
         builder: (context, state) => ParentAccessView(

@@ -11,13 +11,14 @@ import 'package:zhafir/shared/models/child_profile.dart';
 import 'package:zhafir/shared/widgets/choice_card.dart';
 import 'package:zhafir/shared/widgets/choice_grid.dart';
 import 'package:zhafir/shared/widgets/heading.dart';
+import 'package:zhafir/shared/widgets/illustration_asset.dart';
+import 'package:zhafir/shared/widgets/learning_scaffold.dart';
+import 'package:zhafir/shared/widgets/meadow_illustration.dart';
 import 'package:zhafir/shared/widgets/primary_action.dart';
+import 'package:zhafir/shared/widgets/profile_visuals.dart';
 
 import '../view_models/profiles_controller.dart';
 import '../view_models/profiles_state.dart';
-import '../widgets/meadow_illustration.dart';
-import '../widgets/onboarding_scaffold.dart';
-import '../widgets/profile_visuals.dart';
 
 class CompanionView extends ConsumerStatefulWidget {
   const CompanionView({super.key, required this.profile});
@@ -33,7 +34,7 @@ class _CompanionViewState extends ConsumerState<CompanionView> {
 
   void _confirm() {
     if (_saved) {
-      context.go('/');
+      context.go('/subjects', extra: widget.profile);
     } else {
       widget.profile.companion = _friend;
       ref.read(profilesControllerProvider.notifier).save(widget.profile);
@@ -45,7 +46,7 @@ class _CompanionViewState extends ConsumerState<CompanionView> {
   Widget build(BuildContext context) {
     final tablet = context.tablet;
     final text = Theme.of(context).textTheme;
-    return OnboardingScaffold(
+    return LearningScaffold(
       label: 'Teman belajar',
       step: tablet ? (_saved ? 2 : 1) : null,
       total: 2,
@@ -157,8 +158,8 @@ class _Greeting extends StatelessWidget {
     final tablet = context.tablet;
     final compact = context.shortScreen;
     final large = MediaQuery.textScalerOf(context).scale(17) > 21;
-    final asset =
-        'assets/characters/${friend.name}-${saved ? 'cheer' : 'wave'}.svg';
+    final asset = 'characters/${friend.name}-${saved ? 'cheer' : 'wave'}';
+    final animated = IllustrationAsset.animationsEnabled(context);
 
     final greeting = Semantics(
       liveRegion: true,
@@ -199,14 +200,14 @@ class _Greeting extends StatelessWidget {
                       key: ValueKey(asset),
                       children: [
                         // Bilu and the grass share the same green.
-                        if (friend == Companion.bilu)
+                        if (!animated && friend == Companion.bilu)
                           ImageFiltered(
                             imageFilter: ImageFilter.dilate(
                               radiusX: 2,
                               radiusY: 2,
                             ),
                             child: SvgPicture.asset(
-                              asset,
+                              'assets/$asset.svg',
                               excludeFromSemantics: true,
                               colorFilter: const ColorFilter.mode(
                                 AppColors.surface,
@@ -214,7 +215,7 @@ class _Greeting extends StatelessWidget {
                               ),
                             ),
                           ),
-                        SvgPicture.asset(asset, excludeFromSemantics: true),
+                        IllustrationAsset(asset),
                       ],
                     ),
                   ),
@@ -231,7 +232,7 @@ class _Greeting extends StatelessWidget {
                   tablet ? 214 : 164,
                   tablet ? 30 : 24,
                 ),
-                if (!saved)
+                if (!saved && !animated)
                   Art(
                     'objects/wave-marks',
                     tablet ? 201 : 70,

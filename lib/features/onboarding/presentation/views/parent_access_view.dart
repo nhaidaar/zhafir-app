@@ -4,17 +4,17 @@ import 'package:zhafir/core/theme/app_colors.dart';
 import 'package:zhafir/core/theme/app_layout.dart';
 import 'package:zhafir/shared/widgets/app_icon.dart';
 import 'package:zhafir/shared/widgets/info_card.dart';
+import 'package:zhafir/shared/widgets/learning_scaffold.dart';
 import 'package:zhafir/shared/widgets/primary_action.dart';
 
 import '../widgets/family_intro.dart';
-import '../widgets/onboarding_scaffold.dart';
 
 class ParentAccessView extends StatelessWidget {
   const ParentAccessView({super.key, required this.onContinue});
   final VoidCallback onContinue;
 
   @override
-  Widget build(BuildContext context) => OnboardingScaffold(
+  Widget build(BuildContext context) => LearningScaffold(
     label: 'Orang tua',
     sections: [
       const FamilyIntro(

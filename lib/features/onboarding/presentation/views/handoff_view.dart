@@ -9,14 +9,14 @@ import 'package:zhafir/shared/widgets/app_icon.dart';
 import 'package:zhafir/shared/widgets/choice_card.dart';
 import 'package:zhafir/shared/widgets/choice_grid.dart';
 import 'package:zhafir/shared/widgets/heading.dart';
+import 'package:zhafir/shared/widgets/learning_scaffold.dart';
+import 'package:zhafir/shared/widgets/meadow_illustration.dart';
 import 'package:zhafir/shared/widgets/primary_action.dart';
+import 'package:zhafir/shared/widgets/profile_visuals.dart';
 import 'package:zhafir/shared/widgets/round_action.dart';
 
 import '../view_models/profiles_state.dart';
 import '../widgets/avatar_card.dart';
-import '../widgets/meadow_illustration.dart';
-import '../widgets/onboarding_scaffold.dart';
-import '../widgets/profile_visuals.dart';
 import 'nickname_view.dart';
 
 class HandoffView extends StatefulWidget {
@@ -86,7 +86,7 @@ class _HandoffViewState extends State<HandoffView> {
     );
 
     if (tablet) {
-      return OnboardingScaffold(
+      return LearningScaffold(
         label: 'Keluarga',
         header: Row(
           spacing: 16,
@@ -134,7 +134,7 @@ class _HandoffViewState extends State<HandoffView> {
         ],
       );
     }
-    return OnboardingScaffold(
+    return LearningScaffold(
       label: 'Profil siap',
       step: 4,
       sections: [

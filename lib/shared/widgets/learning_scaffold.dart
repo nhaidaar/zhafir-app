@@ -8,8 +8,8 @@ import 'package:zhafir/core/theme/app_layout.dart';
 import 'package:zhafir/core/utils/screen_size.dart';
 import 'package:zhafir/shared/widgets/round_action.dart';
 
-class OnboardingScaffold extends StatelessWidget {
-  const OnboardingScaffold({
+class LearningScaffold extends StatelessWidget {
+  const LearningScaffold({
     super.key,
     required this.label,
     required this.sections,
@@ -17,6 +17,9 @@ class OnboardingScaffold extends StatelessWidget {
     this.total = 4,
     this.trailing,
     this.header,
+    this.maxWidth,
+    this.labelBackground = AppColors.lavender,
+    this.labelColor = AppColors.reward,
   });
 
   final String label;
@@ -25,6 +28,9 @@ class OnboardingScaffold extends StatelessWidget {
   final int total;
   final Widget? trailing;
   final Widget? header;
+  final double? maxWidth;
+  final Color labelBackground;
+  final Color labelColor;
 
   @override
   Widget build(BuildContext context) {
@@ -95,7 +101,7 @@ class OnboardingScaffold extends StatelessWidget {
                   child: ConstrainedBox(
                     constraints: BoxConstraints(
                       minHeight: math.max(0, bounds.maxHeight - top - bottom),
-                      maxWidth: tablet ? 672 : 512,
+                      maxWidth: maxWidth ?? (tablet ? 672 : 512),
                     ),
                     child: content,
                   ),
@@ -113,16 +119,16 @@ class OnboardingScaffold extends StatelessWidget {
       label,
       textAlign: TextAlign.center,
       style: Theme.of(context).textTheme.labelMedium!
-          .copyWith(color: step == null ? AppColors.reward : AppColors.plum),
+          .copyWith(color: step == null ? labelColor : AppColors.plum),
     );
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8),
       child: step == null
           ? Center(
               child: DecoratedBox(
-                decoration: const ShapeDecoration(
-                  shape: StadiumBorder(),
-                  color: AppColors.lavender,
+                decoration: ShapeDecoration(
+                  shape: const StadiumBorder(),
+                  color: labelBackground,
                 ),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(

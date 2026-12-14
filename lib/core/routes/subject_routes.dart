@@ -1,0 +1,193 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:zhafir/features/adventure/presentation/views/adventure_view.dart';
+import 'package:zhafir/features/adventure/presentation/views/level_details_view.dart';
+import 'package:zhafir/features/downloads/presentation/views/download_view.dart';
+import 'package:zhafir/features/downloads/presentation/views/saved_levels_view.dart';
+import 'package:zhafir/features/lessons/presentation/view_models/lesson_controller.dart';
+import 'package:zhafir/features/lessons/presentation/views/lesson_view.dart';
+import 'package:zhafir/features/onboarding/presentation/view_models/profiles_controller.dart';
+import 'package:zhafir/features/onboarding/presentation/view_models/profiles_state.dart';
+import 'package:zhafir/features/practice/presentation/views/practice_view.dart';
+import 'package:zhafir/features/subjects/data/subject_catalog.dart';
+import 'package:zhafir/features/subjects/presentation/views/journey_view.dart';
+import 'package:zhafir/features/subjects/presentation/views/subjects_view.dart';
+import 'package:zhafir/features/subjects/presentation/views/topics_view.dart';
+import 'package:zhafir/shared/models/child_profile.dart';
+import 'package:zhafir/shared/models/study_path.dart';
+import 'package:zhafir/shared/widgets/learning_scaffold.dart';
+import 'package:zhafir/shared/widgets/primary_action.dart';
+
+final subjectCatalogProvider = FutureProvider(
+  (ref) => loadSubjectCatalog(rootBundle),
+);
+typedef _Journey = ({ProfileDraft draft, StudyPath path});
+
+typedef LevelArgs = ({Adventure game, int number});
+String? _validateLevel(BuildContext context, GoRouterState state) =>
+    switch (state.extra) {
+      (:final Adventure game, :final int number)
+          when number == 1 &&
+              game.path.levels.isNotEmpty &&
+              game.path.grades.contains(game.child.grade) =>
+        null,
+      _ => '/',
+    };
+final subjectRoutes = [
+  GoRoute(
+    path: 'saved',
+    redirect: (_, s) => s.extra is ChildProfile ? null : '/',
+    builder: (context, s) => SavedLevelsView(
+      profile: s.extra as ChildProfile,
+      onOpen: (game, number) => context.push(
+        '/lesson?from=saved',
+        extra: (game: game, number: number),
+      ),
+    ),
+  ),
+  GoRoute(
+    path: 'manage',
+    redirect: (_, s) => s.extra is ChildProfile ? null : '/',
+    builder: (context, s) =>
+        SavedLevelsView(profile: s.extra as ChildProfile, onOpen: null),
+  ),
+  GoRoute(
+    path: 'download',
+    redirect: _validateLevel,
+    builder: (context, s) {
+      final args = s.extra as LevelArgs;
+      return DownloadView(
+        game: args.game,
+        number: args.number,
+        onReady: () => context.pushReplacement('/lesson', extra: args),
+      );
+    },
+  ),
+  GoRoute(
+    path: 'lesson',
+    redirect: _validateLevel,
+    builder: (_, s) => Consumer(
+      builder: (context, ref, _) {
+        final (:game, :number) = s.extra as LevelArgs;
+        final provider = lessonProvider(game, number);
+        final practice = ref.watch(provider.select((state) => state.practice));
+        final save = ref.read(provider.notifier).save;
+        if (practice) {
+          return PracticeView(
+            game: game,
+            number: number,
+            exitLabel: s.uri.queryParameters['from'] == 'saved'
+                ? 'Kembali ke level tersimpan'
+                : 'Kembali ke peta',
+            onExit: () => context.pop(),
+            onReadMaterial: () => save(practice: false, example: false),
+          );
+        }
+        return LessonView(
+          game: game,
+          number: number,
+          onExit: () => context.pop(),
+          onPractice: () => save(practice: true),
+        );
+      },
+    ),
+  ),
+  GoRoute(
+    path: 'level',
+    redirect: _validateLevel,
+    builder: (_, s) {
+      final args = s.extra as LevelArgs;
+      return LevelDetailsView(args.game, args.number);
+    },
+  ),
+  GoRoute(
+    path: 'map',
+    redirect: (_, s) => s.extra is Adventure ? null : '/',
+    builder: (_, s) => AdventureView(adventure: s.extra as Adventure),
+  ),
+  GoRoute(
+    path: 'subjects',
+    redirect: (_, state) => switch (state.extra) {
+      ProfileDraft(saved: != null) => null,
+      _ => '/',
+    },
+    builder: (_, state) => Consumer(
+      builder: (context, ref, _) {
+        final draft = state.extra as ProfileDraft;
+        final profile = draft.saved!;
+        final catalog = ref.watch(subjectCatalogProvider);
+        final paths = catalog.asData?.value
+            .where((path) => path.grades.contains(profile.grade))
+            .toList();
+        if (paths == null || paths.isEmpty) {
+          return LearningScaffold(
+            label: 'Kelas ${profile.grade}',
+            sections: [
+              if (catalog.isLoading)
+                const Center(child: CircularProgressIndicator())
+              else ...[
+                const Text(
+                  'Pelajaran belum tersedia.',
+                  textAlign: TextAlign.center,
+                ),
+                PrimaryAction(
+                  'Coba lagi',
+                  onTap: () => ref.invalidate(subjectCatalogProvider),
+                ),
+              ],
+            ],
+          );
+        }
+        void journey(StudyPath path) =>
+            context.push('/journey', extra: (draft: draft, path: path));
+        return SubjectsView(
+          profile: profile,
+          paths: paths,
+          onJourney: () => journey(
+            paths.firstWhere(
+              (p) => p.id == draft.saved?.pathId,
+              orElse: () => paths.first,
+            ),
+          ),
+          onChoose: (options) async {
+            final path = options.first.topic == null
+                ? options.first
+                : await context.push<StudyPath>('/topics', extra: options);
+            if (path == null || !context.mounted) return;
+            ref
+                .read(profilesControllerProvider.notifier)
+                .save(draft, pathId: path.id);
+            journey(path);
+          },
+        );
+      },
+    ),
+  ),
+  GoRoute(
+    path: 'topics',
+    redirect: (_, state) =>
+        state.extra is List<StudyPath> && (state.extra as List).isNotEmpty
+        ? null
+        : '/',
+    builder: (_, state) => TopicsView(paths: state.extra as List<StudyPath>),
+  ),
+  GoRoute(
+    path: 'journey',
+    redirect: (_, state) => switch (state.extra) {
+      (draft: ProfileDraft(saved: != null), :final StudyPath path)
+          when path.levels.isNotEmpty =>
+        null,
+      _ => '/',
+    },
+    builder: (context, state) {
+      final data = state.extra as _Journey;
+      return JourneyView(
+        profile: data.draft.saved!,
+        path: data.path,
+        onChangeFriend: () => context.go('/companion', extra: data.draft),
+      );
+    },
+  ),
+];
