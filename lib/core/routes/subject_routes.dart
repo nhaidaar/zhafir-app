@@ -7,10 +7,15 @@ import 'package:zhafir/features/adventure/presentation/views/level_details_view.
 import 'package:zhafir/features/downloads/presentation/views/download_view.dart';
 import 'package:zhafir/features/downloads/presentation/views/saved_levels_view.dart';
 import 'package:zhafir/features/lessons/presentation/view_models/lesson_controller.dart';
+import 'package:zhafir/features/lessons/presentation/view_models/lesson_state.dart';
 import 'package:zhafir/features/lessons/presentation/views/lesson_view.dart';
 import 'package:zhafir/features/onboarding/presentation/view_models/profiles_controller.dart';
 import 'package:zhafir/features/onboarding/presentation/view_models/profiles_state.dart';
 import 'package:zhafir/features/practice/presentation/views/practice_view.dart';
+import 'package:zhafir/features/quiz/data/quiz_catalog.dart';
+import 'package:zhafir/features/quiz/presentation/view_models/quiz_controller.dart';
+import 'package:zhafir/features/quiz/presentation/view_models/quiz_state.dart';
+import 'package:zhafir/features/quiz/presentation/views/quiz_view.dart';
 import 'package:zhafir/features/subjects/data/subject_catalog.dart';
 import 'package:zhafir/features/subjects/presentation/views/journey_view.dart';
 import 'package:zhafir/features/subjects/presentation/views/subjects_view.dart';
@@ -23,18 +28,28 @@ import 'package:zhafir/shared/widgets/primary_action.dart';
 final subjectCatalogProvider = FutureProvider(
   (ref) => loadSubjectCatalog(rootBundle),
 );
+final quizCatalogProvider = FutureProvider(
+  (ref) => loadQuizCatalog(rootBundle),
+);
 typedef _Journey = ({ProfileDraft draft, StudyPath path});
 
 typedef LevelArgs = ({Adventure game, int number});
-String? _validateLevel(BuildContext context, GoRouterState state) =>
-    switch (state.extra) {
-      (:final Adventure game, :final int number)
-          when number == 1 &&
-              game.path.levels.isNotEmpty &&
-              game.path.grades.contains(game.child.grade) =>
-        null,
-      _ => '/',
-    };
+String? _validateLevel(BuildContext context, GoRouterState state) {
+  final args = state.extra;
+  if (args is! LevelArgs) return '/';
+  final (:game, :number) = args;
+  if (number < 1 ||
+      number > game.path.levels.length ||
+      !game.path.grades.contains(game.child.grade)) {
+    return '/';
+  }
+  final results = ProviderScope.containerOf(
+    context,
+    listen: false,
+  ).read(quizResultsControllerProvider);
+  return number <= results.pathProgress(game).completed + 1 ? null : '/';
+}
+
 final subjectRoutes = [
   GoRoute(
     path: 'saved',
@@ -72,24 +87,60 @@ final subjectRoutes = [
       builder: (context, ref, _) {
         final (:game, :number) = s.extra as LevelArgs;
         final provider = lessonProvider(game, number);
-        final practice = ref.watch(provider.select((state) => state.practice));
+        final stage = ref.watch(provider.select((state) => state.stage));
         final save = ref.read(provider.notifier).save;
-        if (practice) {
+        final exitLabel = s.uri.queryParameters['from'] == 'saved'
+            ? 'Kembali ke level tersimpan'
+            : 'Kembali ke peta';
+        void practice() => save(stage: LessonStage.practice);
+        if (stage == LessonStage.quiz) {
+          final catalog = ref.watch(quizCatalogProvider);
+          final quiz = catalog.asData?.value[game.path.levels[number - 1].id];
+          if (quiz == null) {
+            return LearningScaffold(
+              label: 'Kuis',
+              onBack: practice,
+              sections: [
+                if (catalog.isLoading)
+                  const Center(child: CircularProgressIndicator())
+                else ...[
+                  const Text(
+                    'Kuis belum bisa dibuka.',
+                    textAlign: TextAlign.center,
+                  ),
+                  PrimaryAction(
+                    'Coba lagi',
+                    onTap: () => ref.invalidate(quizCatalogProvider),
+                  ),
+                ],
+              ],
+            );
+          }
+          return QuizView(
+            game: game,
+            number: number,
+            quiz: quiz,
+            exitLabel: exitLabel,
+            onExit: () => context.pop(),
+            onBack: practice,
+          );
+        }
+        if (stage == LessonStage.practice) {
           return PracticeView(
             game: game,
             number: number,
-            exitLabel: s.uri.queryParameters['from'] == 'saved'
-                ? 'Kembali ke level tersimpan'
-                : 'Kembali ke peta',
+            exitLabel: exitLabel,
             onExit: () => context.pop(),
-            onReadMaterial: () => save(practice: false, example: false),
+            onQuiz: () => save(stage: LessonStage.quiz),
+            onReadMaterial: () =>
+                save(stage: LessonStage.material, example: false),
           );
         }
         return LessonView(
           game: game,
           number: number,
           onExit: () => context.pop(),
-          onPractice: () => save(practice: true),
+          onPractice: practice,
         );
       },
     ),
@@ -97,15 +148,36 @@ final subjectRoutes = [
   GoRoute(
     path: 'level',
     redirect: _validateLevel,
-    builder: (_, s) {
-      final args = s.extra as LevelArgs;
-      return LevelDetailsView(args.game, args.number);
-    },
+    builder: (_, s) => Consumer(
+      builder: (_, ref, _) {
+        final (:game, :number) = s.extra as LevelArgs;
+        final id = game.path.levels[number - 1].id;
+        final quiz = ref.watch(quizCatalogProvider).asData?.value[id];
+        return LevelDetailsView(
+          game,
+          number,
+          questionCount: quiz?.count,
+          seconds: quiz?.seconds,
+        );
+      },
+    ),
   ),
   GoRoute(
     path: 'map',
     redirect: (_, s) => s.extra is Adventure ? null : '/',
-    builder: (_, s) => AdventureView(adventure: s.extra as Adventure),
+    builder: (_, s) => Consumer(
+      builder: (context, ref, _) {
+        final game = s.extra as Adventure;
+        final progress = ref.watch(
+          quizResultsControllerProvider.select((r) => r.pathProgress(game)),
+        );
+        return AdventureView(
+          adventure: game,
+          completed: progress.completed,
+          earned: progress.earned,
+        );
+      },
+    ),
   ),
   GoRoute(
     path: 'subjects',

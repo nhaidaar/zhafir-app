@@ -7,6 +7,8 @@ import 'package:zhafir/core/theme/app_layout.dart';
 import 'package:zhafir/core/theme/app_theme.dart';
 import 'package:zhafir/shared/widgets/illustration_asset.dart';
 
+import 'beru_hero.dart';
+
 class WelcomeIllustration extends StatelessWidget {
   const WelcomeIllustration({
     super.key,
@@ -111,18 +113,13 @@ class _Illustration extends StatelessWidget {
         final margin = (bounds.maxWidth - 390 * scale) / 2;
         double x(double left) => margin + left * scale;
         double y(double top) => bounds.maxHeight - (472 - top) * scale;
-        Widget art(
-          String asset,
-          double left,
-          double top,
-          double width, {
-          String? label,
-        }) => Positioned(
-          left: x(left),
-          top: y(top),
-          width: width * scale,
-          child: IllustrationAsset(asset, label: label),
-        );
+        Widget art(String asset, double left, double top, double width) =>
+            Positioned(
+              left: x(left),
+              top: y(top),
+              width: width * scale,
+              child: IllustrationAsset(asset),
+            );
 
         return Stack(
           clipBehavior: Clip.none,
@@ -183,11 +180,11 @@ class _Illustration extends StatelessWidget {
                 ),
               ),
             ),
-            art(
-              'characters/beru-wave',
-              -21,
-              159,
-              304,
+            BeruHero(
+              'wave',
+              x(-21),
+              y(159),
+              304 * scale,
               label: 'Beru melambaikan tangan',
             ),
             if (!IllustrationAsset.animationsEnabled(context))

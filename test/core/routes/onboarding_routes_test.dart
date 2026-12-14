@@ -1,20 +1,26 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zhafir/app/zhafir_app.dart';
 import 'package:zhafir/core/routes/subject_routes.dart';
+import 'package:zhafir/features/quiz/data/quiz_catalog.dart';
+import 'package:zhafir/features/quiz/domain/quiz.dart';
+import 'package:zhafir/features/quiz/presentation/view_models/quiz_controller.dart';
 import 'package:zhafir/features/subjects/data/subject_catalog.dart';
 import 'package:zhafir/shared/models/child_profile.dart';
 import 'package:zhafir/shared/models/study_path.dart';
 
 late List<StudyPath> catalog;
+late Map<String, Quiz> quizzes;
 
 extension on WidgetTester {
   Future<void> launch({
     Size size = const Size(390, 844),
     double scale = 1,
+    Map<String, Quiz>? banks,
   }) async {
     view.devicePixelRatio = 1;
     view.physicalSize = size;
@@ -23,7 +29,11 @@ extension on WidgetTester {
     addTearDown(platformDispatcher.clearTextScaleFactorTestValue);
     await pumpWidget(
       ProviderScope(
-        overrides: [subjectCatalogProvider.overrideWith((ref) => catalog)],
+        overrides: [
+          subjectCatalogProvider.overrideWith((ref) => catalog),
+          quizClockProvider.overrideWithValue(binding.clock.stopwatch),
+          quizCatalogProvider.overrideWith((ref) => banks ?? quizzes),
+        ],
         child: const ZhafirApp(),
       ),
     );
@@ -64,6 +74,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() async {
     catalog = await loadSubjectCatalog(rootBundle);
+    quizzes = await loadQuizCatalog(rootBundle);
     await (FontLoader(
       'DM Sans',
     )..addFont(rootBundle.load('assets/fonts/DMSans.ttf'))).load();
@@ -113,6 +124,40 @@ void main() {
       expect(find.text('Izin untuk belajar'), findsOneWidget);
       await tester.backOne();
       expect(find.text('Siapa yang belajar?'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'the nickname form moves above the keyboard without changing screens',
+    (tester) async {
+      await tester.launch(size: const Size(402, 874));
+      tester.view.padding = const FakeViewPadding(top: 62, bottom: 34);
+      await tester.pumpAndSettle();
+      await tester.startProfile();
+      final field = find.byType(TextField);
+      final title = find.text('Siapa namanya?');
+      final original = tester.getRect(field);
+      await tester.tap(field);
+      await tester.pumpAndSettle();
+      expect(title.hitTestable(), findsOneWidget);
+      expect(find.text('Halo!'), findsOneWidget);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 346);
+      tester.view.padding = const FakeViewPadding(top: 62);
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(field).dy, lessThan(original.top));
+      expect(field.hitTestable(), findsOneWidget);
+      expect(title.hitTestable(), findsOneWidget);
+      expect(find.text('Halo!').hitTestable(), findsOneWidget);
+      expect(
+        tester.getBottomLeft(find.byType(FilledButton)).dy,
+        lessThanOrEqualTo(516),
+      );
+      await tester.enterText(field, 'Ayu');
+      tester.view.resetViewInsets();
+      tester.view.padding = const FakeViewPadding(top: 62, bottom: 34);
+      await tester.pumpAndSettle();
+      expect(find.text('Ayu'), findsOneWidget);
+      expect(find.text('Halo!').hitTestable(), findsOneWidget);
     },
   );
 
@@ -175,6 +220,30 @@ void main() {
       }
     },
   );
+
+  testWidgets('Beru stays in view between grade selection and handoff', (
+    tester,
+  ) async {
+    await tester.launch();
+    await tester.startProfile();
+    await tester.fillName('Nara');
+    await tester.tapLabel('Bumi');
+    await tester.tap(find.text('Kelas 3'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 120));
+    final bear = find.byWidgetPredicate(
+      (widget) =>
+          widget is SvgPicture &&
+          [
+            const SvgAssetLoader('assets/characters/beru-ready.svg'),
+            const SvgAssetLoader('assets/characters/beru-cheer.svg'),
+          ].contains(widget.bytesLoader),
+    );
+    expect(bear, findsOneWidget);
+    expect(tester.getCenter(bear).dx, inExclusiveRange(0, 390));
+    await tester.pumpAndSettle();
+    expect(find.text('Aku siap!'), findsOneWidget);
+  });
 
   testWidgets('handoff shows the chosen avatar, trimmed nickname and grade', (
     tester,
@@ -340,10 +409,84 @@ void main() {
       expect(find.text('Luna siap menemanimu!'), findsOneWidget);
       await tester.tapLabel('Selesai');
       expect(find.text('Mau belajar apa?'), findsOneWidget);
+      await tester.tapLabel('Matematika');
+      expect(
+        tester.getSize(find.text('Cahaya Putri')).height,
+        lessThanOrEqualTo(112),
+      );
+      expect(find.text('0 XP').hitTestable(), findsOneWidget);
+      await tester.backOne();
       await tester.backOne();
       expect(find.text('Mulai bersama'), findsOneWidget);
     });
   }
+
+  testWidgets(
+    'journey balances earned XP and the level card within the gutters',
+    (tester) async {
+      await tester.launch();
+      for (final action in [
+        'Sudah punya akun',
+        'Lanjutkan masuk',
+        'Dara',
+        'Aku siap!',
+        'Simpan teman',
+        'Selesai',
+        'Matematika',
+      ]) {
+        await tester.tapLabel(action);
+      }
+      final xp = tester.getRect(find.text('0 XP'));
+      expect(xp.center.dy, tester.getCenter(find.text('Perjalananku')).dy);
+      expect(390 - xp.right, closeTo(24 + 12, 1));
+      final title = tester.getRect(find.text('Kebun jeruk'));
+      final stage = tester.getRect(find.text('Level 1  ·  Materi'));
+      final button = tester.getRect(
+        find.widgetWithText(FilledButton, 'Lanjutkan'),
+      );
+      expect(tester.getTopLeft(find.text('Ayo lanjut!')).dx, 24 + 16 + 16);
+      expect(title.left, 24 + 16);
+      expect(stage.top - title.bottom, 4);
+      expect(button.top - stage.bottom, 16);
+      expect(button.left, 390 - button.right);
+    },
+  );
+
+  testWidgets('back and family controls stay pinned above scrolling content', (
+    tester,
+  ) async {
+    await tester.launch(size: const Size(360, 600));
+    tester.view.padding = const FakeViewPadding(top: 34, bottom: 16);
+    await tester.pumpAndSettle();
+    await tester.tapLabel('Sudah punya akun');
+    await tester.tapLabel('Lanjutkan masuk');
+    await tester.tapLabel('Dara');
+    await tester.tapLabel('Aku siap!');
+    await tester.tapLabel('Simpan teman');
+    await tester.tapLabel('Selesai');
+
+    Future<void> checkHeader(String control, String title) async {
+      final action = find.byTooltip(control);
+      final before = tester.getRect(action);
+      final heading = find.text(title);
+      final top = tester.getTopLeft(heading).dy;
+      await tester.dragFrom(const Offset(180, 390), const Offset(0, -240));
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(heading).dy, lessThan(top));
+      expect(tester.getRect(action), before);
+      expect(action.hitTestable(), findsOneWidget);
+    }
+
+    await checkHeader('Kembali', 'Mau belajar apa?');
+    await tester.tapLabel('Matematika');
+    await checkHeader('Pilih profil anak', 'Perjalananku');
+    final avatar = find.byType(CircleAvatar).first;
+    final viewport = find.byType(SingleChildScrollView);
+    expect(
+      tester.getTopLeft(viewport).dy - tester.getBottomLeft(avatar).dy,
+      greaterThanOrEqualTo(8),
+    );
+  });
 
   testWidgets('grade 3 can choose a topic, return and switch subjects', (
     tester,
@@ -378,6 +521,38 @@ void main() {
     expect(find.text('Bilu'), findsOneWidget);
     expect(find.text('Kebun jeruk'), findsOneWidget);
   });
+
+  testWidgets(
+    'level details show the reward and timed quiz above a reachable action',
+    (tester) async {
+      await tester.launch(size: const Size(402, 874));
+      tester.view.padding = const FakeViewPadding(top: 62, bottom: 34);
+      await tester.pumpAndSettle();
+      for (final label in [
+        'Sudah punya akun',
+        'Lanjutkan masuk',
+        'Dara',
+        'Aku siap!',
+        'Simpan teman',
+        'Selesai',
+        'Bahasa Indonesia',
+        'Lanjutkan',
+        'Mulai level 1',
+      ]) {
+        await tester.tapLabel(label);
+      }
+      final reward = tester.getCenter(find.text('Hadiah setelah kuis'));
+      expect(tester.getCenter(find.text('35 XP')).dy, reward.dy);
+      expect(find.text('3 soal'), findsOneWidget);
+      expect(find.text('90 detik'), findsOneWidget);
+      expect(
+        tester
+            .getBottomLeft(find.widgetWithText(FilledButton, 'Mulai belajar'))
+            .dy,
+        lessThanOrEqualTo(840),
+      );
+    },
+  );
 
   testWidgets('counting practice resumes offline and exits to its origin', (
     tester,
@@ -426,6 +601,9 @@ void main() {
       await tester.tapLabel(action);
     }
     expect(find.text('Latihan selesai!'), findsOneWidget);
+    await tester.tapLabel('Lanjut ke kuis');
+    expect(find.text('Siap ikut kuis?'), findsOneWidget);
+    await tester.backOne();
     await tester.tapLabel('Coba sekali lagi');
     expect(find.text('0 jeruk'), findsOneWidget);
     for (final action in [
@@ -446,6 +624,86 @@ void main() {
     await tester.tapLabel('Kembali ke peta');
     expect(find.byTooltip('Daftar level'), findsOneWidget);
   });
+
+  testWidgets(
+    'a quiz unlocks the next stop and the map shows earned XP after a timed finish',
+    (tester) async {
+      await tester.launch(
+        banks: {
+          'b-mtk-1': Quiz(
+            questions: quizzes['b-mtk-1']!.questions,
+            count: 1,
+            shuffle: false,
+          ),
+          'b-mtk-2': Quiz(
+            questions: quizzes['b-mtk-2']!.questions,
+            count: 2,
+            shuffle: false,
+            seconds: 90,
+          ),
+        },
+      );
+      for (final action in [
+        'Sudah punya akun',
+        'Lanjutkan masuk',
+        'Dara',
+        'Aku siap!',
+        'Simpan teman',
+        'Selesai',
+        'Matematika',
+        'Lanjutkan',
+        'Mulai level 1',
+        'Mulai belajar',
+        'Lihat contoh',
+        'Coba latihan',
+        '1',
+        '2',
+        '3',
+        'Pilih jawaban',
+        '6 jeruk',
+        'Lanjut ke kuis',
+        'Mulai kuis',
+        '8 jeruk',
+        'Lihat hasil',
+        'Kembali ke peta',
+      ]) {
+        await tester.tapLabel(action);
+      }
+      expect(find.text('Level 2 dari 2'), findsOneWidget);
+      await tester.backOne();
+      expect(find.text('35 XP'), findsOneWidget);
+      expect(find.text('Level 2  ·  Materi'), findsOneWidget);
+      for (final action in [
+        'Lanjutkan',
+        'Lanjutkan',
+        'Mulai belajar',
+        'Lihat contoh',
+        'Coba latihan',
+        '2 jeruk',
+        'Lanjut ke kuis',
+        'Mulai kuis',
+      ]) {
+        await tester.tapLabel(action);
+      }
+      await tester.enterText(find.byType(TextField), '3');
+      await tester.pumpAndSettle();
+      await tester.tapLabel('Kirim jawaban');
+      await tester.pump(const Duration(seconds: 91));
+      await tester.pumpAndSettle();
+      await tester.tapLabel('Lanjutkan sisa soal');
+      await tester.tapLabel('Salah');
+      await tester.tapLabel('Kirim jawaban');
+      expect(find.text('+7 XP'), findsOneWidget);
+      await tester.tapLabel('Kembali ke peta');
+      expect(find.text('Semua level selesai!'), findsOneWidget);
+      await tester.tap(find.byTooltip('Daftar level'));
+      await tester.pumpAndSettle();
+      expect(find.text('42 / 50 XP'), findsOneWidget);
+      expect(find.text('Selesai'), findsNWidgets(2));
+      await tester.backOne();
+      expect(find.text('42 XP'), findsOneWidget);
+    },
+  );
 
   testWidgets('a prepared level can be reopened offline and removed', (
     tester,

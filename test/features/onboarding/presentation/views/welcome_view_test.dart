@@ -13,6 +13,28 @@ void main() {
     await font.load();
   });
 
+  testWidgets('the iPhone welcome stays edge to edge while dragging', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(402, 874);
+    tester.view.padding = const FakeViewPadding(top: 62, bottom: 34);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const ZhafirApp());
+    await tester.pumpAndSettle();
+
+    final greeting = find.text('Halo, aku Beru!');
+    final start = tester.getTopLeft(greeting);
+    for (final dy in [160.0, -160.0]) {
+      final touch = await tester.startGesture(const Offset(200, 360));
+      await touch.moveBy(Offset(0, dy));
+      await tester.pump();
+      expect(tester.getTopLeft(greeting), start);
+      await touch.up();
+      await tester.pumpAndSettle();
+    }
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
   testWidgets('Zhafir welcomes the family in Indonesian', (tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(390, 844);
@@ -32,6 +54,64 @@ void main() {
     await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
   });
+
+  testWidgets(
+    'one Beru moves into parent access and back with the iOS gesture',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 844);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(const ZhafirApp());
+      await tester.pumpAndSettle();
+      final beru = find.byWidgetPredicate(
+        (widget) =>
+            widget is SvgPicture &&
+            [
+              const SvgAssetLoader('assets/characters/beru-wave.svg'),
+              const SvgAssetLoader('assets/characters/beru-ready.svg'),
+            ].contains(widget.bytesLoader),
+      );
+      final start = tester.getRect(beru);
+      await tester.tap(find.text('Mulai bersama'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 110));
+      expect(beru, findsOneWidget);
+      final middle = tester.getRect(beru);
+      await tester.pumpAndSettle();
+      final end = tester.getRect(beru);
+      expect(middle.width, inExclusiveRange(end.width, start.width));
+      expect(middle.width, closeTo(middle.height, 1));
+      await tester.dragFrom(const Offset(1, 410), const Offset(330, 0));
+      await tester.pumpAndSettle();
+      expect(find.text('Mulai bersama').hitTestable(), findsOneWidget);
+      expect(tester.getRect(beru), start);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
+
+  testWidgets(
+    'reduced motion opens parent access in place on the first frame',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 844);
+      addTearDown(tester.view.reset);
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await tester.pumpWidget(const ZhafirApp());
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Mulai bersama'));
+      await tester.pump();
+      await tester.pump();
+      final heading = find.text('Masuk sebagai orang tua');
+      final first = tester.getRect(heading);
+      await tester.pumpAndSettle();
+      expect(tester.getRect(heading), first);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
 
   testWidgets(
     'keyboard users can see focus and touch users get the pressed colors',

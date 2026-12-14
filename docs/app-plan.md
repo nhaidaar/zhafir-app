@@ -1,5 +1,7 @@
 # Zhafir · App plan
 
+> **Prototype reference.** The [current quiz rules](../README.md#quiz-content-and-rewards) supersede the online-only grading and one-time award assumptions below. The Flutter preview grades locally and caps each child's lifetime XP per level. Cloudflare sync remains future work.
+
 **Decision**   Build the Indonesian learning experience first in Flutter for Android and iOS phones and tablets. Use Cloudflare for all backend services. Start with curated, versioned lessons. The CMS, its screens and admin APIs are outside this release.
 
 **First playable goal**   A parent sets up two children. One child learns with oranges offline, reconnects to finish a quiz, receives exactly the XP shown on their map, and opens the next level. The other child can use the same device without sharing progress. The same Flutter player must also run a history lesson without a subject-specific fork.

@@ -21,6 +21,7 @@ class PracticeView extends ConsumerWidget {
     required this.game,
     required this.number,
     required this.onExit,
+    required this.onQuiz,
     this.exitLabel = 'Kembali ke peta',
     required this.onReadMaterial,
   });
@@ -28,7 +29,7 @@ class PracticeView extends ConsumerWidget {
   final Adventure game;
   final int number;
   final String exitLabel;
-  final VoidCallback onExit;
+  final VoidCallback onExit, onQuiz;
   final VoidCallback onReadMaterial;
 
   @override
@@ -102,8 +103,8 @@ class PracticeView extends ConsumerWidget {
           spacing: AppLayout.gap,
           children: [
             PrimaryAction(
-              done ? exitLabel : 'Coba lagi',
-              onTap: done ? onExit : () => save(retry: false),
+              done ? 'Lanjut ke kuis' : 'Coba lagi',
+              onTap: done ? onQuiz : () => save(retry: false),
             ),
             OutlinedButton(
               onPressed: () {
@@ -116,6 +117,12 @@ class PracticeView extends ConsumerWidget {
               },
               child: Text(done ? 'Coba sekali lagi' : 'Baca materi'),
             ),
+            if (done)
+              TextButton(
+                style: TextButton.styleFrom(minimumSize: const Size(56, 56)),
+                onPressed: onExit,
+                child: Text(exitLabel, textAlign: TextAlign.center),
+              ),
           ],
         ),
       ];
@@ -146,10 +153,7 @@ class PracticeView extends ConsumerWidget {
                         child: ChoiceCard(
                           padding: 4,
                           selected: state.counted.contains(i),
-                          onTap: () => save(
-                            practice: true,
-                            counted: {...state.counted, i},
-                          ),
+                          onTap: () => save(counted: {...state.counted, i}),
                           child: Column(
                             spacing: 6,
                             children: [
@@ -206,7 +210,7 @@ class PracticeView extends ConsumerWidget {
               ChoiceCard(
                 onTap: () {
                   final correct = i == lesson.correctIndex;
-                  save(practice: true, success: correct, retry: !correct);
+                  save(success: correct, retry: !correct);
                 },
                 child: Row(
                   spacing: AppLayout.gap,
@@ -265,7 +269,7 @@ class PracticeView extends ConsumerWidget {
         }
       },
       child: LearningScaffold(
-        key: ValueKey((state.success, state.retry, counting)),
+        contentKey: ValueKey((state.success, state.retry, counting)),
         label: 'Latihan',
         header: LessonHeader(
           number: number,

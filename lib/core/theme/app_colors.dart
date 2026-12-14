@@ -16,6 +16,7 @@ abstract final class AppColors {
   static const lavender = Color(0xFFEEE7FF);
   static const mint = Color(0xFFEDF6C7);
   static const sky = Color(0xFFD5F4FF);
+  static const mapWater = Color(0xFF30ABEF);
   static const ocean = Color(0xFF0C537F);
   static const honey = Color(0xFFFFEEC1);
   static const amber = Color(0xFF8B4800);
@@ -30,6 +31,10 @@ abstract final class AppColors {
 
   static const sun = Color(0xFFFFF8E4);
   static const horizon = Color(0xFFFFE4C9);
+  static const progressTrack = Color(0xFFF8ECE5);
+  static const progressFill = LinearGradient(
+    colors: [Color(0xFFFEC265), Color(0xFFFE940F)],
+  );
   static const sunrise = LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,

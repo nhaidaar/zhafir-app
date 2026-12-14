@@ -2,7 +2,7 @@
 
 Zhafir is a Flutter learning adventure for Indonesian children aged 6–12 on Android and iOS phones and tablets. The application ID on both platforms is `com.nhaidaar.zhafir`.
 
-Read [README.md](README.md) for setup and [CONTEXT.md](CONTEXT.md) for product terms. The runnable app ends at companion selection. Parent access and consent are simulated. Child profiles and companion choices last only for the current session.
+Read [README.md](README.md) for setup and [CONTEXT.md](CONTEXT.md) for product terms. The runnable app includes lessons, practice, offline quizzes, answer review and sequential progress. Parent access and consent are simulated. Child profiles, prepared levels, answers and rewards last only for the current session.
 
 ## Workflow
 
@@ -32,7 +32,7 @@ Read [README.md](README.md) for setup and [CONTEXT.md](CONTEXT.md) for product t
 - Use `AppTheme.light` for Material styling, `AppColors` for the palette and `AppLayout` for shared dimensions. Use generic names in Dart so design version changes stay in the source records.
 - Keep bundled files in `assets/` and declare them in [pubspec.yaml](pubspec.yaml). Preserve SVG layers for animation. [Design sources](docs/design/) and [curriculum examples](docs/samples/) stay outside the bundle. Resolve lesson artwork keys relative to `assets/`.
 - Use the project skills [kids-ux-design](.agents/skills/kids-ux-design/SKILL.md) for child-facing interactions and [bahasa-indonesia-plain](.agents/skills/bahasa-indonesia-plain/SKILL.md) for Indonesian copy. Keep 56 logical pixels for primary actions and 12 between them. Check insets, rotation and enlarged text.
-- Earlier planning documents describe prototypes. Current product decisions allow downloaded lessons and quizzes offline with automatic sync. Award the configured XP once per completed level. Keep progress separate per child profile.
+- Earlier planning documents describe prototypes. Current product decisions allow downloaded lessons and quizzes offline with automatic sync. Each level caps lifetime XP. Regular completion earns the full cap. Timed quizzes earn the proportion correct before timeout, rounded down. Only an improved replay can add the difference. Keep progress separate per child profile.
 
 ## Verification
 

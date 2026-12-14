@@ -45,9 +45,15 @@ void main() {
       await open(child);
       expect(find.text('Kebun jeruk'), findsOneWidget);
       expect(find.text('Coba latihan'), findsNothing);
+      final pause = tester.getRect(find.byTooltip('Jeda'));
       await tester.tap(find.text('Lihat contoh'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 60));
+      final next = find.text('Materi 2 dari 2');
+      final moving = tester.getCenter(next);
       await tester.pumpAndSettle();
-      expect(find.text('Materi 2 dari 2'), findsOneWidget);
+      expect(moving.dy - tester.getCenter(next).dy, inExclusiveRange(0, 12));
+      expect(tester.getRect(find.byTooltip('Jeda')), pause);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       await tester.tap(find.text('Lanjut belajar'));

@@ -5,6 +5,8 @@ import 'app_layout.dart';
 
 abstract final class AppTheme {
   static const pressDuration = Duration(milliseconds: 100);
+  static const swapDuration = Duration(milliseconds: 180);
+  static const progressDuration = Duration(milliseconds: 240);
   static const lift = BoxShadow(
     color: AppColors.actionShadow,
     offset: Offset(0, 8),
@@ -94,6 +96,11 @@ abstract final class AppTheme {
 
   static final light = ThemeData(
     fontFamily: 'DM Sans',
+    pageTransitionsTheme: PageTransitionsTheme(
+      builders: const PageTransitionsTheme().builders.map(
+        (platform, builder) => MapEntry(platform, _AppTransitions(builder)),
+      ),
+    ),
     textTheme: text,
     colorScheme: const ColorScheme.light(
       primary: AppColors.primary,
@@ -159,4 +166,40 @@ abstract final class AppTheme {
       ),
     ),
   );
+}
+
+class _AppTransitions extends PageTransitionsBuilder {
+  const _AppTransitions(this.platform);
+
+  final PageTransitionsBuilder platform;
+
+  @override
+  DelegatedTransitionBuilder? get delegatedTransition =>
+      platform.delegatedTransition;
+
+  @override
+  Duration get transitionDuration => const Duration(milliseconds: 320);
+
+  @override
+  Duration get reverseTransitionDuration => const Duration(milliseconds: 260);
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    // Leave the native edge swipe and Android predictive back gesture in place.
+    final instant =
+        MediaQuery.disableAnimationsOf(context) && !route.popGestureInProgress;
+    return platform.buildTransitions(
+      route,
+      context,
+      instant ? kAlwaysCompleteAnimation : animation,
+      instant ? kAlwaysDismissedAnimation : secondaryAnimation,
+      child,
+    );
+  }
 }

@@ -1,7 +1,16 @@
+enum LessonStage {
+  material('Materi'),
+  practice('Latihan'),
+  quiz('Kuis');
+
+  const LessonStage(this.label);
+  final String label;
+}
+
 class LessonState {
   const LessonState({
     this.example = false,
-    this.practice = false,
+    this.stage = LessonStage.material,
     this.counted = const {},
     this.choosing = false,
     this.retry = false,
@@ -9,7 +18,7 @@ class LessonState {
   });
 
   final bool example;
-  final bool practice;
+  final LessonStage stage;
   final Set<int> counted;
   final bool choosing;
   final bool retry;

@@ -1,0 +1,189 @@
+import 'dart:async';
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:zhafir/shared/models/study_path.dart';
+
+import '../../domain/quiz.dart';
+import '../../domain/quiz_attempt.dart';
+import 'quiz_state.dart';
+
+part 'quiz_controller.g.dart';
+
+final quizClockProvider = Provider<Stopwatch Function()>((_) => Stopwatch.new);
+
+@Riverpod(keepAlive: true)
+class QuizController extends _$QuizController {
+  late final Stopwatch _clock;
+  late int _maximum;
+  Timer? _tick;
+  AppLifecycleListener? _lifecycle;
+
+  @override
+  QuizState? build(LevelKey key) {
+    _clock = ref.read(quizClockProvider)();
+    ref.onDispose(_stop);
+    return null;
+  }
+
+  void start(Quiz quiz, int maximum) {
+    if (state != null) return;
+    _maximum = maximum;
+    state = QuizState(QuizAttempt.start(quiz), secondsLeft: quiz.seconds ?? 0);
+    if (quiz.seconds != null) {
+      _clock.reset();
+      _lifecycle = AppLifecycleListener(
+        onStateChange: (status) {
+          if (status == AppLifecycleState.resumed) {
+            _run();
+          } else {
+            _freeze();
+          }
+        },
+      );
+      _run();
+    }
+  }
+
+  void _freeze() {
+    _clock.stop();
+    _tick?.cancel();
+  }
+
+  void _stop() {
+    _freeze();
+    _lifecycle?.dispose();
+    _lifecycle = null;
+  }
+
+  void _run() {
+    if (state!.paused ||
+        state!.phase != QuizPhase.question ||
+        state!.secondsLeft == 0) {
+      return;
+    }
+    _clock.start();
+    _updateTime();
+  }
+
+  // Use elapsed foreground time, including fractions of a second across pauses.
+  void _updateTime() {
+    if (!_clock.isRunning) return;
+    _tick?.cancel();
+    final current = state!;
+    final left =
+        Duration(seconds: current.attempt.quiz.seconds!) - _clock.elapsed;
+    if (left <= Duration.zero) {
+      _stop();
+      state = current.copyWith(phase: QuizPhase.timeout, secondsLeft: 0);
+      return;
+    }
+    final display =
+        (left.inMicroseconds - 1) ~/ Duration.microsecondsPerSecond + 1;
+    if (display != current.secondsLeft) {
+      state = current.copyWith(secondsLeft: display);
+    }
+    _tick = Timer(left - Duration(seconds: display - 1), _updateTime);
+  }
+
+  void pause() {
+    _updateTime();
+    if (state!.phase == QuizPhase.timeout) return;
+    _freeze();
+    state = state!.copyWith(paused: true);
+  }
+
+  void resume() {
+    state = state!.copyWith(paused: false);
+    _run();
+  }
+
+  void hint() {
+    _updateTime();
+    if (state!.phase != QuizPhase.question || !state!.attempt.quiz.hints) {
+      return;
+    }
+    _freeze();
+    state = state!.copyWith(phase: QuizPhase.hint, usedHint: true);
+  }
+
+  void closeHint() {
+    state = state!.copyWith(phase: QuizPhase.question);
+    _run();
+  }
+
+  void finishUntimed() {
+    if (state!.phase == QuizPhase.timeout) {
+      state = state!.copyWith(phase: QuizPhase.question);
+    }
+  }
+
+  void change(List<String> value) {
+    final current = state!;
+    if (current.paused || current.phase != QuizPhase.question) return;
+    state = current.copyWith(draft: List.unmodifiable(value));
+  }
+
+  void submit() {
+    _updateTime();
+    final current = state!;
+    if (current.paused || current.phase != QuizPhase.question) return;
+    final attempt = current.attempt.submit(
+      current.draft,
+      usedHint: current.usedHint,
+      onTime: !current.timedRound || current.secondsLeft > 0,
+    );
+    if (attempt == current.attempt) return;
+    if (attempt.passed) {
+      ref
+          .read(quizResultsControllerProvider.notifier)
+          .record(key, attempt, _maximum);
+    }
+    if (current.timedRound) {
+      if (attempt.pending.isEmpty) _stop();
+      state = QuizState(
+        attempt,
+        secondsLeft: current.secondsLeft,
+        phase: attempt.pending.isEmpty ? QuizPhase.review : QuizPhase.question,
+      );
+    } else {
+      state = QuizState(attempt, phase: QuizPhase.feedback);
+    }
+  }
+
+  void retry() {
+    final current = state!;
+    if (current.phase == QuizPhase.review && !current.attempt.passed) {
+      state = QuizState(current.attempt.retry());
+    }
+  }
+
+  void replay() {
+    if (state?.phase == QuizPhase.review && state!.attempt.passed) state = null;
+  }
+
+  void next() {
+    final attempt = state!.attempt;
+    state = QuizState(
+      attempt,
+      phase: attempt.pending.isEmpty ? QuizPhase.review : QuizPhase.question,
+    );
+  }
+}
+
+@Riverpod(keepAlive: true)
+class QuizResultsController extends _$QuizResultsController {
+  @override
+  QuizHistory build() => const {};
+
+  void record(LevelKey key, QuizAttempt attempt, int maximum) {
+    final history = state[key] ?? const [];
+    if (history.lastOrNull?.attempt == attempt) return;
+    final result = attempt.finish(maximum, previous: history.lastOrNull);
+    state = {
+      ...state,
+      key: [...history, result],
+    };
+  }
+}
