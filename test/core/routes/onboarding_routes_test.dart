@@ -1,0 +1,502 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:zhafir/app/zhafir_app.dart';
+
+extension on WidgetTester {
+  Future<void> launch({
+    Size size = const Size(390, 844),
+    double scale = 1,
+  }) async {
+    view.devicePixelRatio = 1;
+    view.physicalSize = size;
+    platformDispatcher.textScaleFactorTestValue = scale;
+    addTearDown(view.reset);
+    addTearDown(platformDispatcher.clearTextScaleFactorTestValue);
+    await pumpWidget(const ZhafirApp());
+    await pumpAndSettle();
+  }
+
+  Future<void> fillName(String name) async {
+    await tapLabel('Tulis nama');
+    await enterText(find.byType(TextField), name);
+    await pumpAndSettle();
+    await tapLabel('Pilih avatar');
+  }
+
+  Future<void> backOne() async {
+    await binding.handlePopRoute();
+    await pumpAndSettle();
+  }
+
+  Future<void> startProfile() async {
+    await tapLabel('Mulai bersama');
+    await tapLabel('Lanjutkan masuk');
+    await tapLabel('Saya setuju');
+  }
+
+  Future<void> tapLabel(String label) async {
+    final target = find.text(label);
+    expect(target, findsOneWidget);
+    if (target.hitTestable().evaluate().isEmpty) {
+      await ensureVisible(target);
+      await pumpAndSettle();
+    }
+    await tap(target);
+    await pumpAndSettle();
+  }
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(() async {
+    await (FontLoader(
+      'DM Sans',
+    )..addFont(rootBundle.load('assets/fonts/DMSans.ttf'))).load();
+  });
+
+  testWidgets('parents can retry access or leave from help', (tester) async {
+    await tester.launch();
+    await tester.tapLabel('Sudah punya akun');
+    await tester.tapLabel('Perlu bantuan masuk?');
+    expect(find.text('Sulit masuk?'), findsOneWidget);
+    await tester.tapLabel('Coba masuk lagi');
+    expect(find.text('Masuk sebagai orang tua'), findsOneWidget);
+    await tester.tapLabel('Perlu bantuan masuk?');
+    await tester.tapLabel('Kembali ke awal');
+    expect(find.text('Mulai bersama'), findsOneWidget);
+  });
+
+  testWidgets('new families can decline, review and exit without a profile', (
+    tester,
+  ) async {
+    await tester.launch();
+    await tester.tapLabel('Mulai bersama');
+    await tester.tapLabel('Lanjutkan masuk');
+    expect(find.text('Izin untuk belajar'), findsOneWidget);
+    expect(find.text('Kendali orang tua'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
+    await tester.tapLabel('Belum setuju');
+    expect(find.text('Profil belum dibuat'), findsOneWidget);
+    await tester.tapLabel('Tinjau izin');
+    expect(find.text('Izin untuk belajar'), findsOneWidget);
+    await tester.tapLabel('Belum setuju');
+    await tester.tapLabel('Kembali ke awal');
+    expect(find.text('Mulai bersama'), findsOneWidget);
+  });
+
+  testWidgets(
+    'returning families see sample children and can start another profile',
+    (tester) async {
+      await tester.launch();
+      await tester.tapLabel('Sudah punya akun');
+      await tester.tapLabel('Lanjutkan masuk');
+      expect(find.text('Siapa yang belajar?'), findsOneWidget);
+      for (final label in ['Dara', 'Kelas 3', 'Bima', 'Kelas 1']) {
+        expect(find.text(label).hitTestable(), findsOneWidget);
+      }
+      await tester.tapLabel('Tambah profil');
+      expect(find.text('Izin untuk belajar'), findsOneWidget);
+      await tester.backOne();
+      expect(find.text('Siapa yang belajar?'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'nicknames use the native keyboard and allow up to 12 characters',
+    (tester) async {
+      await tester.launch();
+      await tester.startProfile();
+      expect(find.text('Siapa namanya?'), findsOneWidget);
+      final field = find.byType(TextField);
+      await tester.tapLabel('Tulis nama');
+      expect(tester.testTextInput.isVisible, isTrue);
+      expect(
+        tester.testTextInput.setClientArgs?['enableIMEPersonalizedLearning'],
+        isFalse,
+      );
+      expect(find.text('Nama panggilan anak'), findsOneWidget);
+      await tester.enterText(field, '   ');
+      await tester.tapLabel('Pilih avatar');
+      expect(find.text('Isi nama dulu, ya'), findsOneWidget);
+      expect(find.text('Nama panggilan belum diisi.'), findsOneWidget);
+      expect(tester.testTextInput.isVisible, isFalse);
+      await tester.tapLabel('Isi nama');
+      expect(find.text('0 / 12'), findsOneWidget);
+      await tester.enterText(field, 'Di4!');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(find.text('Gunakan huruf dan spasi saja.'), findsOneWidget);
+      await tester.enterText(field, 'Dara Jelajahi');
+      await tester.pumpAndSettle();
+      expect(find.text('Dara Jelajah'), findsOneWidget);
+      expect(find.text('12 / 12'), findsOneWidget);
+      await tester.tap(find.byTooltip('Hapus nama'));
+      await tester.pumpAndSettle();
+      expect(find.text('0 / 12'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'the nickname survives Back and any avatar leads to the six grade choices',
+    (tester) async {
+      await tester.launch();
+      await tester.startProfile();
+      final field = find.byType(TextField);
+      await tester.tap(field);
+      await tester.enterText(field, 'Nala Putri');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(find.text('Pilih avatar anak'), findsOneWidget);
+      await tester.backOne();
+      expect(find.text('Nala Putri'), findsOneWidget);
+      await tester.tapLabel('Pilih avatar');
+      for (final avatar in ['Burung', 'Jeruk', 'Tunas', 'Bumi']) {
+        await tester.tapLabel(avatar);
+        expect(find.text('Sekarang kelas berapa?'), findsOneWidget);
+        for (var grade = 1; grade <= 6; grade++) {
+          expect(find.text('Kelas $grade').hitTestable(), findsOneWidget);
+        }
+        await tester.backOne();
+      }
+    },
+  );
+
+  testWidgets('handoff shows the chosen avatar, trimmed nickname and grade', (
+    tester,
+  ) async {
+    await tester.launch();
+    await tester.startProfile();
+    await tester.fillName('  Ayu Lía  ');
+    await tester.tapLabel('Tunas');
+    await tester.tapLabel('Kelas 6');
+    expect(find.text('Sekarang giliran anak'), findsOneWidget);
+    expect(find.text('Ayu Lía'), findsOneWidget);
+    expect(find.text('Kelas 6'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('Avatar Tunas')), findsOneWidget);
+    await tester.tapLabel('Aku siap!');
+    expect(find.text('Hai, Ayu Lía!'), findsOneWidget);
+    await tester.backOne();
+    await tester.backOne();
+    await tester.tapLabel('Kelas 2');
+    expect(find.text('Kelas 2'), findsOneWidget);
+    expect(find.text('Kelas 6'), findsNothing);
+  });
+
+  testWidgets(
+    'returning siblings reach their own handoff without repeating setup',
+    (tester) async {
+      await tester.launch();
+      await tester.tapLabel('Sudah punya akun');
+      await tester.tapLabel('Lanjutkan masuk');
+      for (final (name, grade, avatar) in [
+        ('Dara', 3, 'Burung'),
+        ('Bima', 1, 'Jeruk'),
+      ]) {
+        await tester.tapLabel(name);
+        expect(find.text('Sekarang giliran anak'), findsOneWidget);
+        expect(find.text(name), findsOneWidget);
+        expect(find.text('Kelas $grade'), findsOneWidget);
+        expect(find.bySemanticsLabel(RegExp('Avatar $avatar')), findsOneWidget);
+        await tester.backOne();
+      }
+    },
+  );
+
+  testWidgets(
+    'the child can preview all companions and save one for their own profile',
+    (tester) async {
+      await tester.launch();
+      await tester.startProfile();
+      await tester.fillName('Naya');
+      await tester.tapLabel('Bumi');
+      await tester.tapLabel('Kelas 4');
+      await tester.tapLabel('Aku siap!');
+      expect(find.text('Aku Rubi. Ayo main!'), findsOneWidget);
+      await tester.tapLabel('Luna');
+      expect(find.text('Aku Luna. Salam kenal!'), findsOneWidget);
+      await tester.tapLabel('Bilu');
+      expect(find.text('Aku Bilu. Ayo cari tahu!'), findsOneWidget);
+      await tester.tapLabel('Simpan teman');
+      expect(find.text('Bilu siap menemanimu!'), findsOneWidget);
+      await tester.tapLabel('Selesai');
+      await tester.tapLabel('Sudah punya akun');
+      await tester.tapLabel('Lanjutkan masuk');
+      await tester.tapLabel('Naya');
+      await tester.tapLabel('Aku siap!');
+      expect(find.text('Aku Bilu. Ayo cari tahu!'), findsOneWidget);
+      await tester.backOne();
+      await tester.backOne();
+      await tester.tapLabel('Bima');
+      await tester.tapLabel('Aku siap!');
+      expect(find.text('Aku Rubi. Ayo main!'), findsOneWidget);
+    },
+  );
+
+  testWidgets('renaming or cancelling preserves both siblings’ grades', (
+    tester,
+  ) async {
+    await tester.launch();
+    await tester.tapLabel('Sudah punya akun');
+    await tester.tapLabel('Lanjutkan masuk');
+    await tester.tap(find.byTooltip('Kelola profil'));
+    await tester.pumpAndSettle();
+    await tester.tapLabel('Dara');
+    expect(find.text('Ubah nama anak'), findsOneWidget);
+    expect(find.text('Kemajuan tetap sama'), findsOneWidget);
+    await tester.tapLabel('Ubah nama');
+    await tester.enterText(find.byType(TextField), 'Dita');
+    await tester.backOne();
+    expect(find.text('Dara'), findsOneWidget);
+    expect(find.text('Dita'), findsNothing);
+    await tester.tapLabel('Dara');
+    await tester.tapLabel('Dara');
+    await tester.tapLabel('Ubah nama');
+    await tester.enterText(find.byType(TextField), 'Dita');
+    await tester.tapLabel('Simpan nama');
+    expect(find.text('Dita'), findsOneWidget);
+    expect(find.text('Kelas 3'), findsOneWidget);
+    await tester.backOne();
+    expect(find.text('Dita'), findsOneWidget);
+    expect(find.text('Dara'), findsNothing);
+    expect(find.text('Bima'), findsOneWidget);
+    expect(find.text('Kelas 1'), findsOneWidget);
+  });
+
+  testWidgets(
+    'tablet review allows a last avatar or name change before handoff',
+    (tester) async {
+      await tester.launch(size: const Size(768, 1024));
+      await tester.startProfile();
+      await tester.fillName('Azka');
+      await tester.tapLabel('Burung');
+      await tester.tapLabel('Kelas 4');
+      expect(find.text('Profil anak'), findsOneWidget);
+      await tester.tapLabel('Bumi');
+      expect(find.bySemanticsLabel(RegExp('Avatar Bumi')), findsOneWidget);
+      await tester.tapLabel('Ubah nama');
+      await tester.tapLabel('Ubah nama');
+      await tester.enterText(find.byType(TextField), 'Zaki');
+      await tester.tapLabel('Simpan nama');
+      expect(find.text('Hai, Zaki!'), findsOneWidget);
+      expect(find.text('Berikan kepada anak').hitTestable(), findsOneWidget);
+      await tester.tapLabel('Berikan kepada anak');
+      expect(find.text('Hai, Zaki!'), findsOneWidget);
+      expect(find.text('Simpan teman').hitTestable(), findsOneWidget);
+      await tester.tapLabel('Luna');
+      expect(find.text('Aku Luna. Salam kenal!'), findsOneWidget);
+      tester.view.physicalSize = const Size(1024, 768);
+      await tester.pumpAndSettle();
+      expect(find.text('Aku Luna. Salam kenal!'), findsOneWidget);
+      await tester.tapLabel('Simpan teman');
+      expect(find.text('Luna siap menemanimu!'), findsOneWidget);
+      expect(find.bySemanticsLabel('Langkah 2 dari 2'), findsOneWidget);
+    },
+  );
+
+  for (final (size, scale, inset) in [
+    (const Size(320, 568), 2.0, 248.0),
+    (const Size(568, 320), 1.0, 156.0),
+    (const Size(600, 800), 2.0, 306.0),
+  ]) {
+    testWidgets('onboarding remains usable at $size with text scale $scale', (
+      tester,
+    ) async {
+      await tester.launch(size: size, scale: scale);
+      tester.view.padding = const FakeViewPadding(top: 24, bottom: 16);
+      await tester.pumpAndSettle();
+      await tester.startProfile();
+      await tester.tapLabel('Tulis nama');
+      tester.view.viewInsets = FakeViewPadding(bottom: inset);
+      await tester.enterText(find.byType(TextField), 'Cahaya Putri');
+      await tester.pumpAndSettle();
+      await tester.tapLabel('Pilih avatar');
+      tester.view.resetViewInsets();
+      await tester.pumpAndSettle();
+      await tester.tapLabel('Jeruk');
+      await tester.tapLabel('Kelas 5');
+      expect(find.text('Cahaya Putri'), findsOneWidget);
+      await tester.tapLabel(
+        size.shortestSide >= 600 ? 'Berikan kepada anak' : 'Aku siap!',
+      );
+      await tester.tapLabel('Luna');
+      await tester.tapLabel('Simpan teman');
+      expect(find.text('Luna siap menemanimu!'), findsOneWidget);
+      await tester.tapLabel('Selesai');
+      expect(find.text('Mulai bersama'), findsOneWidget);
+    });
+  }
+
+  testWidgets('each stage has labeled controls with accessible tap targets', (
+    tester,
+  ) async {
+    await tester.launch();
+    Future<void> checkPage() async {
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+    }
+
+    for (final action in [
+      'Sudah punya akun',
+      'Lanjutkan masuk',
+      'Tambah profil',
+      'Saya setuju',
+      'Tulis nama',
+    ]) {
+      await tester.tapLabel(action);
+      await checkPage();
+    }
+    await tester.enterText(find.byType(TextField), 'Anisa');
+    await tester.pumpAndSettle();
+    await checkPage();
+    for (final action in [
+      'Pilih avatar',
+      'Jeruk',
+      'Kelas 4',
+      'Aku siap!',
+      'Bilu',
+      'Simpan teman',
+    ]) {
+      await tester.tapLabel(action);
+      await checkPage();
+    }
+  });
+
+  testWidgets('main choices stay in reach on a 320 × 568 phone', (
+    tester,
+  ) async {
+    await tester.launch(size: const Size(320, 568));
+    tester.view.padding = const FakeViewPadding(top: 24, bottom: 16);
+    await tester.pumpAndSettle();
+    await tester.startProfile();
+    expect(find.text('Tulis nama').hitTestable(), findsOneWidget);
+    await tester.tapLabel('Tulis nama');
+    tester.view.viewInsets = const FakeViewPadding(bottom: 238);
+    await tester.enterText(find.byType(TextField), 'Ayu');
+    await tester.pumpAndSettle();
+    expect(
+      tester.getBottomLeft(find.byType(FilledButton)).dy,
+      lessThanOrEqualTo(330),
+    );
+    await tester.tapLabel('Pilih avatar');
+    tester.view.resetViewInsets();
+    await tester.pumpAndSettle();
+    expect(find.text('Bumi').hitTestable(), findsOneWidget);
+    await tester.tapLabel('Bumi');
+    expect(find.text('Kelas 6').hitTestable(), findsOneWidget);
+    await tester.tapLabel('Kelas 6');
+    expect(find.text('Aku siap!').hitTestable(), findsOneWidget);
+    await tester.tapLabel('Aku siap!');
+    final speech = find.text('Aku Rubi. Ayo main!');
+    final visibleHeight =
+        tester.getBottomLeft(speech).dy - tester.getTopLeft(speech).dy;
+    expect(visibleHeight, greaterThanOrEqualTo(20));
+    expect(find.text('Simpan teman').hitTestable(), findsOneWidget);
+    expect(
+      tester.getBottomLeft(find.byType(FilledButton)).dy,
+      lessThanOrEqualTo(552),
+    );
+  });
+
+  testWidgets(
+    'a profile only joins the family after saving, even on repeated saves',
+    (tester) async {
+      await tester.launch();
+      await tester.tapLabel('Sudah punya akun');
+      await tester.tapLabel('Lanjutkan masuk');
+      await tester.tapLabel('Tambah profil');
+      await tester.tapLabel('Saya setuju');
+      await tester.fillName('Ayu');
+      await tester.tapLabel('Bumi');
+      await tester.tapLabel('Kelas 3');
+      await tester.tapLabel('Aku siap!');
+      await tester.tapLabel('Bilu');
+      for (var page = 0; page < 6; page++) {
+        await tester.backOne();
+      }
+      expect(find.text('Siapa yang belajar?'), findsOneWidget);
+      expect(find.text('Ayu'), findsNothing);
+      await tester.tapLabel('Tambah profil');
+      await tester.tapLabel('Saya setuju');
+      await tester.fillName('Ayu');
+      await tester.tapLabel('Jeruk');
+      await tester.tapLabel('Kelas 4');
+      await tester.tapLabel('Aku siap!');
+      await tester.tapLabel('Simpan teman');
+      await tester.tapLabel('Bilu');
+      await tester.tapLabel('Simpan teman');
+      await tester.tapLabel('Selesai');
+      await tester.tapLabel('Sudah punya akun');
+      await tester.tapLabel('Lanjutkan masuk');
+      expect(find.text('Ayu'), findsOneWidget);
+    },
+  );
+
+  testWidgets('rapid taps on a grade open a single handoff', (tester) async {
+    await tester.launch();
+    await tester.startProfile();
+    await tester.fillName('Raya');
+    await tester.tapLabel('Jeruk');
+    final grade = find.text('Kelas 3');
+    await tester.tap(grade);
+    await tester.pump(const Duration(milliseconds: 45));
+    await tester.tapAt(tester.getCenter(grade));
+    await tester.pumpAndSettle();
+    expect(find.text('Sekarang giliran anak'), findsOneWidget);
+    await tester.backOne();
+    expect(find.text('Sekarang kelas berapa?'), findsOneWidget);
+  });
+
+  testWidgets(
+    'leaving a second grade choice unfinished preserves the saved grade',
+    (tester) async {
+      await tester.launch();
+      await tester.tapLabel('Sudah punya akun');
+      await tester.tapLabel('Lanjutkan masuk');
+      await tester.tapLabel('Tambah profil');
+      await tester.tapLabel('Saya setuju');
+      await tester.fillName('Ayu');
+      await tester.tapLabel('Bumi');
+      await tester.tapLabel('Kelas 4');
+      await tester.tapLabel('Aku siap!');
+      await tester.tapLabel('Simpan teman');
+      await tester.backOne();
+      await tester.backOne();
+      await tester.tapLabel('Kelas 5');
+      for (var i = 0; i < 5; i++) {
+        await tester.backOne();
+      }
+      expect(find.text('Ayu'), findsOneWidget);
+      expect(find.text('Kelas 4'), findsOneWidget);
+    },
+  );
+
+  testWidgets('go_router tracks consent and rejects missing profile drafts', (
+    tester,
+  ) async {
+    await tester.launch();
+    final router = GoRouter.of(tester.element(find.text('Mulai bersama')));
+    await tester.tapLabel('Mulai bersama');
+    await tester.tapLabel('Lanjutkan masuk');
+    expect(router.state.uri.path, '/consent');
+    router.go('/companion');
+    await tester.pumpAndSettle();
+    expect(find.text('Mulai bersama'), findsOneWidget);
+  });
+
+  testWidgets('a direct family link still opens parent access first', (
+    tester,
+  ) async {
+    await tester.launch();
+    final router = GoRouter.of(tester.element(find.text('Mulai bersama')));
+    router.go('/profiles');
+    await tester.pumpAndSettle();
+    expect(find.text('Masuk sebagai orang tua'), findsOneWidget);
+    expect(find.text('Dara'), findsNothing);
+    await tester.tapLabel('Lanjutkan masuk');
+    expect(find.text('Siapa yang belajar?'), findsOneWidget);
+  });
+}

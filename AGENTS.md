@@ -2,7 +2,7 @@
 
 Zhafir is a Flutter learning adventure for Indonesian children aged 6–12 on Android and iOS phones and tablets. The application ID on both platforms is `com.nhaidaar.zhafir`.
 
-Read [README.md](README.md) for setup and [CONTEXT.md](CONTEXT.md) for product terms. The runnable app currently ends at the welcome screen. Both actions show temporary messages.
+Read [README.md](README.md) for setup and [CONTEXT.md](CONTEXT.md) for product terms. The runnable app ends at companion selection. Parent access and consent are simulated. Child profiles and companion choices last only for the current session.
 
 ## Workflow
 
@@ -19,8 +19,12 @@ Read [README.md](README.md) for setup and [CONTEXT.md](CONTEXT.md) for product t
   - `domain/` owns entities, rules and repository contracts. Keep it pure Dart and independent of Flutter, storage and transport.
   - `data/` implements domain contracts and owns serialization, network access and local storage. Map external data to domain values here.
 - Keep dependencies pointing inward. Presentation and data can import domain. Domain imports neither. Keep concrete data sources out of widgets.
-- `lib/core/` holds shared code such as the [app theme](lib/core/theme/). It stays independent of features. Keep feature-specific helpers with their feature.
+- `lib/core/` holds shared code such as the [app theme](lib/core/theme/). The go_router tables under `lib/core/routes/` compose feature views. Keep the rest of core independent of features. Keep feature-specific helpers with their feature.
 - Mirror source paths under `test/`. Test visible behavior and public contracts.
+- Use `lib/shared/widgets/` for feature-independent controls, `lib/shared/models/` for shared Dart values and `lib/shared/services/` for common app services. Keep shared code independent of feature imports.
+- In each feature's `presentation/`, use `views/*_view.dart` for screens, `widgets/` for feature-specific UI and visual extensions, and `view_models/` for Riverpod controllers and state. Keep temporary input and focus local to the view.
+- Pair `<name>_controller.dart` with `<name>_state.dart`. Generate `<name>_controller.g.dart` with `dart run build_runner build` after editing annotated controllers. Keep generated files with their controllers and never hand-edit them.
+- After editing Flutter code, run `dart format lib test` with the default Dart formatter before verification.
 
 ## Design and content
 

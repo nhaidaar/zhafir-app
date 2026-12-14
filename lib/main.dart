@@ -1,12 +1,8 @@
-import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:zhafir/app/zhafir_app.dart';
+import 'package:zhafir/shared/services/font_license_service.dart';
 
 void main() {
-  LicenseRegistry.addLicense(() async* {
-    final license = await rootBundle.loadString('assets/fonts/OFL.txt');
-    yield LicenseEntryWithLineBreaks(const ['DM Sans'], license);
-  });
+  registerFontLicense();
   runApp(const ZhafirApp());
 }

@@ -6,8 +6,8 @@ import 'package:zhafir/core/theme/app_colors.dart';
 import 'package:zhafir/core/theme/app_layout.dart';
 import 'package:zhafir/core/theme/app_theme.dart';
 
-class WelcomeIsland extends StatelessWidget {
-  const WelcomeIsland({
+class WelcomeIllustration extends StatelessWidget {
+  const WelcomeIllustration({
     super.key,
     required this.top,
     this.height,

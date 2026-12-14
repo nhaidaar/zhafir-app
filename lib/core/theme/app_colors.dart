@@ -13,6 +13,16 @@ abstract final class AppColors {
   static const divider = Color(0xFFE6DFE3);
   static const surface = Color(0xFFFFFFFF);
   static const lesson = Color(0xFFFFF9F2);
+  static const lavender = Color(0xFFEEE7FF);
+  static const mint = Color(0xFFEDF6C7);
+  static const sky = Color(0xFFD5F4FF);
+  static const ocean = Color(0xFF0C537F);
+  static const honey = Color(0xFFFFEEC1);
+  static const amber = Color(0xFF8B4800);
+  static const orchid = Color(0xFF834A86);
+  static const plum = Color(0xFF59345D);
+  static const blossom = Color(0xFFFBE7FE);
+  static const lilac = Color(0xFFF5C3FB);
 
   static const actionShadow = Color(0x29923700);
   static const cardShadow = Color(0x14342334);

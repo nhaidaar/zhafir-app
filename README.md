@@ -2,7 +2,11 @@
 
 Zhafir is an Indonesian learning adventure for children aged 6–12. The Flutter app targets Android and iOS phones and tablets. Both platforms use `com.nhaidaar.zhafir`.
 
-This build opens [Selamat datang](https://www.figma.com/design/Z1qNlKUv5LuWaCrTjK921B/Zhafir?node-id=159-85345). **Mulai bersama** and **Sudah punya akun** display temporary Indonesian messages. The screen works offline, collects no profile data and makes no account or backend requests.
+This offline preview runs from [Selamat datang](https://www.figma.com/design/Z1qNlKUv5LuWaCrTjK921B/Zhafir?node-id=159-85345) through [Pilih teman](https://www.figma.com/design/Z1qNlKUv5LuWaCrTjK921B/Zhafir?node-id=159-87536). Parent access and consent are simulated. The app makes no backend requests and keeps profiles in memory until restart. Use sample names.
+
+1. Choose **Mulai bersama** → **Lanjutkan masuk** to review consent. After **Saya setuju**, enter a nickname of up to 12 letters and spaces, pick an avatar and choose a grade.
+2. Alternatively, choose **Sudah punya akun** → **Lanjutkan masuk** to pick Dara, Bima or another saved child. Use the settings button to rename a child or **Tambah profil** to add one.
+3. Review the profile, hand the device to the child and choose Rubi, Bilu or Luna. **Simpan teman** saves the selection for that child. **Selesai** returns to the welcome screen. Subjects and adventure maps are outside this preview.
 
 ## Run
 
@@ -10,6 +14,7 @@ Use Flutter 3.50.3 with Dart 3.14.3, the versions used to verify this project. S
 
 ```sh
 flutter pub get
+dart run build_runner build
 flutter devices
 flutter run -d <device-id>
 ```
@@ -18,9 +23,21 @@ Replace `<device-id>` with an ID from `flutter devices`. With one connected devi
 
 ## Feature-first architecture
 
-[main.dart](lib/main.dart) registers the font license and starts [ZhafirApp](lib/app/zhafir_app.dart). The app connects the Indonesian locale, [AppTheme](lib/core/theme/app_theme.dart) and [onboarding](lib/features/onboarding/presentation/welcome_screen.dart).
+[main.dart](lib/main.dart) registers the font license and starts [ZhafirApp](lib/app/zhafir_app.dart). The app connects the Indonesian locale, [AppTheme](lib/core/theme/app_theme.dart) and [onboarding routes](lib/core/routes/onboarding_routes.dart) through `go_router`.
 
-Each feature owns its presentation, business rules and data access. Onboarding currently needs only presentation. Its [island illustration](lib/features/onboarding/presentation/widgets/welcome_island.dart) keeps Beru, objects and scenery on separate layers. Tests mirror the [feature](test/features/onboarding/presentation/welcome_screen_test.dart) and [bundled assets](test/core/theme/assets_test.dart).
+Features own their presentation, business rules and data access. Onboarding currently needs only presentation.
+
+| Folder | Responsibility |
+| --- | --- |
+| [Shared models](lib/shared/models/) | Immutable child profiles and avatar and companion identifiers |
+| [Shared widgets](lib/shared/widgets/) | Buttons, cards, grids, headings and icons |
+| [Shared services](lib/shared/services/) | Font license registration |
+| [Onboarding views](lib/features/onboarding/presentation/views/) | Parent and child screens |
+| [View models](lib/features/onboarding/presentation/view_models/) | Riverpod controllers, generated providers, saved state and editable drafts |
+| [Routes](lib/core/routes/) | App router, transitions and missing-draft redirects |
+| [Feature widgets](lib/features/onboarding/presentation/widgets/) | Onboarding layout, illustrations and visual extensions |
+
+The root Riverpod `ProviderScope` keeps profiles available across routes. Regenerate `profiles_controller.g.dart` with `dart run build_runner build` after editing the annotated [controller](lib/features/onboarding/presentation/view_models/profiles_controller.dart). Tests cover [onboarding routes](test/core/routes/), [views](test/features/onboarding/presentation/views/) and [bundled assets](test/core/theme/assets_test.dart).
 
 See [AGENTS.md](AGENTS.md) for dependency rules and [CONTEXT.md](CONTEXT.md) for Indonesian product terms.
 

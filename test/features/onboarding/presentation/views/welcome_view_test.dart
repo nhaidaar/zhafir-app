@@ -170,19 +170,16 @@ void main() {
     await tester.pumpWidget(const ZhafirApp());
     await tester.pumpAndSettle();
 
-    for (final (label, notice) in [
-      ('Mulai bersama', 'Pembuatan profil belum tersedia.'),
-      ('Sudah punya akun', 'Fitur masuk belum tersedia.'),
-    ]) {
+    for (final label in ['Mulai bersama', 'Sudah punya akun']) {
       final button = find.text(label);
       await tester.ensureVisible(button);
       await tester.pumpAndSettle();
       await tester.tap(button);
       await tester.pumpAndSettle();
-      expect(find.text(notice), findsOneWidget);
-      await tester.pump(const Duration(seconds: 5));
+      expect(find.text('Masuk sebagai orang tua'), findsOneWidget);
+      await tester.tap(find.byTooltip('Kembali'));
       await tester.pumpAndSettle();
-      expect(find.text(notice), findsNothing);
+      expect(button.hitTestable(), findsOneWidget);
     }
   });
 }
