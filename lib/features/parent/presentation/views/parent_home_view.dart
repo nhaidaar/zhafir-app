@@ -4,7 +4,6 @@ import 'package:zhafir/core/theme/app_colors.dart';
 import 'package:zhafir/core/theme/app_layout.dart';
 import 'package:zhafir/shared/models/child_profile.dart';
 import 'package:zhafir/shared/widgets/app_badge.dart';
-import 'package:zhafir/shared/widgets/choice_card.dart';
 import 'package:zhafir/shared/widgets/heading.dart';
 import 'package:zhafir/shared/widgets/learning_scaffold.dart';
 import 'package:zhafir/shared/widgets/primary_action.dart';
@@ -32,14 +31,10 @@ class ParentHomeView extends StatelessWidget {
     label: 'Keluarga',
     sections: [
       const Heading('Ruang orang tua', start: true),
-      ChoiceCard(
-        padding: 16,
-        onTap: onRename,
-        child: FamilyProfile(
-          profile,
-          action: 'Ubah nama',
-          trailing: AppBadge.xp(xp, earned: true),
-        ),
+      FamilyProfile(
+        profile,
+        onRename: onRename,
+        trailing: AppBadge.xp(xp, earned: true),
       ),
       Column(
         spacing: AppLayout.gap,

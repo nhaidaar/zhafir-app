@@ -2,35 +2,24 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:zhafir/features/quiz/domain/quiz.dart';
 
 import 'route_tester.dart';
 
 extension on WidgetTester {
-  Future<void> journey({
-    Size size = const Size(390, 844),
-    double scale = 1,
-  }) async {
-    await launch(
-      size: size,
-      scale: scale,
-      banks: {
-        ...quizzes,
-        'b-mtk-1': Quiz(
-          questions: quizzes['b-mtk-1']!.questions,
-          count: 1,
-          shuffle: false,
-        ),
-      },
-    );
+  Future<void> journey() async {
+    await launch(banks: shortMathQuizzes);
+    await signInDara('Matematika');
+  }
+
+  Future<void> signInDara(String destination) async {
     for (final label in [
       'Sudah punya akun',
       'Lanjutkan masuk',
       'Dara',
-      size.shortestSide >= 600 ? 'Berikan kepada anak' : 'Aku siap!',
+      'Aku siap!',
       'Simpan teman',
       'Selesai',
-      'Matematika',
+      destination,
     ]) {
       await tapLabel(label);
     }
@@ -79,6 +68,70 @@ extension on WidgetTester {
 
 void main() {
   setUpRouteTests();
+
+  testWidgets('family screens have accessible labels, targets and contrast', (
+    tester,
+  ) async {
+    await tester.journey();
+    await tester.checkAccessibility();
+    await tester.openParentGate();
+    await tester.checkAccessibility();
+    for (final action in [
+      'Konfirmasi akses',
+      'Kemajuan belajar',
+      'Kembali',
+      'Ubah kelas',
+      'Tetap di kelas ini',
+      'Pengaturan keluarga',
+      'Izin data anak',
+      'Tarik izin dan hapus profil',
+      'Batalkan',
+      'Pertahankan izin',
+      'Keluar dari akun',
+      'Kembali ke pengaturan',
+      'Hapus akun',
+      'Lanjut hapus akun',
+      'Konfirmasi dan hapus',
+    ]) {
+      await tester.tapLabel(action);
+      await tester.checkAccessibility();
+    }
+  });
+
+  testWidgets('large family controls fit a small phone and survive rotation', (
+    tester,
+  ) async {
+    await tester.launch();
+    await tester.signInDara('IPAS');
+    await tester.tapLabel('Sejarah');
+    expect(find.text('Foto kampung'), findsOneWidget);
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.padding = const FakeViewPadding(top: 38, bottom: 22);
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    await tester.pumpAndSettle();
+    await tester.enterParentArea();
+    expect(
+      tester.getSize(find.text('Pengaturan keluarga')).height,
+      lessThanOrEqualTo(96),
+    );
+    await tester.tapLabel('Pengaturan keluarga');
+    expect(
+      tester.getSize(find.text('Kurangi gerakan')).height,
+      lessThanOrEqualTo(96),
+    );
+    await tester.tapLabel('Kurangi gerakan');
+    tester.view.physicalSize = const Size(1024, 768);
+    tester.view.resetPadding();
+    await tester.pumpAndSettle();
+    expect(tester.widget<Switch>(find.byType(Switch).last).value, isTrue);
+    await tester.tapLabel('Selesai');
+    await tester.tapLabel('Ubah kelas');
+    await tester.tapLabel('Kelas 5');
+    expect(find.text('Kelas 5'), findsOneWidget);
+    await tester.tapLabel('Kembali belajar');
+    expect(find.text('Surat Kartini'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
   for (final device in [false, true]) {
     testWidgets(
@@ -233,17 +286,7 @@ void main() {
         GoRouter.of(tester.element(find.text('Mulai bersama'))).canPop(),
         isFalse,
       );
-      for (final label in [
-        'Sudah punya akun',
-        'Lanjutkan masuk',
-        'Dara',
-        'Aku siap!',
-        'Simpan teman',
-        'Selesai',
-        'Perjalananku',
-      ]) {
-        await tester.tapLabel(label);
-      }
+      await tester.signInDara('Perjalananku');
       expect(find.text('Berbagi rata'), findsOneWidget);
       await tester.tapLabel('Level tersimpan');
       expect(find.text('Belum ada level tersimpan'), findsOneWidget);
@@ -252,6 +295,51 @@ void main() {
       await tester.tapLabel('Riwayat kuis');
       await tester.tapLabel('Kebun jeruk');
       expect(find.text('Jawabanmu · 8 jeruk'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'a paused timed quiz keeps submitted and draft answers across sign-out',
+    (tester) async {
+      await tester.journey();
+      await tester.completeFirstLevel();
+      for (final label in [
+        'Lanjutkan',
+        'Lanjutkan',
+        'Mulai belajar',
+        'Lihat contoh',
+        'Coba latihan',
+        '2 jeruk',
+        'Lanjut ke kuis',
+        'Mulai kuis',
+      ]) {
+        await tester.tapLabel(label);
+      }
+      await tester.enterText(find.byType(TextField), '3');
+      await tester.pumpAndSettle();
+      await tester.tapLabel('Kirim jawaban');
+      await tester.tapLabel('Salah');
+      await tester.backOne();
+      await tester.tapLabel('Simpan dan keluar');
+      await tester.backOne();
+      await tester.enterParentArea();
+      await tester.tapLabel('Kemajuan belajar');
+      expect(find.text('Berbagi rata'), findsOneWidget);
+      expect(find.text('Level 2  ·  Kuis'), findsOneWidget);
+      await tester.backOne();
+      await tester.tapLabel('Pengaturan keluarga');
+      await tester.tapLabel('Keluar dari akun');
+      await tester.tapLabel('Simpan dan keluar');
+      await tester.pump(const Duration(seconds: 100));
+      await tester.signInDara('Perjalananku');
+      await tester.tapLabel('Lanjutkan');
+      await tester.tapLabel('Lanjutkan');
+      await tester.tapLabel('Mulai belajar');
+      expect(find.text('Waktu dijeda'), findsOneWidget);
+      expect(find.text('Soal 2 dari 2'), findsOneWidget);
+      await tester.tapLabel('Lanjutkan kuis');
+      await tester.tapLabel('Kirim jawaban');
+      expect(find.text('+15 XP'), findsOneWidget);
     },
   );
 
@@ -344,6 +432,11 @@ void main() {
       expect(find.text('0 dari 17'), findsOneWidget);
       expect(find.text('Belum ada level yang dibuka.'), findsOneWidget);
       await tester.backOne();
+      await tester.tapLabel('Kembali belajar');
+      expect(find.text('Matematika'), findsOneWidget);
+      expect(find.text('Kebun jeruk'), findsOneWidget);
+      expect(find.text('Berbagi rata'), findsNothing);
+      await tester.enterParentArea();
       await tester.tapLabel('Ubah kelas');
       await tester.tapLabel('Kelas 3');
       await tester.tapLabel('Kembali belajar');

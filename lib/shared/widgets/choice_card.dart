@@ -11,18 +11,21 @@ class ChoiceCard extends StatelessWidget {
     required this.onTap,
     required this.child,
     this.selected,
+    this.checkOnly = false,
     this.radius = 22,
     this.padding = AppLayout.gap,
   });
   final VoidCallback onTap;
   final Widget child;
   final bool? selected;
+  final bool checkOnly;
   final double radius;
   final double padding;
 
   @override
   Widget build(BuildContext context) {
     final checked = selected == true;
+    final highlight = checked && !checkOnly;
     final border = BorderRadius.circular(radius);
     return Semantics(
       button: true,
@@ -33,12 +36,12 @@ class ChoiceCard extends StatelessWidget {
           boxShadow: const [AppTheme.bubble],
         ),
         child: Material(
-          color: checked ? AppColors.blossom : AppColors.surface,
+          color: highlight ? AppColors.blossom : AppColors.surface,
           shape: RoundedRectangleBorder(
             borderRadius: border,
             side: BorderSide(
-              width: checked ? 2 : 1,
-              color: checked ? AppColors.orchid : AppColors.divider,
+              width: highlight ? 2 : 1,
+              color: highlight ? AppColors.orchid : AppColors.divider,
             ),
           ),
           clipBehavior: Clip.antiAlias,
@@ -49,13 +52,15 @@ class ChoiceCard extends StatelessWidget {
               children: [
                 Padding(padding: EdgeInsets.all(padding), child: child),
                 if (checked)
-                  const Positioned(
+                  Positioned(
                     top: 8,
                     right: 8,
                     child: CircleAvatar(
                       radius: 14,
-                      backgroundColor: AppColors.orchid,
-                      child: AppIcon(
+                      backgroundColor: checkOnly
+                          ? AppColors.success
+                          : AppColors.orchid,
+                      child: const AppIcon(
                         'done',
                         color: AppColors.surface,
                         size: 18,

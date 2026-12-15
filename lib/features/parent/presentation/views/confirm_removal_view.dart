@@ -45,7 +45,7 @@ class _ConfirmRemovalViewState extends State<ConfirmRemovalView> {
           Container(
             padding: const EdgeInsets.all(32),
             decoration: BoxDecoration(
-              color: AppColors.blossom,
+              color: AppColors.blush,
               borderRadius: BorderRadius.circular(26),
             ),
             child: const CircleAvatar(

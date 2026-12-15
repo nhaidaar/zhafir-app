@@ -60,7 +60,7 @@ class FamilySettingsView extends ConsumerWidget {
               title: 'Hapus akun',
               description: 'Akun dan semua profil',
               color: AppColors.retry,
-              background: AppColors.blossom,
+              background: AppColors.blush,
               onTap: onDelete,
             ),
             FamilyOption(

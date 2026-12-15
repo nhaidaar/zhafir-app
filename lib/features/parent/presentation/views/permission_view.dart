@@ -24,25 +24,25 @@ class PermissionView extends StatelessWidget {
     return LearningScaffold(
       label: 'Izin anak',
       sections: [
-        const Heading('Izin data anak', start: true),
-        Container(
-          decoration: BoxDecoration(
-            color: AppColors.mint,
-            borderRadius: BorderRadius.circular(24),
-          ),
-          padding: const EdgeInsets.all(16),
-          child: FamilyProfile(
-            profile,
-            detail: 'Izin aktif',
-            trailing: const CircleAvatar(
-              backgroundColor: AppColors.success,
-              child: AppIcon('done', color: AppColors.surface),
+        Column(
+          spacing: 32,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Heading('Izin data anak', start: true),
+            FamilyProfile(
+              profile,
+              background: AppColors.mint,
+              detail: 'Izin aktif',
+              trailing: const CircleAvatar(
+                backgroundColor: AppColors.success,
+                child: AppIcon('done', color: AppColors.surface),
+              ),
             ),
-          ),
-        ),
-        Text(
-          'Kami menyimpan profil, kelas, jawaban, dan kemajuan agar anak bisa melanjutkan pelajaran.',
-          style: text.bodyLarge,
+            Text(
+              'Kami menyimpan profil, kelas, jawaban, dan kemajuan agar anak bisa melanjutkan pelajaran.',
+              style: text.bodyLarge,
+            ),
+          ],
         ),
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

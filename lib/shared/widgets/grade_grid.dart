@@ -30,6 +30,7 @@ class GradeGrid extends StatelessWidget {
           ChoiceCard(
             onTap: () => onChoose(index + 1),
             selected: current == null ? null : current == index + 1,
+            checkOnly: true,
             radius: 24,
             child: Column(
               spacing: 8,

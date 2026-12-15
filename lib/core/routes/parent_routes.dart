@@ -161,9 +161,21 @@ final parentRoutes = [
       profile: profile,
       onChoose: (grade) {
         if (grade != profile.grade) {
+          final paths = ref.read(subjectCatalogProvider).value ?? const [];
+          final current = paths
+              .where((p) => p.id == profile.pathId)
+              .firstOrNull;
+          final next = paths
+              .where(
+                (p) =>
+                    p.grades.contains(grade) &&
+                    p.subject == current?.subject &&
+                    p.topic?.name == current?.topic?.name,
+              )
+              .firstOrNull;
           ref
               .read(profilesControllerProvider.notifier)
-              .save(ProfileDraft(profile)..grade = grade);
+              .save(ProfileDraft(profile)..grade = grade, pathId: next?.id);
         }
         context.pop();
       },

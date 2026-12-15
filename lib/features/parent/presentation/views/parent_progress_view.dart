@@ -42,19 +42,12 @@ class ParentProgressView extends StatelessWidget {
     return LearningScaffold(
       label: 'Orang tua',
       sections: [
-        const Heading('Kemajuan belajar', start: true),
         Column(
           spacing: AppLayout.gutter,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppColors.lavender,
-                borderRadius: BorderRadius.circular(22),
-              ),
-              child: FamilyProfile(profile),
-            ),
+            const Heading('Kemajuan belajar', start: true),
+            FamilyProfile(profile, background: AppColors.lavender),
             ChoiceGrid(
               columns: 2,
               children: [

@@ -13,6 +13,20 @@ import 'package:zhafir/shared/models/study_path.dart';
 late List<StudyPath> catalog;
 late Map<String, Quiz> quizzes;
 
+Map<String, Quiz> get shortMathQuizzes => {
+  'b-mtk-1': Quiz(
+    questions: quizzes['b-mtk-1']!.questions,
+    count: 1,
+    shuffle: false,
+  ),
+  'b-mtk-2': Quiz(
+    questions: quizzes['b-mtk-2']!.questions,
+    count: 2,
+    shuffle: false,
+    seconds: 90,
+  ),
+};
+
 extension RouteTester on WidgetTester {
   Future<void> launch({
     Size size = const Size(390, 844),
@@ -47,6 +61,13 @@ extension RouteTester on WidgetTester {
   Future<void> backOne() async {
     await binding.handlePopRoute();
     await pumpAndSettle();
+  }
+
+  Future<void> checkAccessibility() async {
+    await expectLater(this, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(this, meetsGuideline(iOSTapTargetGuideline));
+    await expectLater(this, meetsGuideline(labeledTapTargetGuideline));
+    await expectLater(this, meetsGuideline(textContrastGuideline));
   }
 
   Future<void> startProfile() async {

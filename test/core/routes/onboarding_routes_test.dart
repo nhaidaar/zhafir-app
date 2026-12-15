@@ -2,7 +2,6 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:zhafir/features/quiz/domain/quiz.dart';
 import 'package:zhafir/shared/models/child_profile.dart';
 
 import 'route_tester.dart';
@@ -601,21 +600,7 @@ void main() {
   testWidgets(
     'a quiz unlocks the next stop and the map shows earned XP after a timed finish',
     (tester) async {
-      await tester.launch(
-        banks: {
-          'b-mtk-1': Quiz(
-            questions: quizzes['b-mtk-1']!.questions,
-            count: 1,
-            shuffle: false,
-          ),
-          'b-mtk-2': Quiz(
-            questions: quizzes['b-mtk-2']!.questions,
-            count: 2,
-            shuffle: false,
-            seconds: 90,
-          ),
-        },
-      );
+      await tester.launch(banks: shortMathQuizzes);
       for (final action in [
         'Sudah punya akun',
         'Lanjutkan masuk',
@@ -852,13 +837,6 @@ void main() {
     tester,
   ) async {
     await tester.launch();
-    Future<void> checkPage() async {
-      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(textContrastGuideline));
-    }
-
     for (final action in [
       'Sudah punya akun',
       'Lanjutkan masuk',
@@ -867,11 +845,11 @@ void main() {
       'Tulis nama',
     ]) {
       await tester.tapLabel(action);
-      await checkPage();
+      await tester.checkAccessibility();
     }
     await tester.enterText(find.byType(TextField), 'Anisa');
     await tester.pumpAndSettle();
-    await checkPage();
+    await tester.checkAccessibility();
     for (final action in [
       'Pilih avatar',
       'Jeruk',
@@ -881,7 +859,7 @@ void main() {
       'Simpan teman',
     ]) {
       await tester.tapLabel(action);
-      await checkPage();
+      await tester.checkAccessibility();
     }
   });
 
