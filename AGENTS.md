@@ -2,7 +2,7 @@
 
 Zhafir is a Flutter learning adventure for Indonesian children aged 6–12 on Android and iOS phones and tablets. The application ID on both platforms is `com.nhaidaar.zhafir`.
 
-Read [README.md](README.md) for setup and [CONTEXT.md](CONTEXT.md) for product terms. The runnable app includes lessons, practice, offline quizzes, answer review and sequential progress. Parent access and consent are simulated. Child profiles, prepared levels, answers and rewards persist in the local family save across restarts.
+Read [README.md](README.md) for setup and [CONTEXT.md](CONTEXT.md) for product terms. The runnable app includes lessons, practice, offline quizzes, answer review and sequential progress. Connected mode uses Dio with the separate Zhafir Worker for parent access, consent, profiles and score restoration. Keep credentials in flutter_secure_storage and isolate Drift saves by API origin and parent ID. The standalone preview uses `ZHAFIR_PREVIEW=true` and its own family.json. Lessons stay bundled and new attempts stay local until sync is implemented.
 
 ## Workflow
 
@@ -23,7 +23,7 @@ Read [README.md](README.md) for setup and [CONTEXT.md](CONTEXT.md) for product t
 - Mirror source paths under `test/`. Test visible behavior and public contracts.
 - Use `lib/shared/widgets/` for feature-independent controls, `lib/shared/models/` for shared Dart values and `lib/shared/services/` for common app services. Keep shared code independent of feature imports.
 - In each feature's `presentation/`, use `views/*_view.dart` for screens, `widgets/` for feature-specific UI and visual extensions, and `view_models/` for Riverpod controllers and state. Keep temporary input and focus local to the view.
-- Pair `<name>_controller.dart` with `<name>_state.dart`. Generate `<name>_controller.g.dart` with `dart run build_runner build` after editing annotated controllers. Keep generated files with their controllers and never hand-edit them.
+- Pair `<name>_controller.dart` with `<name>_state.dart`. Generate `<name>_controller.g.dart` with `dart run build_runner build` after editing annotated controllers or Drift tables. Keep generated files with their sources and never hand-edit them.
 - After editing Flutter code, run `dart format lib test` with the default Dart formatter before verification.
 
 ## Design and content

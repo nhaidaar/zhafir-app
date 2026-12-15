@@ -2,7 +2,27 @@
 
 Zhafir is an Indonesian learning adventure for children aged 6–12. The Flutter app targets Android and iOS phones and tablets. Both platforms use `com.nhaidaar.zhafir`.
 
-This preview runs from [Selamat datang](https://www.figma.com/design/Z1qNlKUv5LuWaCrTjK921B/Zhafir?node-id=159-85345) through lessons, quizzes, level unlocks, progress review and family settings. Parent access and consent are simulated. The app uses bundled content and makes no backend requests. A fresh install starts with the sample family. Signed-in families return to the child picker after restarting. Sign-out and account deletion return to Welcome. Use sample names and answers. Access is simulated and the local save is not encrypted by the app.
+The default build connects [Selamat datang](https://www.figma.com/design/Z1qNlKUv5LuWaCrTjK921B/Zhafir?node-id=159-85345), parent sign-in, consent, profiles and progress restoration to the separate `zhafir-api` Worker. Lessons and quizzes still come from the bundle. New attempts stay on this device. Use synthetic families and answers while testing.
+
+## Run with the local Worker
+
+In the separate `zhafir-api` checkout, use Node 24 and run the following commands. Keep the generated `.dev.vars` and local D1 database private.
+
+```sh
+npm ci
+npm run db:setup
+npm run dev
+```
+
+In this Flutter checkout, [run the app](#run) with `flutter run`. Debug builds use `http://127.0.0.1:8787` on the iOS simulator and `http://10.0.2.2:8787` on the Android emulator. To choose another origin, pass `--dart-define=ZHAFIR_API_URL=https://your-api.example`. Use an origin without a path or credentials. Profile and release builds require an explicit HTTPS origin for connected mode.
+
+1. Choose **Mulai bersama** or **Sudah punya akun**. Enter a test email like `ibu@example.test` and tap **Kirim kode**. Read the six digits beside `sign-in` in the local Worker terminal. The development Worker simulates email delivery. Codes expire after five minutes.
+2. A new family sees **Izin untuk belajar**. Review consent, enter the nickname and choose the avatar, grade and companion together. The parent sets a six-digit PIN when saving the first profile. A returning family sees its own child picker. **Tambah profil** starts a separate consent flow.
+3. Use the PIN for parent settings and profile changes. **Lupa PIN?**, setting the PIN after the initial five minutes, withdrawing consent and deleting the account each require a fresh `email-verification` code from the Worker terminal. Siblings can switch without entering a PIN.
+
+## Try the separate preview
+
+Run `flutter run --dart-define=ZHAFIR_PREVIEW=true` to use the standalone sample family. This mode simulates authentication and consent, makes no API calls and keeps its own save. Stop the app and relaunch to change modes.
 
 1. Choose **Mulai bersama** → **Lanjutkan masuk** to review consent. After **Saya setuju**, enter a nickname of up to 12 letters and spaces, pick an avatar and choose a grade.
 2. Alternatively, choose **Sudah punya akun** → **Lanjutkan masuk** to pick Dara, Bima or another saved child. Use the settings button to rename a child or **Tambah profil** to add one.
@@ -16,7 +36,11 @@ This preview runs from [Selamat datang](https://www.figma.com/design/Z1qNlKUv5Lu
 
 ## Restart and local storage
 
-The app replaces a versioned `family.json` in the application support directory after each change. A failed write keeps the last complete save and offers **Coba lagi**. If a save is unreadable or incompatible with the bundled paths, startup stops instead of overwriting it. A sudden force-stop can lose changes still being written.
+Connected mode stores the bearer token, parent ID and expiry in `flutter_secure_storage` under the API origin. Drift stores a versioned family snapshot and the last server scores in `families.sqlite`, keyed by origin and parent ID. The preview alone reads and replaces `family.json`. Neither save contains PINs, email codes or tokens. The app does not encrypt the learning data in either save.
+
+A valid cached session reopens the child picker offline. Parent changes require the Worker. Expiry or revocation requires a new sign-in. Signing back into the same account recovers local answers and pending work. An online launch refreshes profiles and all completed levels, including zero-XP finishes. For each child, grade, path and level, the app keeps the highest star and XP totals across local and server results. The server provides no raw answer history.
+
+A failed write keeps the last complete save and offers **Coba lagi**. An unreadable or incompatible save blocks startup to avoid overwriting it. A sudden force-stop can lose changes still being written.
 
 Try closing during practice or a timed quiz. Pick the same child and reopen the level. The quiz keeps its question order, draft, submitted answers and remaining time. Tap **Lanjutkan kuis** to resume the clock. Family preferences and each child's saved levels, history and rewards stay on this device. A prepared level records access to bundled content. No lesson files are fetched.
 
@@ -26,13 +50,13 @@ Tap the XP medal on **Perjalananku** to open [**Kemajuanku**](https://www.figma.
 
 - **Pelajaran** shows completed levels and XP on each map for the child's current grade. Tap a subject or IPAS topic to open that map. Completing a timed quiz with 0 XP still advances the map.
 - **Lencanaku** shows six badges. Children earn them for finishing their first level, earning three stars in one quiz, completing a map and reaching 50, 100 and 150 XP. Each badge unlocks once and adds no extra XP.
-- **Riwayat kuis** lists every completed attempt, newest first. Tap an entry to review the original questions, late answers, corrections and explanations. Replays have their own entries, including those that add 0 XP.
+- **Riwayat kuis** lists every attempt completed on this device, newest first. Tap an entry to review the original questions, late answers, corrections and explanations. Replays have their own entries, including those that add 0 XP.
 
 Each profile keeps its own totals and history across grade changes. The [empty screens and review example](https://www.figma.com/design/Z1qNlKUv5LuWaCrTjK921B/Zhafir?node-id=396-704674) show the first visit and a completed map.
 
 ## Manage the family
 
-On **Perjalananku**, tap the child's name or avatar to switch between existing profiles. Tap the family icon → **Konfirmasi akses** to enter [**Ruang orang tua**](https://www.figma.com/design/Z1qNlKUv5LuWaCrTjK921B/Zhafir?node-id=159-106536). The handoff repeats on each visit. This preview accepts a tap without verifying an adult's identity.
+On **Perjalananku**, tap the child's name or avatar to switch between existing profiles. Tap the family icon → **Konfirmasi akses** to enter [**Ruang orang tua**](https://www.figma.com/design/Z1qNlKUv5LuWaCrTjK921B/Zhafir?node-id=159-106536). The handoff repeats on each visit. Connected mode verifies the parent PIN with the Worker. The standalone preview accepts a tap.
 
 - **Kemajuan belajar** shows lifetime XP, completed levels in the current grade and the last level opened in that grade.
 - **Ubah nama** changes the selected child's nickname. **Ubah kelas** keeps the subject and topic when available. Return to an earlier grade to resume its progress. **Pilih profil lain** opens the family picker with profile management.
@@ -42,7 +66,7 @@ On **Perjalananku**, tap the child's name or avatar to switch between existing p
 | --- | --- |
 | **Keluar dari akun** | Waits for any pending progress to sync, then clears all downloaded levels on confirmation. Choose **Sudah punya akun** to return to the same profiles, answers and progress. Download a level again to resume a paused quiz. |
 | **Izin data anak** → **Tarik izin dan hapus profil** | Removes that child's profile, downloads, unfinished work, quiz history and rewards across all grades. Siblings keep their data. |
-| **Hapus akun** | Removes all profiles and their data and resets family preferences. Signing in again shows an empty profile picker. |
+| **Hapus akun** | Removes all profiles and their data and resets family preferences. The Worker revokes every session. A new sign-in with that email starts a new family. |
 
 Both removal flows require a [second confirmation](https://www.figma.com/design/Z1qNlKUv5LuWaCrTjK921B/Zhafir?node-id=159-111028). **Batalkan** leaves the data intact.
 
@@ -82,9 +106,9 @@ On **Perjalananku** in a debug build, **long-press the signal icon** to open **S
 - **Versi belum mendukung** offers the parent handoff. **Akses orang tua berakhir** requires fresh confirmation before opening family controls.
 - **Kemajuan di perangkat lain** simulates another device reaching the example in the current level. It keeps later practice and quiz work intact and uses the usual download flow if needed.
 
-To try **Simpan kemajuan dulu**, open a prepared level offline, make progress, then try signing out through family settings. Switching profiles or removing a download keeps the pending work. Tap the signal icon on **Perjalananku** to reconnect. Sign-out becomes available after the two-second simulated sync completes. Being offline by itself allows sign-out.
+To try **Simpan kemajuan dulu**, open a prepared level offline, make progress, then try signing out through family settings. Switching profiles or removing a download keeps the pending work. Tap the signal icon on **Perjalananku** to reconnect. Sign-out becomes available after the two-second simulated sync completes. The simulated offline switch affects learning activities. Connected sign-out also needs a real connection to revoke the session.
 
-Recovery scenarios are temporary. Saved levels, simulated offline status and pending progress survive restarts. The app makes no cross-device or authentication requests.
+Recovery scenarios are temporary. Saved levels, simulated offline status and pending progress survive restarts. The Worker refreshes completed levels on sign-in and launch. Uploading new quiz attempts and syncing unfinished lessons across devices are still pending.
 
 ## Run
 
@@ -113,6 +137,7 @@ Features own their presentation, business rules and data access. Onboarding curr
 | [Onboarding views](lib/features/onboarding/presentation/views/) | Parent and child screens |
 | [View models](lib/features/onboarding/presentation/view_models/) | Riverpod controllers, generated providers, saved state and editable drafts |
 | [Routes](lib/core/routes/) | App router, transitions and route argument checks |
+| [Family](lib/features/family/) | Dio requests, secure sessions, Drift storage and parent verification |
 | [Subjects](lib/features/subjects/) | Local catalog, subject and topic choices, and Perjalananku |
 | [Adventure](lib/features/adventure/) | Map, level list, locked levels and level details |
 | [Downloads](lib/features/downloads/) | Simulated preparation, connectivity, saved levels and storage management |
@@ -124,7 +149,7 @@ Features own their presentation, business rules and data access. Onboarding curr
 | [Parent area](lib/features/parent/) | Parent handoff, child progress and grade, family settings, sign-out and data removal |
 | [Onboarding widgets](lib/features/onboarding/presentation/widgets/) | Welcome illustration and avatar cards |
 
-The root Riverpod `ProviderScope` keeps profiles, saved levels and lesson progress available across routes. Run `dart run build_runner build` after editing annotated controllers such as the [quiz controller](lib/features/quiz/presentation/view_models/quiz_controller.dart). Tests cover [navigation](test/core/routes/), [feature behavior](test/features/) and [bundled assets](test/core/theme/assets_test.dart).
+The root Riverpod `ProviderScope` keeps profiles, saved levels and lesson progress available across routes. Run `dart run build_runner build` after editing Drift tables or annotated controllers such as the [quiz controller](lib/features/quiz/presentation/view_models/quiz_controller.dart). Tests cover [navigation](test/core/routes/), [feature behavior](test/features/) and [bundled assets](test/core/theme/assets_test.dart).
 
 See [AGENTS.md](AGENTS.md) for dependency rules and [CONTEXT.md](CONTEXT.md) for Indonesian product terms.
 
@@ -144,6 +169,16 @@ flutter test
 flutter build apk --debug
 flutter build ios --debug --simulator
 ```
+
+To test [Dio against the local Worker](test/features/family/data/local_worker.dart), start the seeded Worker in its own checkout with the following commands. The temporary log contains local verification codes. Keep the path private.
+
+```sh
+log=$(mktemp)
+echo "$log"
+NO_COLOR=1 npm run dev > "$log" 2>&1
+```
+
+In the Flutter checkout, use the printed path to run `ZHAFIR_TEST_LOG=/path/to/log flutter test test/features/family/data/local_worker.dart`. The test creates a synthetic family, checks two sessions, submissions and restored scores, then removes the family. Stop the Worker and remove its temporary log afterward. The normal test suite runs without a Worker.
 
 The Android debug build passed with JDK 21. With JDK 27 Gradle reported unsupported class file version 71. To use JDK 21 for a single build, run `GRADLE_OPTS="-Dorg.gradle.java.home=/path/to/jdk21" flutter build apk --debug`. The iOS simulator build used Xcode 27.2 and the iOS 26.5 runtime. Android uses debug signing. Set up release signing separately before distribution.
 
