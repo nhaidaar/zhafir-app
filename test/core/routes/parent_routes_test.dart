@@ -40,34 +40,93 @@ extension on WidgetTester {
     await enterParentArea();
     await tapLabel('Pengaturan keluarga');
   }
-
-  Future<void> completeFirstLevel() async {
-    for (final action in [
-      'Lanjutkan',
-      'Mulai level 1',
-      'Mulai belajar',
-      'Lihat contoh',
-      'Coba latihan',
-      '1',
-      '2',
-      '3',
-      'Pilih jawaban',
-      '6 jeruk',
-      'Lanjut ke kuis',
-      'Mulai kuis',
-      '8 jeruk',
-      'Lihat hasil',
-      'Kembali ke peta',
-    ]) {
-      await tapLabel(action);
-    }
-    await backOne();
-    expect(find.text('35 XP'), findsOneWidget);
-  }
 }
 
 void main() {
   setUpRouteTests();
+
+  testWidgets('only unsynced work blocks family sign-out until sync finishes', (
+    tester,
+  ) async {
+    await tester.journey();
+    for (final label in ['Lanjutkan', 'Mulai level 1', 'Mulai belajar']) {
+      await tester.tapLabel(label);
+    }
+    await tester.backOne();
+    await tester.tapLabel('Simpan dan keluar');
+    await tester.backOne();
+    Future<void> signOut() async {
+      await tester.familySettings();
+      await tester.tapLabel('Keluar dari akun');
+    }
+
+    await tester.tap(find.byTooltip('Simulasikan tanpa internet'));
+    await tester.pumpAndSettle();
+    await signOut();
+    expect(find.text('Keluar dari akun?'), findsOneWidget);
+    await tester.tapLabel('Kembali ke pengaturan');
+    await tester.tapLabel('Selesai');
+    await tester.tapLabel('Kembali belajar');
+    await tester.tapLabel('Level tersimpan');
+    await tester.tapLabel('Kebun jeruk');
+    await tester.tapLabel('Lihat contoh');
+    await tester.backOne();
+    await tester.tapLabel('Simpan dan keluar');
+    await tester.backOne();
+    await signOut();
+    expect(find.text('Simpan kemajuan dulu'), findsOneWidget);
+    expect(find.text('Simpan dan keluar'), findsNothing);
+    await tester.checkAccessibility();
+    await tester.tapLabel('Kembali belajar');
+    await tester.tap(find.byTooltip('Simulasikan internet kembali'));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 3));
+    await signOut();
+    await tester.tapLabel('Simpan dan keluar');
+    expect(find.text('Mulai bersama'), findsOneWidget);
+  });
+
+  testWidgets(
+    'an offline quiz answer protects the whole family after switching children',
+    (tester) async {
+      await tester.journey();
+      await tester.finishOrangePractice();
+      await tester.tapLabel('Mulai kuis');
+      await tester.backOne();
+      await tester.tapLabel('Simpan dan keluar');
+      await tester.backOne();
+      await tester.tap(find.byTooltip('Simulasikan tanpa internet'));
+      await tester.pumpAndSettle();
+      for (final label in [
+        'Level tersimpan',
+        'Kebun jeruk',
+        'Lanjutkan kuis',
+        '8 jeruk',
+        'Lihat hasil',
+        'Kembali ke level tersimpan',
+      ]) {
+        await tester.tapLabel(label);
+      }
+      await tester.backOne();
+      expect(find.text('35 XP'), findsOneWidget);
+      for (final label in [
+        'Dara',
+        'Bima',
+        'Aku siap!',
+        'Simpan teman',
+        'Selesai',
+        'Perjalananku',
+      ]) {
+        await tester.tapLabel(label);
+      }
+      expect(find.text('0 XP'), findsOneWidget);
+      await tester.familySettings();
+      await tester.tapLabel('Keluar dari akun');
+      expect(find.text('Simpan kemajuan dulu'), findsOneWidget);
+      await tester.tapLabel('Kembali ke pengaturan');
+      expect(find.text('Pengaturan keluarga'), findsOneWidget);
+    },
+  );
 
   testWidgets('family screens have accessible labels, targets and contrast', (
     tester,

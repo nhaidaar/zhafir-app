@@ -17,10 +17,21 @@ class DownloadsController extends Notifier<DownloadsState> {
   }
 
   Timer? _sync;
+
+  void markProgress(Object child) {
+    if (!state.offline || state.pending.contains(child)) return;
+    state = DownloadsState(
+      state.saved,
+      offline: true,
+      pending: {...state.pending, child},
+    );
+  }
+
   void toggleConnection() {
     _sync?.cancel();
     state = DownloadsState(
       state.saved,
+      pending: state.pending,
       offline: !state.offline,
       syncing: state.offline,
     );
@@ -40,6 +51,7 @@ class DownloadsController extends Notifier<DownloadsState> {
   void removeChild(Object id) {
     state = DownloadsState(
       state.saved.where((level) => level.childId != id).toList(),
+      pending: {...state.pending}..remove(id),
       offline: state.offline,
       syncing: state.syncing,
     );
@@ -48,6 +60,7 @@ class DownloadsController extends Notifier<DownloadsState> {
   void remove(SavedLevel item) {
     state = DownloadsState(
       [...state.saved]..remove(item),
+      pending: state.pending,
       offline: state.offline,
       syncing: state.syncing,
     );
@@ -59,14 +72,18 @@ class DownloadsController extends Notifier<DownloadsState> {
         state.freeMB(game.child) < 4) {
       return;
     }
-    state = DownloadsState([
-      ...state.saved,
-      (
-        childId: game.child.id,
-        grade: game.child.grade,
-        path: game.path,
-        number: number,
-      ),
-    ], syncing: state.syncing);
+    state = DownloadsState(
+      [
+        ...state.saved,
+        (
+          childId: game.child.id,
+          grade: game.child.grade,
+          path: game.path,
+          number: number,
+        ),
+      ],
+      syncing: state.syncing,
+      pending: state.pending,
+    );
   }
 }

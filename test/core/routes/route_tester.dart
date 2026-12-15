@@ -32,6 +32,7 @@ extension RouteTester on WidgetTester {
     Size size = const Size(390, 844),
     double scale = 1,
     Map<String, Quiz>? banks,
+    List<StudyPath>? paths,
   }) async {
     view.devicePixelRatio = 1;
     view.physicalSize = size;
@@ -41,7 +42,7 @@ extension RouteTester on WidgetTester {
     await pumpWidget(
       ProviderScope(
         overrides: [
-          subjectCatalogProvider.overrideWith((ref) => catalog),
+          subjectCatalogProvider.overrideWith((ref) => paths ?? catalog),
           quizClockProvider.overrideWithValue(binding.clock.stopwatch),
           quizCatalogProvider.overrideWith((ref) => banks ?? quizzes),
         ],
@@ -49,6 +50,38 @@ extension RouteTester on WidgetTester {
       ),
     );
     await pumpAndSettle();
+  }
+
+  Future<void> finishOrangePractice() async {
+    for (final action in [
+      'Lanjutkan',
+      'Mulai level 1',
+      'Mulai belajar',
+      'Lihat contoh',
+      'Coba latihan',
+      '1',
+      '2',
+      '3',
+      'Pilih jawaban',
+      '6 jeruk',
+      'Lanjut ke kuis',
+    ]) {
+      await tapLabel(action);
+    }
+  }
+
+  Future<void> completeFirstLevel() async {
+    await finishOrangePractice();
+    for (final action in [
+      'Mulai kuis',
+      '8 jeruk',
+      'Lihat hasil',
+      'Kembali ke peta',
+    ]) {
+      await tapLabel(action);
+    }
+    await backOne();
+    expect(find.text('35 XP'), findsOneWidget);
   }
 
   Future<void> fillName(String name) async {

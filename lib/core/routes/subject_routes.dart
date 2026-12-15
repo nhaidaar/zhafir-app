@@ -1,9 +1,11 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zhafir/features/adventure/presentation/views/adventure_view.dart';
 import 'package:zhafir/features/adventure/presentation/views/level_details_view.dart';
+import 'package:zhafir/features/downloads/presentation/view_models/downloads_controller.dart';
 import 'package:zhafir/features/downloads/presentation/views/download_view.dart';
 import 'package:zhafir/features/downloads/presentation/views/saved_levels_view.dart';
 import 'package:zhafir/features/lessons/presentation/view_models/lesson_controller.dart';
@@ -20,6 +22,7 @@ import 'package:zhafir/features/quiz/data/quiz_catalog.dart';
 import 'package:zhafir/features/quiz/domain/quiz_history.dart';
 import 'package:zhafir/features/quiz/presentation/view_models/quiz_controller.dart';
 import 'package:zhafir/features/quiz/presentation/views/quiz_view.dart';
+import 'package:zhafir/features/recovery/presentation/views/recovery_view.dart';
 import 'package:zhafir/features/subjects/data/subject_catalog.dart';
 import 'package:zhafir/features/subjects/presentation/views/journey_view.dart';
 import 'package:zhafir/features/subjects/presentation/views/subjects_view.dart';
@@ -42,6 +45,7 @@ void _openLesson(
   BuildContext context,
   LevelArgs args, {
   bool fromSaved = false,
+  bool fromJourney = false,
 }) {
   ProviderScope.containerOf(
     context,
@@ -50,7 +54,10 @@ void _openLesson(
   if (fromSaved) {
     context.push('/lesson?from=saved', extra: args);
   } else {
-    context.pushReplacement('/lesson', extra: args);
+    context.pushReplacement(
+      fromJourney ? '/lesson?from=journey' : '/lesson',
+      extra: args,
+    );
   }
 }
 
@@ -99,7 +106,59 @@ Widget forGrade(
   return build(paths);
 }
 
+void _subjects(BuildContext context) => Navigator.of(context)
+    .popUntil((route) => route.isFirst || route.settings.name == 'subjects');
+
+void _home(BuildContext context, ChildProfile child) {
+  _subjects(context);
+  context.push('/journey', extra: child);
+}
+
+Widget _contentProblem(
+  BuildContext context,
+  ChildProfile child, {
+  RecoveryScenario issue = RecoveryScenario.unavailable,
+}) => RecoveryView.content(
+  issue: issue,
+  onParent: () => context.push('/parent-gate', extra: child),
+  onPrimary: () => _subjects(context),
+  onSecondary: () => _home(context, child),
+);
+
+typedef _Scenario = ({LevelArgs args, RecoveryScenario issue});
+
 final subjectRoutes = [
+  if (kDebugMode)
+    GoRoute(
+      path: 'recovery',
+      redirect: (_, s) => s.extra is _Scenario ? null : '/',
+      builder: (context, s) {
+        final (:args, :issue) = s.extra as _Scenario;
+        final (:game, :number) = args;
+        final child = game.child;
+        if (issue == RecoveryScenario.newer) {
+          return RecoveryView.newer(
+            onPrimary: () {
+              final scope = ProviderScope.containerOf(context, listen: false);
+              if (scope.read(downloadsProvider).containsLevel(game, number)) {
+                _openLesson(context, args, fromJourney: true);
+              } else {
+                context.pushReplacement('/download?from=journey', extra: args);
+              }
+            },
+            onSecondary: context.pop,
+          );
+        }
+        if (issue == RecoveryScenario.expired) {
+          return RecoveryView.expired(
+            onPrimary: () =>
+                context.pushReplacement('/parent-gate', extra: child),
+            onSecondary: context.pop,
+          );
+        }
+        return _contentProblem(context, child, issue: issue);
+      },
+    ),
   GoRoute(
     path: 'badges',
     redirect: (_, s) => s.extra is ChildProfile ? null : '/',
@@ -165,7 +224,11 @@ final subjectRoutes = [
       return DownloadView(
         game: args.game,
         number: args.number,
-        onReady: () => _openLesson(context, args),
+        onReady: () => _openLesson(
+          context,
+          args,
+          fromJourney: s.uri.queryParameters['from'] == 'journey',
+        ),
       );
     },
   ),
@@ -176,15 +239,28 @@ final subjectRoutes = [
       builder: (context, ref, _) {
         final (:game, :number) = s.extra as LevelArgs;
         final provider = lessonProvider(game, number);
+        void changed() =>
+            ref.read(downloadsProvider.notifier).markProgress(game.child.id);
+        ref.listen(provider, (_, _) => changed());
+        ref.listen(
+          quizControllerProvider(levelKey(game, number))
+              .select((state) => (state?.attempt, state?.draft)),
+          (_, _) => changed(),
+        );
         final stage = ref.watch(provider.select((state) => state.stage));
         final save = ref.read(provider.notifier).save;
-        final exitLabel = s.uri.queryParameters['from'] == 'saved'
+        final exitLabel = s.uri.queryParameters['from'] == 'journey'
+            ? 'Kembali ke beranda'
+            : s.uri.queryParameters['from'] == 'saved'
             ? 'Kembali ke level tersimpan'
             : 'Kembali ke peta';
         void practice() => save(stage: LessonStage.practice);
         if (stage == LessonStage.quiz) {
           final catalog = ref.watch(quizCatalogProvider);
           final quiz = catalog.asData?.value[game.path.levels[number - 1].id];
+          if (quiz == null && catalog.hasValue && !catalog.isLoading) {
+            return _contentProblem(context, game.child);
+          }
           if (quiz == null) {
             return LearningScaffold(
               label: 'Kuis',
@@ -258,6 +334,13 @@ final subjectRoutes = [
     builder: (_, s) => Consumer(
       builder: (context, ref, _) {
         final game = s.extra as Adventure;
+        if (game.path.levels.isEmpty) {
+          return _contentProblem(
+            context,
+            game.child,
+            issue: RecoveryScenario.empty,
+          );
+        }
         final progress = ref.watch(
           quizResultsControllerProvider.select((r) => r.pathProgress(game)),
         );
@@ -283,6 +366,10 @@ final subjectRoutes = [
             ? options.first
             : await context.push<StudyPath>('/topics', extra: options);
         if (path == null || !context.mounted) return;
+        if (path.levels.isEmpty) {
+          context.push('/map', extra: (child: profile, path: path));
+          return;
+        }
         ref
             .read(profilesControllerProvider.notifier)
             .save(ProfileDraft(profile), pathId: path.id);
@@ -303,9 +390,33 @@ final subjectRoutes = [
     (context, ref, profile, paths) => JourneyView(
       profile: profile,
       path: paths.firstWhere(
-        (path) => path.id == profile.pathId,
-        orElse: () => paths.first,
+        (path) => path.id == profile.pathId && path.levels.isNotEmpty,
+        orElse: () => paths.firstWhere(
+          (p) => p.levels.isNotEmpty,
+          orElse: () => paths.first,
+        ),
       ),
+      onSimulate: (game, number) async {
+        final issue = await chooseRecovery(context);
+        if (issue == null || !context.mounted) return;
+        if (issue == RecoveryScenario.newer) {
+          if (number == 0) {
+            context.push('/map', extra: game);
+            return;
+          }
+          // The second device reached the example. Never rewind practice or a quiz.
+          final provider = lessonProvider(game, number);
+          final saved = ref.read(provider);
+          if (saved.stage == LessonStage.material && !saved.example) {
+            ref.read(provider.notifier).save(example: true);
+            ref.read(lessonVisitsProvider.notifier).open(game, number);
+          }
+        }
+        context.push(
+          '/recovery',
+          extra: (args: (game: game, number: number), issue: issue),
+        );
+      },
       onChangeFriend: () =>
           context.go('/companion', extra: ProfileDraft(profile)),
     ),

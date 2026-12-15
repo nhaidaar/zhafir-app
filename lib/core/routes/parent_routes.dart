@@ -19,6 +19,7 @@ import 'package:zhafir/features/parent/presentation/views/removal_complete_view.
 import 'package:zhafir/features/parent/presentation/views/sign_out_view.dart';
 import 'package:zhafir/features/quiz/domain/quiz_history.dart';
 import 'package:zhafir/features/quiz/presentation/view_models/quiz_controller.dart';
+import 'package:zhafir/features/recovery/presentation/views/recovery_view.dart';
 import 'package:zhafir/shared/models/child_profile.dart';
 
 import 'subject_routes.dart';
@@ -124,12 +125,19 @@ final parentRoutes = [
   ),
   _parentRoute(
     'sign-out',
-    (context, ref, access, profile) => SignOutView(
-      onConfirm: () {
-        ref.read(downloadsProvider.notifier).clear();
-        context.go('/');
-      },
-    ),
+    (context, ref, access, profile) =>
+        ref.watch(downloadsProvider).pending.isNotEmpty
+        ? RecoveryView.pending(
+            onSecondary: context.pop,
+            onPrimary: () =>
+                Navigator.of(context).popUntil(ModalRoute.withName('journey')),
+          )
+        : SignOutView(
+            onConfirm: () {
+              ref.read(downloadsProvider.notifier).clear();
+              context.go('/');
+            },
+          ),
   ),
   _parentRoute('child-progress', (context, ref, access, profile) {
     return forGrade(ref, profile, (paths) {

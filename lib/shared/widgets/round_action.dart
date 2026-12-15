@@ -11,10 +11,12 @@ class RoundAction extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onTap,
+    this.onLongPress,
   });
   final String icon;
   final String label;
   final VoidCallback onTap;
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
@@ -24,6 +26,7 @@ class RoundAction extends StatelessWidget {
     ),
     child: IconButton(
       onPressed: onTap,
+      onLongPress: onLongPress,
       tooltip: label,
       style: IconButton.styleFrom(
         fixedSize: const Size.square(AppLayout.target),

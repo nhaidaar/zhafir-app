@@ -7,11 +7,13 @@ import 'package:zhafir/shared/widgets/round_action.dart';
 import '../view_models/downloads_controller.dart';
 
 class ConnectivityButton extends ConsumerWidget {
-  const ConnectivityButton({super.key});
+  const ConnectivityButton({super.key, this.onLongPress});
+  final VoidCallback? onLongPress;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final offline = ref.watch(downloadsProvider).offline;
     return RoundAction(
+      onLongPress: onLongPress,
       icon: offline ? 'offline' : 'signal',
       label: offline
           ? 'Simulasikan internet kembali'
