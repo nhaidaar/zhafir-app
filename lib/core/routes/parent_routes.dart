@@ -1,14 +1,17 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:zhafir/features/downloads/presentation/view_models/downloads_controller.dart';
 import 'package:zhafir/features/lessons/presentation/view_models/lesson_controller.dart';
 import 'package:zhafir/features/onboarding/presentation/view_models/profiles_controller.dart';
 import 'package:zhafir/features/onboarding/presentation/view_models/profiles_state.dart';
 import 'package:zhafir/features/onboarding/presentation/views/nickname_view.dart';
 import 'package:zhafir/features/parent/presentation/views/change_grade_view.dart';
+import 'package:zhafir/features/parent/presentation/views/family_settings_view.dart';
 import 'package:zhafir/features/parent/presentation/views/parent_gate_view.dart';
 import 'package:zhafir/features/parent/presentation/views/parent_home_view.dart';
 import 'package:zhafir/features/parent/presentation/views/parent_progress_view.dart';
+import 'package:zhafir/features/parent/presentation/views/sign_out_view.dart';
 import 'package:zhafir/features/quiz/domain/quiz_history.dart';
 import 'package:zhafir/features/quiz/presentation/view_models/quiz_controller.dart';
 import 'package:zhafir/shared/models/child_profile.dart';
@@ -47,7 +50,23 @@ final parentRoutes = [
         }
       },
       onProgress: () => context.push('/child-progress', extra: access),
+      onSettings: () => context.push('/family-settings', extra: access),
       onGrade: () => context.push('/change-grade', extra: access),
+    ),
+  ),
+  _parentRoute(
+    'family-settings',
+    (context, ref, access, profile) => FamilySettingsView(
+      onSignOut: () => context.push('/sign-out', extra: access),
+    ),
+  ),
+  _parentRoute(
+    'sign-out',
+    (context, ref, access, profile) => SignOutView(
+      onConfirm: () {
+        ref.read(downloadsProvider.notifier).clear();
+        context.go('/');
+      },
     ),
   ),
   _parentRoute('child-progress', (context, ref, access, profile) {

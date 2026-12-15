@@ -11,18 +11,20 @@ class FamilyOption extends StatelessWidget {
     required this.description,
     required this.icon,
     required this.onTap,
+    this.value,
     this.color = AppColors.reward,
     this.background = AppColors.lavender,
   });
 
   final String title, description, icon;
   final VoidCallback onTap;
+  final bool? value;
   final Color color, background;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return ChoiceCard(
+    final card = ChoiceCard(
       onTap: onTap,
       padding: 16,
       child: Row(
@@ -48,9 +50,22 @@ class FamilyOption extends StatelessWidget {
               ],
             ),
           ),
-          AppIcon('next', color: color),
+          if (value == null)
+            AppIcon('next', color: color)
+          else
+            Switch(
+              value: value!,
+              onChanged: (_) => onTap(),
+              activeTrackColor: AppColors.success,
+              inactiveTrackColor: AppColors.textSecondary,
+              inactiveThumbColor: AppColors.surface,
+              trackOutlineColor: const WidgetStatePropertyAll(
+                Colors.transparent,
+              ),
+            ),
         ],
       ),
     );
+    return value == null ? card : MergeSemantics(child: card);
   }
 }

@@ -20,11 +20,12 @@ class ParentHomeView extends StatelessWidget {
     required this.onRename,
     required this.onGrade,
     required this.onProgress,
+    required this.onSettings,
   });
 
   final ChildProfile profile;
   final int xp;
-  final VoidCallback onRename, onGrade, onProgress;
+  final VoidCallback onRename, onGrade, onProgress, onSettings;
 
   @override
   Widget build(BuildContext context) => LearningScaffold(
@@ -66,6 +67,12 @@ class ParentHomeView extends StatelessWidget {
             color: AppColors.primary,
             background: AppColors.outlinePressed,
             onTap: () => context.go('/profiles', extra: true),
+          ),
+          FamilyOption(
+            title: 'Pengaturan keluarga',
+            description: 'Suara, gerakan, dan akun',
+            icon: 'settings',
+            onTap: onSettings,
           ),
         ],
       ),

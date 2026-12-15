@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -46,6 +47,11 @@ extension on WidgetTester {
     await tapLabel('Konfirmasi akses');
   }
 
+  Future<void> familySettings() async {
+    await enterParentArea();
+    await tapLabel('Pengaturan keluarga');
+  }
+
   Future<void> completeFirstLevel() async {
     for (final action in [
       'Lanjutkan',
@@ -73,6 +79,113 @@ extension on WidgetTester {
 
 void main() {
   setUpRouteTests();
+
+  testWidgets(
+    'sign-out clears downloads only after confirmation and keeps answers and progress',
+    (tester) async {
+      await tester.journey();
+      await tester.completeFirstLevel();
+      await tester.familySettings();
+      await tester.tapLabel('Keluar dari akun');
+      await tester.tapLabel('Kembali ke pengaturan');
+      await tester.tapLabel('Selesai');
+      await tester.tapLabel('Kembali belajar');
+      await tester.tapLabel('Level tersimpan');
+      expect(find.text('Kebun jeruk'), findsOneWidget);
+      await tester.backOne();
+
+      await tester.familySettings();
+      await tester.tapLabel('Keluar dari akun');
+      await tester.tapLabel('Simpan dan keluar');
+      expect(find.text('Mulai bersama'), findsOneWidget);
+      expect(
+        GoRouter.of(tester.element(find.text('Mulai bersama'))).canPop(),
+        isFalse,
+      );
+      for (final label in [
+        'Sudah punya akun',
+        'Lanjutkan masuk',
+        'Dara',
+        'Aku siap!',
+        'Simpan teman',
+        'Selesai',
+        'Perjalananku',
+      ]) {
+        await tester.tapLabel(label);
+      }
+      expect(find.text('Berbagi rata'), findsOneWidget);
+      await tester.tapLabel('Level tersimpan');
+      expect(find.text('Belum ada level tersimpan'), findsOneWidget);
+      await tester.backOne();
+      await tester.tapLabel('35 XP');
+      await tester.tapLabel('Riwayat kuis');
+      await tester.tapLabel('Kebun jeruk');
+      expect(find.text('Jawabanmu · 8 jeruk'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'family preferences control quiz sound and motion across visits',
+    (tester) async {
+      var sounds = 0;
+      final messenger = tester.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'SystemSound.play') sounds++;
+        return null;
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+      );
+      await tester.journey();
+      await tester.familySettings();
+      expect(
+        tester.widgetList<Switch>(find.byType(Switch)).map((s) => s.value),
+        [true, false],
+      );
+      await tester.tapLabel('Efek suara');
+      await tester.tapLabel('Kurangi gerakan');
+      await tester.tapLabel('Selesai');
+      await tester.tapLabel('Kembali belajar');
+      expect(
+        MediaQuery.disableAnimationsOf(
+          tester.element(find.text('Perjalananku')),
+        ),
+        isTrue,
+      );
+      await tester.completeFirstLevel();
+      expect(sounds, 0);
+      await tester.familySettings();
+      expect(
+        tester.widgetList<Switch>(find.byType(Switch)).map((s) => s.value),
+        [false, true],
+      );
+      await tester.tapLabel('Efek suara');
+      await tester.tapLabel('Kurangi gerakan');
+      await tester.backOne();
+      await tester.backOne();
+      expect(
+        MediaQuery.disableAnimationsOf(
+          tester.element(find.text('Perjalananku')),
+        ),
+        isFalse,
+      );
+      for (final label in [
+        'Level tersimpan',
+        'Kebun jeruk',
+        'Main lagi',
+        'Mulai kuis',
+        '8 jeruk',
+        'Lihat hasil',
+      ]) {
+        await tester.tapLabel(label);
+      }
+      expect(sounds, 1);
+      await tester.tapLabel('Kembali ke level tersimpan');
+      await tester.tapLabel('Kebun jeruk');
+      expect(sounds, 1);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
 
   testWidgets(
     'parent progress shows the last opened level and keeps grade records separate',
