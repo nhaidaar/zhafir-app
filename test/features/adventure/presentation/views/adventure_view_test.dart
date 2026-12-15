@@ -34,6 +34,33 @@ void main() {
     ),
   );
 
+  testWidgets(
+    'compact map keeps the current level reachable before switching to large text',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.padding = const FakeViewPadding(top: 32, bottom: 20);
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpWidget(app(3));
+      await tester.pumpAndSettle();
+      final level = find.bySemanticsLabel(RegExp(r'^Level 3,'));
+      expect(level.hitTestable(), findsOneWidget);
+      expect(
+        tester.getSemantics(level),
+        isSemantics(isButton: true, hasTapAction: true),
+      );
+      expect(find.text('Lanjutkan').hitTestable(), findsOneWidget);
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      await tester.pumpAndSettle();
+      expect(find.text('Daftar level'), findsOneWidget);
+      final title = find.text(adventure.path.levels[2].title);
+      await tester.ensureVisible(title);
+      await tester.pumpAndSettle();
+      expect(title.hitTestable(), findsOneWidget);
+    },
+  );
+
   testWidgets('map and list keep the same pinned controls under the notch', (
     tester,
   ) async {

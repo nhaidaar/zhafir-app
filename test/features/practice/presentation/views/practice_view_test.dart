@@ -175,6 +175,7 @@ void main() {
     expect(tester.getSize(find.text('Teman 1')).height, lessThan(60));
     await tester.choose('Bagikan ke 4 teman');
     expect(find.text('Sisa 4 jeruk'), findsOneWidget);
+    expect(find.bySemanticsLabel('Teman 1, 1 jeruk'), findsOneWidget);
     await tester.pumpWidget(app());
     await tester.pumpAndSettle();
     await tester.pumpWidget(app(number: 2));

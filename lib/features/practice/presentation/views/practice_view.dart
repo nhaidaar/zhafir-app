@@ -173,23 +173,24 @@ class PracticeView extends ConsumerWidget {
                 children: [
                   for (int i = 1; i <= lesson.groups; i++)
                     Expanded(
-                      child: Semantics(
-                        label: 'Keranjang $i',
+                      child: ChoiceCard(
+                        padding: 4,
                         selected: state.counted.contains(i),
-                        child: ChoiceCard(
-                          padding: 4,
-                          selected: state.counted.contains(i),
-                          onTap: () => save(counted: {...state.counted, i}),
-                          child: Column(
-                            spacing: 6,
-                            children: [
-                              AspectRatio(
-                                aspectRatio: 1,
-                                child: IllustrationAsset(lesson.artwork.first),
-                              ),
-                              Text('$i', style: text.labelLarge),
-                            ],
-                          ),
+                        onTap: () => save(counted: {...state.counted, i}),
+                        child: Column(
+                          spacing: 6,
+                          children: [
+                            AspectRatio(
+                              aspectRatio: 1,
+                              child: IllustrationAsset(lesson.artwork.first),
+                            ),
+                            Text(
+                              '$i',
+                              semanticsLabel:
+                                  'Keranjang $i, ${lesson.perGroup} jeruk',
+                              style: text.labelLarge,
+                            ),
+                          ],
                         ),
                       ),
                     ),
