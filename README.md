@@ -9,9 +9,9 @@ The default build connects [Selamat datang](https://www.figma.com/design/Z1qNlKU
 In the separate `zhafir-api` checkout, use Node 24 and run the following commands. Keep the generated `.dev.vars` and local D1 database private.
 
 ```sh
-npm ci
-npm run db:setup
-npm run dev
+bun install --frozen-lockfile
+bun run db:setup
+bun run dev
 ```
 
 In this Flutter checkout, [run the app](#run) with `flutter run`. Debug builds use `http://127.0.0.1:8787` on the iOS simulator and `http://10.0.2.2:8787` on the Android emulator. To choose another origin, pass `--dart-define=ZHAFIR_API_URL=https://your-api.example`. Use an origin without a path or credentials. Profile and release builds require an explicit HTTPS origin for connected mode.
@@ -175,7 +175,7 @@ To test [Dio against the local Worker](test/features/family/data/local_worker.da
 ```sh
 log=$(mktemp)
 echo "$log"
-NO_COLOR=1 npm run dev > "$log" 2>&1
+NO_COLOR=1 bun run dev > "$log" 2>&1
 ```
 
 In the Flutter checkout, use the printed path to run `ZHAFIR_TEST_LOG=/path/to/log flutter test test/features/family/data/local_worker.dart`. The test creates a synthetic family, checks two sessions, submissions and restored scores, then removes the family. Stop the Worker and remove its temporary log afterward. The normal test suite runs without a Worker.
