@@ -34,7 +34,7 @@ On **Perjalananku**, tap the child's name or avatar to switch between existing p
 
 | Confirmed action | Effect during this session |
 | --- | --- |
-| **Keluar dari akun** | Clears all downloaded levels. Choose **Sudah punya akun** to return to the same profiles, answers and progress. Download a level again to resume a paused quiz. |
+| **Keluar dari akun** | Waits for any pending progress to sync, then clears all downloaded levels on confirmation. Choose **Sudah punya akun** to return to the same profiles, answers and progress. Download a level again to resume a paused quiz. |
 | **Izin data anak** → **Tarik izin dan hapus profil** | Removes that child's profile, downloads, unfinished work, quiz history and rewards across all grades. Siblings keep their data. |
 | **Hapus akun** | Removes all profiles and their data and resets family preferences. Signing in again shows an empty profile picker. |
 
@@ -54,6 +54,18 @@ The [question banks](assets/data/quizzes.json) cover all 33 distinct [level IDs]
 
 - Open **Level tersimpan** from subject selection or **Perjalananku** to revisit prepared levels. Each child and grade has a simulated 10 MB allowance. Two 4 MB levels fit. Try a third path to see **Ruang unduhan**, then choose **Kelola unduhan**, remove a level and retry. Removing a download preserves lesson progress.
 - In debug builds, tap the signal icon on **Perjalananku** or **Persiapan** to simulate losing internet. A new download waits while saved levels remain available. Tap the icon again to simulate reconnecting and resume preparation. The connection, storage and sync indicators are simulated in memory.
+
+## Try recovery states
+
+On **Perjalananku** in a debug build, **long-press the signal icon** to open **Simulasi pemulihan**. A short tap still toggles connectivity.
+
+- **Peta kosong** and **Materi tidak tersedia** let a child switch subjects or return home. These screens also handle a catalog path with no levels and a missing quiz bank.
+- **Versi belum mendukung** offers the parent handoff. **Akses orang tua berakhir** requires fresh confirmation before opening family controls.
+- **Kemajuan di perangkat lain** simulates another device reaching the example in the current level. It keeps later practice and quiz work intact and uses the usual download flow if needed.
+
+To try **Simpan kemajuan dulu**, open a prepared level offline, make progress, then try signing out through family settings. Switching profiles or removing a download keeps the pending work. Tap the signal icon on **Perjalananku** to reconnect. Sign-out becomes available after the two-second simulated sync completes. Being offline by itself allows sign-out.
+
+All simulations are local to the current session. The app makes no cross-device or authentication requests.
 
 ## Run
 
@@ -89,6 +101,7 @@ Features own their presentation, business rules and data access. Onboarding curr
 | [Practice](lib/features/practice/) | Counting, answer choices, feedback and retries |
 | [Quiz](lib/features/quiz/) | Offline question banks, activities, timers, review, stars and XP |
 | [Progress](lib/features/progress/) | Subject maps, badge milestones and completed quiz history |
+| [Recovery](lib/features/recovery/) | Empty maps, unavailable content, parent access and sync notices |
 | [Parent area](lib/features/parent/) | Parent handoff, child progress and grade, family settings, sign-out and data removal |
 | [Onboarding widgets](lib/features/onboarding/presentation/widgets/) | Welcome illustration and avatar cards |
 
