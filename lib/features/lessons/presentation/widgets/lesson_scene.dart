@@ -191,12 +191,12 @@ class OrangeSharing extends StatelessWidget {
                               rounds == 2
                                   ? 'subjects/keranjang'
                                   : 'subjects/keranjang-$rounds',
-                              label: '$rounds jeruk',
                             ),
                           ),
                         ),
                         Text(
                           'Teman $i',
+                          semanticsLabel: 'Teman $i, $rounds jeruk',
                           textAlign: TextAlign.center,
                           style: text.labelMedium,
                         ),

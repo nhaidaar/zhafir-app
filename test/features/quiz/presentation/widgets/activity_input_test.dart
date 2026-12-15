@@ -110,6 +110,16 @@ void main() {
       await tester.tap(target);
       await tester.pumpAndSettle();
     }
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Gambar 2')),
+      isSemantics(
+        label: 'Gambar 2',
+        isButton: true,
+        isSelected: true,
+        hasTapAction: true,
+      ),
+    );
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     expect(draft, ['2']);
     expect(find.text('Terpilih 1'), findsOneWidget);
   });

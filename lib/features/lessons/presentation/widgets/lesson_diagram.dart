@@ -47,7 +47,7 @@ class LessonDiagram extends StatelessWidget {
         ? List.filled(count, lesson.artwork.first)
         : lesson.artwork;
     final text = Theme.of(context).textTheme;
-    return Container(
+    final diagram = Container(
       alignment: Alignment.center,
       constraints: BoxConstraints(
         minHeight: context.shortScreen
@@ -136,6 +136,12 @@ class LessonDiagram extends StatelessWidget {
           ],
         ],
       ),
+    );
+    if (count == 0) return diagram;
+    return Semantics(
+      image: true,
+      label: '$count keranjang, masing-masing berisi ${lesson.perGroup} jeruk',
+      child: diagram,
     );
   }
 }
