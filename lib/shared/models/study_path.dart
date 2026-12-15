@@ -46,6 +46,9 @@ typedef StudyPath = ({
 
 typedef LevelKey = ({Object child, int grade, String path, String level});
 
+typedef LevelScore = ({int xp, int stars});
+typedef LevelScores = Map<LevelKey, LevelScore>;
+
 LevelKey levelKey(Adventure game, int number) => (
   child: game.child.id,
   grade: game.child.grade,

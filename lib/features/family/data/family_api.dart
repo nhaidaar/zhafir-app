@@ -1,0 +1,248 @@
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:zhafir/shared/models/child_profile.dart';
+import 'package:zhafir/shared/models/study_path.dart';
+
+import '../domain/family_repository.dart';
+
+typedef _Json = Map<String, dynamic>;
+
+class FamilySession {
+  const FamilySession(this.parentId, this.token, this.expiresAt);
+  final String parentId;
+  final String token;
+  final DateTime expiresAt;
+}
+
+class FamilyApi {
+  FamilyApi(String origin)
+    : _dio = Dio(
+        BaseOptions(
+          baseUrl: _origin(origin),
+          connectTimeout: const Duration(seconds: 5),
+          receiveTimeout: const Duration(seconds: 10),
+          sendTimeout: const Duration(seconds: 10),
+          followRedirects: false,
+        ),
+      );
+
+  static final _id = RegExp(r'^[a-zA-Z0-9_-]{1,64}$');
+
+  static String _origin(String value) {
+    final uri = Uri.tryParse(value);
+    if (uri == null ||
+        uri.host.isEmpty ||
+        uri.userInfo.isNotEmpty ||
+        uri.hasQuery ||
+        uri.hasFragment ||
+        (uri.path.isNotEmpty && uri.path != '/')) {
+      throw ArgumentError('Expected a server origin');
+    }
+    final local =
+        kDebugMode &&
+        uri.scheme == 'http' &&
+        const {'localhost', '127.0.0.1', '10.0.2.2', '::1'}.contains(uri.host);
+    if (uri.scheme != 'https' && !local) throw ArgumentError('HTTPS required');
+    return uri.origin;
+  }
+
+  final Dio _dio;
+  String get origin => _dio.options.baseUrl;
+  void close() => _dio.close(force: true);
+
+  Future<_Json> _request(
+    String path, {
+    String? token,
+    _Json? body,
+    String? method,
+  }) async {
+    try {
+      final response = await _dio.request<Object?>(
+        path,
+        data: body,
+        options: Options(
+          method: method ?? (body == null ? 'GET' : 'POST'),
+          headers: {if (token != null) 'Authorization': 'Bearer $token'},
+        ),
+      );
+      if (response.statusCode == 204) return const {};
+      if (response.data case final _Json data) return data;
+      throw FamilyError.invalidData;
+    } on DioException catch (error) {
+      throw switch (error.response?.statusCode) {
+        401 => token == null ? FamilyError.invalidCode : FamilyError.expired,
+        403 => FamilyError.forbidden,
+        404 => FamilyError.missing,
+        429 => FamilyError.limited,
+        400 => FamilyError.invalidData,
+        null
+            when const {
+              DioExceptionType.connectionError,
+              DioExceptionType.connectionTimeout,
+              DioExceptionType.receiveTimeout,
+              DioExceptionType.sendTimeout,
+            }.contains(error.type) =>
+          FamilyError.offline,
+        _ => FamilyError.unavailable,
+      };
+    }
+  }
+
+  Future<void> requestCode(String email) async {
+    await _request('/auth/code', body: {'email': email});
+  }
+
+  Future<FamilySession> signIn(String email, String code) async {
+    final data = await _request(
+      '/auth/sign-in',
+      body: {'email': email, 'code': code},
+    );
+    final token = data['token'];
+    if (token is! String || token.isEmpty) throw FamilyError.invalidData;
+    return session(token);
+  }
+
+  Future<FamilySession> session(String token) async {
+    final data = await _request('/auth/session', token: token);
+    if (data case {
+      'parentId': final String id,
+      'expiresAt': final String expiry,
+    }) {
+      final time = DateTime.tryParse(expiry);
+      if (id.isNotEmpty && time != null) return FamilySession(id, token, time);
+    }
+    throw FamilyError.invalidData;
+  }
+
+  Future<Family> family(String token) async {
+    final data = await _request('/family', token: token);
+    if (data case {'pinSet': final bool pinSet, 'children': final List rows}) {
+      final children = <ChildProfile>[];
+      final ids = <String>{};
+      for (final row in rows) {
+        if (row case {
+          'id': final String id,
+          'name': final String name,
+          'avatar': final String avatar,
+          'companion': final String companion,
+          'grade': final int grade,
+        }) {
+          final picture = Avatar.values.asNameMap()[avatar];
+          final friend = Companion.values.asNameMap()[companion];
+          if (_id.hasMatch(id) &&
+              ids.add(id) &&
+              name.isNotEmpty &&
+              grade >= 1 &&
+              grade <= 6 &&
+              picture != null &&
+              friend != null) {
+            children.add(ChildProfile(name, picture, grade, friend, null, id));
+            continue;
+          }
+        }
+        throw FamilyError.invalidData;
+      }
+      final progress = await Future.wait([
+        for (final id in ids) _progress(token, id),
+      ]);
+      return (
+        pinSet: pinSet,
+        children: children,
+        scores: {for (final levels in progress) ...levels},
+      );
+    }
+    throw FamilyError.invalidData;
+  }
+
+  Future<LevelScores> _progress(String token, String child) async {
+    final result = await _request(
+      '/family/children/$child/progress',
+      token: token,
+    );
+    final levels = result['levels'];
+    if (levels is! List) throw FamilyError.invalidData;
+    final scores = <LevelKey, LevelScore>{};
+    for (final row in levels) {
+      if (row
+          case {
+            'grade': final int grade,
+            'pathId': final String path,
+            'levelId': final String level,
+            'bestXp': final int xp,
+            'bestStars': final int stars,
+          }
+          when grade >= 1 &&
+              grade <= 6 &&
+              _id.hasMatch(path) &&
+              _id.hasMatch(level) &&
+              xp >= 0 &&
+              stars >= 1 &&
+              stars <= 3) {
+        final key = (child: child, grade: grade, path: path, level: level);
+        if (scores.containsKey(key)) throw FamilyError.invalidData;
+        scores[key] = (xp: xp, stars: stars);
+      } else {
+        throw FamilyError.invalidData;
+      }
+    }
+    return scores;
+  }
+
+  Future<void> setPin(String token, String pin, {String? code}) =>
+      _request('/family/pin', token: token, body: {'pin': pin, 'code': ?code});
+  Future<void> verifyPin(String token, String pin) =>
+      _request('/family/pin/verify', token: token, body: {'pin': pin});
+  Future<void> confirmationCode(String token) =>
+      _request('/auth/confirmation-code', token: token, body: {});
+  Future<void> signOut(String token) =>
+      _request('/auth/sign-out', token: token, body: {});
+
+  Future<String> add(String token, ChildProfile child, String pin) async {
+    final data = await _request(
+      '/family/children',
+      token: token,
+      body: {
+        'consent': true,
+        'pin': pin,
+        'name': child.name,
+        'grade': child.grade,
+        'avatar': child.avatar.name,
+        'companion': child.companion.name,
+      },
+    );
+    final id = data['id'];
+    if (id is String && _id.hasMatch(id)) return id;
+    throw FamilyError.invalidData;
+  }
+
+  Future<void> edit(
+    String token,
+    String id,
+    String pin, {
+    String? name,
+    int? grade,
+    Avatar? avatar,
+    Companion? companion,
+  }) => _request(
+    '/family/children/${Uri.encodeComponent(id)}',
+    method: 'PATCH',
+    token: token,
+    body: {
+      'pin': pin,
+      'name': ?name,
+      'grade': ?grade,
+      if (avatar != null) 'avatar': avatar.name,
+      if (companion != null) 'companion': companion.name,
+    },
+  );
+  Future<void> withdraw(String token, String id, String code) => _request(
+    '/family/children/${Uri.encodeComponent(id)}/withdraw-consent',
+    token: token,
+    body: {'confirm': true, 'code': code},
+  );
+  Future<void> deleteAccount(String token, String code) => _request(
+    '/family/delete',
+    token: token,
+    body: {'confirm': true, 'code': code},
+  );
+}
