@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zhafir/core/theme/app_colors.dart';
 import 'package:zhafir/core/theme/app_layout.dart';
+import 'package:zhafir/features/progress/domain/achievements.dart';
 import 'package:zhafir/shared/models/study_path.dart';
 import 'package:zhafir/shared/widgets/app_badge.dart';
 import 'package:zhafir/shared/widgets/heading.dart';
@@ -12,6 +13,7 @@ import 'package:zhafir/shared/widgets/meadow_illustration.dart';
 import 'package:zhafir/shared/widgets/primary_action.dart';
 
 import '../../domain/quiz.dart';
+import '../../domain/quiz_history.dart';
 import '../view_models/quiz_controller.dart';
 import '../view_models/quiz_state.dart';
 import '../widgets/quiz_question.dart';
@@ -37,12 +39,10 @@ class QuizView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final key = levelKey(game, number);
     final provider = quizControllerProvider(key);
-    final history = ref.watch(
-      quizResultsControllerProvider.select(
-        (records) => records[key] ?? const [],
-      ),
-    );
+    final records = ref.watch(quizResultsControllerProvider);
+    final history = records.forLevel(key);
     final state = ref.watch(provider);
+    final reviewOnEntry = ref.watch(quizReviewOnEntryProvider(key));
     final controller = ref.read(provider.notifier);
     final level = game.path.levels[number - 1];
     final friend = 'characters/${game.child.companion.name}';
@@ -193,7 +193,7 @@ class QuizView extends ConsumerWidget {
                 paused ? 'Lanjutkan kuis' : 'Mulai kuis',
                 onTap: paused
                     ? controller.resume
-                    : () => controller.start(quiz, level.xp),
+                    : () => controller.start(quiz, game.path, number),
               ),
               if (paused)
                 OutlinedButton(
@@ -250,10 +250,16 @@ class QuizView extends ConsumerWidget {
         ],
       );
     } else if (state.phase == QuizPhase.review) {
+      final recap = state.attempt == reviewOnEntry;
       screen = QuizResultsView(
         attempt: state.attempt,
+        recap: recap,
+        badges: recap
+            ? 0
+            : Achievements(records.forChild(game.child.id))
+                  .earnedOn(state.attempt),
         history: history,
-        friend: friend,
+        game: game,
         number: number,
         exitLabel: exitLabel,
         onExit: onExit,

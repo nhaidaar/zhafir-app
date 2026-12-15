@@ -452,6 +452,49 @@ void main() {
     },
   );
 
+  testWidgets('the XP button opens grade maps before the first quiz', (
+    tester,
+  ) async {
+    await tester.launch();
+    for (final action in [
+      'Sudah punya akun',
+      'Lanjutkan masuk',
+      'Dara',
+      'Aku siap!',
+      'Simpan teman',
+      'Selesai',
+      'Matematika',
+      '0 XP',
+    ]) {
+      await tester.tapLabel(action);
+    }
+    expect(find.text('Kemajuanku'), findsOneWidget);
+    expect(find.text('Selesaikan satu level.'), findsOneWidget);
+    expect(find.text('0 dari 2 level  ·  0 XP'), findsNWidgets(5));
+    expect(find.text('IPAS · Alam'), findsOneWidget);
+    await tester.tapLabel('Lencanaku');
+    expect(find.text('0 dari 6 lencana'), findsOneWidget);
+    expect(find.text('0 dari 50 XP'), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(
+        'Langkah pertama. Belum didapat. Selesaikan satu level.',
+      ),
+      findsOneWidget,
+    );
+    await tester.backOne();
+    await tester.tapLabel('Riwayat kuis');
+    expect(find.text('Belum ada kuis yang selesai'), findsOneWidget);
+    await tester.tapLabel('Pilih pelajaran');
+    expect(find.text('Kemajuanku'), findsOneWidget);
+    await tester.tapLabel('IPAS · Sejarah');
+    expect(find.text('Foto kampung'), findsNWidgets(2));
+    await tester.tap(find.byTooltip('Kemajuanku'));
+    await tester.pumpAndSettle();
+    expect(find.text('Kemajuanku'), findsOneWidget);
+    await tester.backOne();
+    expect(find.text('Perjalananku'), findsOneWidget);
+  });
+
   testWidgets('back and family controls stay pinned above scrolling content', (
     tester,
   ) async {
@@ -665,14 +708,28 @@ void main() {
         'Mulai kuis',
         '8 jeruk',
         'Lihat hasil',
-        'Kembali ke peta',
       ]) {
         await tester.tapLabel(action);
       }
+      expect(find.text('2 lencana baru!'), findsOneWidget);
+      await tester.tapLabel('Kembali ke peta');
       expect(find.text('Level 2 dari 2'), findsOneWidget);
       await tester.backOne();
       expect(find.text('35 XP'), findsOneWidget);
       expect(find.text('Level 2  ·  Materi'), findsOneWidget);
+      await tester.tapLabel('Level tersimpan');
+      await tester.tapLabel('Kebun jeruk');
+      expect(find.textContaining('lencana baru'), findsNothing);
+      expect(find.text('Level 2 terbuka!'), findsNothing);
+      expect(find.text('+35 XP'), findsNothing);
+      expect(find.text('35 XP'), findsOneWidget);
+      expect(find.text('Hasil terakhir'), findsOneWidget);
+      await tester.tapLabel('Lihat pembahasan');
+      expect(find.text('Jawabanmu · 8 jeruk'), findsOneWidget);
+      await tester.tapLabel('Kembali ke hasil');
+      await tester.tapLabel('Kembali ke level tersimpan');
+      await tester.backOne();
+      expect(find.text('35 XP'), findsOneWidget);
       for (final action in [
         'Lanjutkan',
         'Lanjutkan',
@@ -694,12 +751,52 @@ void main() {
       await tester.tapLabel('Salah');
       await tester.tapLabel('Kirim jawaban');
       expect(find.text('+7 XP'), findsOneWidget);
+      expect(find.text('Peta selesai!'), findsOneWidget);
+      expect(find.text('Berbagi rata'), findsOneWidget);
+      expect(find.text('Level 3 terbuka!'), findsNothing);
+      await tester.backOne();
+      await tester.tapLabel('Lihat hasil');
+      await tester.tapLabel('Lanjut belajar');
+      expect(find.text('Hasil terakhir'), findsOneWidget);
+      expect(find.text('7 XP'), findsOneWidget);
+      expect(find.text('Peta selesai!'), findsNothing);
+      expect(find.textContaining('lencana baru'), findsNothing);
       await tester.tapLabel('Kembali ke peta');
       expect(find.text('Semua level selesai!'), findsOneWidget);
       await tester.tap(find.byTooltip('Daftar level'));
       await tester.pumpAndSettle();
       expect(find.text('42 / 50 XP'), findsOneWidget);
       expect(find.text('Selesai'), findsNWidgets(2));
+      await tester.backOne();
+      expect(find.text('42 XP'), findsOneWidget);
+      await tester.tapLabel('42 XP');
+      expect(find.text('2 dari 10 level selesai'), findsOneWidget);
+      expect(find.text('2 dari 2 level  ·  42 XP'), findsOneWidget);
+      expect(find.text('0 dari 2 level  ·  0 XP'), findsNWidgets(4));
+      await tester.tapLabel('Lencanaku');
+      expect(find.text('3 dari 6 lencana'), findsOneWidget);
+      expect(find.text('42 dari 50 XP'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(
+          'Penjelajah. Sudah didapat. Selesaikan satu peta.',
+        ),
+        findsOneWidget,
+      );
+      await tester.backOne();
+      await tester.tapLabel('Riwayat kuis');
+      final last = find.text('Berbagi rata');
+      final first = find.text('Kebun jeruk');
+      expect(tester.getTopLeft(last).dy, lessThan(tester.getTopLeft(first).dy));
+      expect(find.text('+7 XP'), findsOneWidget);
+      expect(find.text('+35 XP'), findsOneWidget);
+      await tester.tapLabel('Berbagi rata');
+      expect(find.text('Dijawab setelah waktu habis.'), findsOneWidget);
+      expect(find.text('Jawabanmu · 3'), findsOneWidget);
+      await tester.tapLabel('Kembali ke riwayat');
+      await tester.tapLabel('Kebun jeruk');
+      expect(find.text('Jawabanmu · 8 jeruk'), findsOneWidget);
+      expect(find.text('Dijawab setelah waktu habis.'), findsNothing);
+      await tester.backOne();
       await tester.backOne();
       expect(find.text('42 XP'), findsOneWidget);
     },

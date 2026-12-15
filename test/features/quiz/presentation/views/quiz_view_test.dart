@@ -10,6 +10,7 @@ import 'package:zhafir/features/quiz/presentation/views/quiz_view.dart';
 import 'package:zhafir/features/subjects/data/subject_catalog.dart';
 import 'package:zhafir/shared/models/child_profile.dart';
 import 'package:zhafir/shared/models/study_path.dart';
+import 'package:zhafir/shared/widgets/illustration_asset.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -211,7 +212,10 @@ void main() {
       await tester.pick('8 jeruk');
       await tester.pick('Lihat hasil');
       expect(find.text('Level 1 selesai!'), findsOneWidget);
+      expect(find.text('Kebun jeruk'), findsOneWidget);
+      expect(find.text('Level 2 terbuka!'), findsOneWidget);
       expect(find.text('+35 XP'), findsOneWidget);
+      expect(find.text('1 lencana baru!'), findsOneWidget);
       expect(find.bySemanticsLabel('1 dari 3 bintang'), findsOneWidget);
       await tester.pick('Main lagi');
       await tester.pick('Mulai kuis');
@@ -220,6 +224,54 @@ void main() {
       expect(find.text('+0 XP'), findsOneWidget);
       expect(find.bySemanticsLabel('3 dari 3 bintang'), findsOneWidget);
       expect(find.text('Rekor baru!'), findsOneWidget);
+      expect(find.text('Level 2 terbuka!'), findsNothing);
+      expect(find.text('1 lencana baru!'), findsOneWidget);
+      await tester.pick('Main lagi');
+      await tester.pick('Mulai kuis');
+      await tester.pick('8 jeruk');
+      await tester.pick('Lihat hasil');
+      expect(find.textContaining('lencana baru'), findsNothing);
+      expect(find.text('+0 XP'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'switching back to a child shows a still recap until they finish a new attempt',
+    (tester) async {
+      tester.sizeFor(const Size(390, 844));
+      await tester.pumpWidget(app(count: 1));
+      await tester.pumpAndSettle();
+      await tester.pick('Mulai kuis');
+      await tester.pick('6 jeruk');
+      await tester.pick('Lihat hasil');
+      await tester.pick('Coba lagi');
+      await tester.pick('8 jeruk');
+      await tester.pick('Lihat hasil');
+      expect(find.text('1 lencana baru!'), findsOneWidget);
+
+      await tester.pumpWidget(
+        app(child: ChildProfile('Bima', Avatar.bird, 3), count: 1),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Siap ikut kuis?'), findsOneWidget);
+      await tester.pumpWidget(app(count: 1));
+      await tester.pumpAndSettle();
+      expect(find.text('Hasil terakhir'), findsOneWidget);
+      expect(find.textContaining('lencana baru'), findsNothing);
+      expect(find.bySemanticsLabel('1 dari 3 bintang'), findsOneWidget);
+      final art = tester
+          .widgetList<IllustrationAsset>(find.byType(IllustrationAsset))
+          .map((asset) => asset.asset);
+      expect(art, contains('characters/beru-ready'));
+      expect(art, isNot(contains('objects/sunbeams')));
+
+      await tester.pick('Main lagi');
+      await tester.pick('Mulai kuis');
+      await tester.pick('8 jeruk');
+      await tester.pick('Lihat hasil');
+      expect(find.text('Rekor baru!'), findsOneWidget);
+      expect(find.text('1 lencana baru!'), findsOneWidget);
+      expect(find.text('+0 XP'), findsOneWidget);
     },
   );
 
@@ -246,6 +298,10 @@ void main() {
           await tester.pick('Lihat hasil');
         }
         expect(find.text('+$earned XP'), findsOneWidget);
+        if (earned == 0) {
+          expect(find.text('Makin lancar!'), findsOneWidget);
+          expect(find.text('Level 2 terbuka!'), findsNothing);
+        }
         await tester.pick('Main lagi');
       }
     },
@@ -361,8 +417,74 @@ void main() {
       );
       await tester.pick('Kirim jawaban');
       expect(find.text('+35 XP'), findsOneWidget);
+      final stars = find.bySemanticsLabel('3 dari 3 bintang');
+      expect(tester.getRect(stars).right, lessThan(540));
+      expect(tester.getRect(find.text('Kebun jeruk')).left, greaterThan(540));
+      expect(find.text('Kembali ke peta').hitTestable(), findsOneWidget);
     },
   );
+  testWidgets(
+    'Beru and the selected companion celebrate as the medal settles',
+    (tester) async {
+      tester.sizeFor(const Size(390, 844));
+      await tester.pumpWidget(
+        app(
+          child: ChildProfile('Ayu', Avatar.bird, 3, Companion.bilu),
+          count: 1,
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.pick('Mulai kuis');
+      await tester.pick('8 jeruk');
+      await tester.tap(find.text('Lihat hasil'));
+      await tester.pump();
+      Finder art(String asset) => find.byWidgetPredicate(
+        (widget) => widget is IllustrationAsset && widget.asset == asset,
+      );
+      expect(art('characters/beru-cheer'), findsOneWidget);
+      expect(art('characters/bilu-cheer'), findsOneWidget);
+      final medal = art('objects/medal').first;
+      final initial = tester.getRect(medal);
+      await tester.pump(const Duration(milliseconds: 400));
+      final settled = tester.getRect(medal);
+      expect(settled.width, greaterThan(initial.width));
+      await tester.pump(const Duration(seconds: 1));
+      expect(tester.getRect(medal), settled);
+    },
+  );
+
+  testWidgets('reduced motion keeps the medal and both companions still', (
+    tester,
+  ) async {
+    tester.sizeFor(const Size(390, 844));
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await tester.pumpWidget(
+      app(
+        child: ChildProfile('Dara', Avatar.bird, 3, Companion.luna),
+        count: 1,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.pick('Mulai kuis');
+    await tester.pick('8 jeruk');
+    await tester.pick('Lihat hasil');
+    final art = tester
+        .widgetList<IllustrationAsset>(find.byType(IllustrationAsset))
+        .map((asset) => asset.asset);
+    expect(
+      art,
+      containsAll([
+        'characters/beru-ready',
+        'characters/luna-ready',
+        'objects/medal',
+      ]),
+    );
+    expect(art, isNot(contains('objects/sunbeams')));
+    expect(find.text('2 lencana baru!'), findsOneWidget);
+    expect(find.text('Kembali ke peta').hitTestable(), findsOneWidget);
+  });
   testWidgets(
     'a renamed child keeps earned XP while a sibling starts a separate record',
     (tester) async {

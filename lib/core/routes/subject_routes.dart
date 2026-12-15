@@ -12,9 +12,13 @@ import 'package:zhafir/features/lessons/presentation/views/lesson_view.dart';
 import 'package:zhafir/features/onboarding/presentation/view_models/profiles_controller.dart';
 import 'package:zhafir/features/onboarding/presentation/view_models/profiles_state.dart';
 import 'package:zhafir/features/practice/presentation/views/practice_view.dart';
+import 'package:zhafir/features/progress/domain/achievements.dart';
+import 'package:zhafir/features/progress/presentation/views/badges_view.dart';
+import 'package:zhafir/features/progress/presentation/views/progress_view.dart';
+import 'package:zhafir/features/progress/presentation/views/quiz_history_view.dart';
 import 'package:zhafir/features/quiz/data/quiz_catalog.dart';
+import 'package:zhafir/features/quiz/domain/quiz_history.dart';
 import 'package:zhafir/features/quiz/presentation/view_models/quiz_controller.dart';
-import 'package:zhafir/features/quiz/presentation/view_models/quiz_state.dart';
 import 'package:zhafir/features/quiz/presentation/views/quiz_view.dart';
 import 'package:zhafir/features/subjects/data/subject_catalog.dart';
 import 'package:zhafir/features/subjects/presentation/views/journey_view.dart';
@@ -50,7 +54,78 @@ String? _validateLevel(BuildContext context, GoRouterState state) {
   return number <= results.pathProgress(game).completed + 1 ? null : '/';
 }
 
+Widget _forGrade(
+  WidgetRef ref,
+  ChildProfile profile,
+  Widget Function(List<StudyPath>) build,
+) {
+  final catalog = ref.watch(subjectCatalogProvider);
+  final paths = catalog.asData?.value
+      .where((path) => path.grades.contains(profile.grade))
+      .toList();
+  if (paths == null || paths.isEmpty) {
+    return LearningScaffold(
+      label: 'Kelas ${profile.grade}',
+      sections: [
+        if (catalog.isLoading)
+          const Center(child: CircularProgressIndicator())
+        else ...[
+          const Text('Pelajaran belum tersedia.', textAlign: TextAlign.center),
+          PrimaryAction(
+            'Coba lagi',
+            onTap: () => ref.invalidate(subjectCatalogProvider),
+          ),
+        ],
+      ],
+    );
+  }
+
+  return build(paths);
+}
+
 final subjectRoutes = [
+  GoRoute(
+    path: 'badges',
+    redirect: (_, s) => s.extra is ChildProfile ? null : '/',
+    builder: (_, s) => Consumer(
+      builder: (context, ref, _) => BadgesView(
+        achievements: Achievements(
+          ref
+              .watch(quizResultsControllerProvider)
+              .forChild((s.extra as ChildProfile).id),
+        ),
+      ),
+    ),
+  ),
+  GoRoute(
+    path: 'history',
+    redirect: (_, s) => s.extra is ChildProfile ? null : '/',
+    builder: (_, s) => Consumer(
+      builder: (context, ref, _) => QuizHistoryView(
+        history: ref
+            .watch(quizResultsControllerProvider)
+            .forChild((s.extra as ChildProfile).id),
+      ),
+    ),
+  ),
+  GoRoute(
+    path: 'progress',
+    redirect: (_, s) => s.extra is ChildProfile ? null : '/',
+    builder: (_, s) => Consumer(
+      builder: (context, ref, _) {
+        final profile = s.extra as ChildProfile;
+        return _forGrade(
+          ref,
+          profile,
+          (paths) => ProgressView(
+            profile: profile,
+            paths: paths,
+            history: ref.watch(quizResultsControllerProvider),
+          ),
+        );
+      },
+    ),
+  ),
   GoRoute(
     path: 'saved',
     redirect: (_, s) => s.extra is ChildProfile ? null : '/',
@@ -173,6 +248,9 @@ final subjectRoutes = [
         );
         return AdventureView(
           adventure: game,
+          backLabel: s.uri.queryParameters['from'] == 'progress'
+              ? 'Kemajuanku'
+              : 'Perjalananku',
           completed: progress.completed,
           earned: progress.earned,
         );
@@ -189,51 +267,30 @@ final subjectRoutes = [
       builder: (context, ref, _) {
         final draft = state.extra as ProfileDraft;
         final profile = draft.saved!;
-        final catalog = ref.watch(subjectCatalogProvider);
-        final paths = catalog.asData?.value
-            .where((path) => path.grades.contains(profile.grade))
-            .toList();
-        if (paths == null || paths.isEmpty) {
-          return LearningScaffold(
-            label: 'Kelas ${profile.grade}',
-            sections: [
-              if (catalog.isLoading)
-                const Center(child: CircularProgressIndicator())
-              else ...[
-                const Text(
-                  'Pelajaran belum tersedia.',
-                  textAlign: TextAlign.center,
-                ),
-                PrimaryAction(
-                  'Coba lagi',
-                  onTap: () => ref.invalidate(subjectCatalogProvider),
-                ),
-              ],
-            ],
-          );
-        }
-        void journey(StudyPath path) =>
-            context.push('/journey', extra: (draft: draft, path: path));
-        return SubjectsView(
-          profile: profile,
-          paths: paths,
-          onJourney: () => journey(
-            paths.firstWhere(
-              (p) => p.id == draft.saved?.pathId,
-              orElse: () => paths.first,
+        return _forGrade(ref, profile, (paths) {
+          void journey(StudyPath path) =>
+              context.push('/journey', extra: (draft: draft, path: path));
+          return SubjectsView(
+            profile: profile,
+            paths: paths,
+            onJourney: () => journey(
+              paths.firstWhere(
+                (p) => p.id == draft.saved?.pathId,
+                orElse: () => paths.first,
+              ),
             ),
-          ),
-          onChoose: (options) async {
-            final path = options.first.topic == null
-                ? options.first
-                : await context.push<StudyPath>('/topics', extra: options);
-            if (path == null || !context.mounted) return;
-            ref
-                .read(profilesControllerProvider.notifier)
-                .save(draft, pathId: path.id);
-            journey(path);
-          },
-        );
+            onChoose: (options) async {
+              final path = options.first.topic == null
+                  ? options.first
+                  : await context.push<StudyPath>('/topics', extra: options);
+              if (path == null || !context.mounted) return;
+              ref
+                  .read(profilesControllerProvider.notifier)
+                  .save(draft, pathId: path.id);
+              journey(path);
+            },
+          );
+        });
       },
     ),
   ),

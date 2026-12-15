@@ -2,7 +2,7 @@
 
 Zhafir is an Indonesian learning adventure for children aged 6–12. The Flutter app targets Android and iOS phones and tablets. Both platforms use `com.nhaidaar.zhafir`.
 
-This preview runs from [Selamat datang](https://www.figma.com/design/Z1qNlKUv5LuWaCrTjK921B/Zhafir?node-id=159-85345) through lessons, quizzes, results and sequential level unlocks. Parent access and consent are simulated. The app uses bundled content and makes no backend requests. Restarting clears profile changes, saved levels, answers, stars and XP. Use sample names.
+This preview runs from [Selamat datang](https://www.figma.com/design/Z1qNlKUv5LuWaCrTjK921B/Zhafir?node-id=159-85345) through lessons, quizzes, level unlocks and progress review. Parent access and consent are simulated. The app uses bundled content and makes no backend requests. Restarting clears profile changes, saved levels, quiz history, stars, badges and XP. Use sample names.
 
 1. Choose **Mulai bersama** → **Lanjutkan masuk** to review consent. After **Saya setuju**, enter a nickname of up to 12 letters and spaces, pick an avatar and choose a grade.
 2. Alternatively, choose **Sudah punya akun** → **Lanjutkan masuk** to pick Dara, Bima or another saved child. Use the settings button to rename a child or **Tambah profil** to add one.
@@ -13,6 +13,16 @@ This preview runs from [Selamat datang](https://www.figma.com/design/Z1qNlKUv5Lu
 7. For a counting exercise, choose Dara → **Matematika** → **Kebun jeruk**. Tap each basket, then **Pilih jawaban**. After a mistake, choose **Coba lagi** or **Baca materi**. After a correct answer, choose **Lanjut ke kuis** → **Mulai kuis**.
 8. Answer three questions from the **Kebun jeruk** bank. Use **Lihat petunjuk** for a clue. **Lihat pembahasan** shows the original answers and explanations. **Coba lagi** revisits only missed questions.
 9. Choose **Kembali ke peta** to see **Berbagi rata** unlock, or **Main lagi** to improve the score. For a 90-second quiz, choose Dara → **Bahasa Indonesia** → **Sepeda Raka**. Submit two correct answers and let time expire. Finish the last question without a timer to earn 23 of 35 XP. A perfect replay adds 12.
+
+## Check a child's progress
+
+Tap the XP medal on **Perjalananku** to open [**Kemajuanku**](https://www.figma.com/design/Z1qNlKUv5LuWaCrTjK921B/Zhafir?node-id=393-703407). The medal works at 0 XP. The [tablet layout](https://www.figma.com/design/Z1qNlKUv5LuWaCrTjK921B/Zhafir?node-id=397-705940) puts the summary beside the maps in landscape.
+
+- **Pelajaran** shows completed levels and XP on each map for the child's current grade. Tap a subject or IPAS topic to open that map. Completing a timed quiz with 0 XP still advances the map.
+- **Lencanaku** shows six badges. Children earn them for finishing their first level, earning three stars in one quiz, completing a map and reaching 50, 100 and 150 XP. Each badge unlocks once and adds no extra XP.
+- **Riwayat kuis** lists every completed attempt, newest first. Tap an entry to review the original questions, late answers, corrections and explanations. Replays have their own entries, including those that add 0 XP.
+
+Each profile keeps its own totals and history across grade changes. The [empty screens and review example](https://www.figma.com/design/Z1qNlKUv5LuWaCrTjK921B/Zhafir?node-id=396-704674) show the first visit and a completed map.
 
 ## Quiz content and rewards
 
@@ -62,9 +72,10 @@ Features own their presentation, business rules and data access. Onboarding curr
 | [Lessons](lib/features/lessons/) | Illustrated material, examples and per-child lesson and practice state |
 | [Practice](lib/features/practice/) | Counting, answer choices, feedback and retries |
 | [Quiz](lib/features/quiz/) | Offline question banks, activities, timers, review, stars and XP |
+| [Progress](lib/features/progress/) | Subject maps, badge milestones and completed quiz history |
 | [Feature widgets](lib/features/onboarding/presentation/widgets/) | Family illustrations and avatar cards |
 
-The root Riverpod `ProviderScope` keeps profiles, saved levels and lesson progress available across routes. Regenerate `profiles_controller.g.dart` with `dart run build_runner build` after editing the annotated [controller](lib/features/onboarding/presentation/view_models/profiles_controller.dart). Tests cover [navigation](test/core/routes/), [feature behavior](test/features/) and [bundled assets](test/core/theme/assets_test.dart).
+The root Riverpod `ProviderScope` keeps profiles, saved levels and lesson progress available across routes. Run `dart run build_runner build` after editing annotated controllers such as the [quiz controller](lib/features/quiz/presentation/view_models/quiz_controller.dart). Tests cover [navigation](test/core/routes/), [feature behavior](test/features/) and [bundled assets](test/core/theme/assets_test.dart).
 
 See [AGENTS.md](AGENTS.md) for dependency rules and [CONTEXT.md](CONTEXT.md) for Indonesian product terms.
 

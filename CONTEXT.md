@@ -68,3 +68,15 @@ One to three stars based on first answers, counting only answers submitted on ti
 
 **XP**
 Each level has a maximum reward per child. Regular quizzes earn the full amount on completion. Timed quizzes earn the proportion answered correctly on time, rounded down. A better replay earns only the difference.
+
+**Kemajuan (progress)**
+The levels a child has completed on each subject or topic map in the current grade. A finished level counts even when the child earns zero XP.
+
+**Riwayat kuis (quiz history)**
+A child's completed attempts, newest first. Each entry keeps its own questions, answers, corrections, stars and XP gain.
+
+**Lencana (badge)**
+A one-time achievement for a child. Earning a badge leaves the child's XP unchanged.
+
+**Target XP (XP milestone)**
+A total of 50, 100 or 150 XP that unlocks a badge. The child keeps earned badges and total XP when changing grades.
