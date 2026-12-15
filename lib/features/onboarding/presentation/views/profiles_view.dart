@@ -4,6 +4,7 @@ import 'package:zhafir/core/theme/app_colors.dart';
 import 'package:zhafir/core/utils/screen_size.dart';
 import 'package:zhafir/shared/models/child_profile.dart';
 import 'package:zhafir/shared/widgets/app_icon.dart';
+import 'package:zhafir/shared/widgets/beru_hero.dart';
 import 'package:zhafir/shared/widgets/choice_card.dart';
 import 'package:zhafir/shared/widgets/choice_grid.dart';
 import 'package:zhafir/shared/widgets/heading.dart';
@@ -14,13 +15,12 @@ import 'package:zhafir/shared/widgets/round_action.dart';
 import '../view_models/profiles_controller.dart';
 import '../view_models/profiles_state.dart';
 import '../widgets/avatar_card.dart';
-import '../widgets/beru_hero.dart';
 import 'nickname_view.dart';
 
 class ProfilesView extends ConsumerStatefulWidget {
-  const ProfilesView({super.key, required this.onAdd, required this.onSelect});
+  const ProfilesView({super.key, this.onAdd, required this.onSelect});
   final Future<void> Function(ProfileDraft) onSelect;
-  final Future<void> Function() onAdd;
+  final Future<void> Function()? onAdd;
 
   @override
   ConsumerState<ProfilesView> createState() => _ProfilesViewState();
@@ -50,11 +50,13 @@ class _ProfilesViewState extends ConsumerState<ProfilesView> {
     final text = Theme.of(context).textTheme;
     return LearningScaffold(
       label: 'Keluarga',
-      trailing: RoundAction(
-        label: _editing ? 'Selesai mengatur profil' : 'Kelola profil',
-        icon: _editing ? 'close' : 'settings',
-        onTap: () => setState(() => _editing = !_editing),
-      ),
+      trailing: widget.onAdd == null
+          ? null
+          : RoundAction(
+              label: _editing ? 'Selesai mengatur profil' : 'Kelola profil',
+              icon: _editing ? 'close' : 'settings',
+              onTap: () => setState(() => _editing = !_editing),
+            ),
       sections: [
         if (_editing)
           const Heading(
@@ -81,9 +83,9 @@ class _ProfilesViewState extends ConsumerState<ProfilesView> {
                   ),
               ],
             ),
-            if (!_editing)
+            if (!_editing && widget.onAdd != null)
               ChoiceCard(
-                onTap: widget.onAdd,
+                onTap: widget.onAdd!,
                 radius: 20,
                 padding: 16,
                 child: Row(

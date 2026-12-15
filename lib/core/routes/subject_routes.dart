@@ -35,9 +35,25 @@ final subjectCatalogProvider = FutureProvider(
 final quizCatalogProvider = FutureProvider(
   (ref) => loadQuizCatalog(rootBundle),
 );
-typedef _Journey = ({ProfileDraft draft, StudyPath path});
 
 typedef LevelArgs = ({Adventure game, int number});
+
+void _openLesson(
+  BuildContext context,
+  LevelArgs args, {
+  bool fromSaved = false,
+}) {
+  ProviderScope.containerOf(
+    context,
+    listen: false,
+  ).read(lessonVisitsProvider.notifier).open(args.game, args.number);
+  if (fromSaved) {
+    context.push('/lesson?from=saved', extra: args);
+  } else {
+    context.pushReplacement('/lesson', extra: args);
+  }
+}
+
 String? _validateLevel(BuildContext context, GoRouterState state) {
   final args = state.extra;
   if (args is! LevelArgs) return '/';
@@ -54,7 +70,7 @@ String? _validateLevel(BuildContext context, GoRouterState state) {
   return number <= results.pathProgress(game).completed + 1 ? null : '/';
 }
 
-Widget _forGrade(
+Widget forGrade(
   WidgetRef ref,
   ChildProfile profile,
   Widget Function(List<StudyPath>) build,
@@ -114,7 +130,7 @@ final subjectRoutes = [
     builder: (_, s) => Consumer(
       builder: (context, ref, _) {
         final profile = s.extra as ChildProfile;
-        return _forGrade(
+        return forGrade(
           ref,
           profile,
           (paths) => ProgressView(
@@ -131,10 +147,8 @@ final subjectRoutes = [
     redirect: (_, s) => s.extra is ChildProfile ? null : '/',
     builder: (context, s) => SavedLevelsView(
       profile: s.extra as ChildProfile,
-      onOpen: (game, number) => context.push(
-        '/lesson?from=saved',
-        extra: (game: game, number: number),
-      ),
+      onOpen: (game, number) =>
+          _openLesson(context, (game: game, number: number), fromSaved: true),
     ),
   ),
   GoRoute(
@@ -151,7 +165,7 @@ final subjectRoutes = [
       return DownloadView(
         game: args.game,
         number: args.number,
-        onReady: () => context.pushReplacement('/lesson', extra: args),
+        onReady: () => _openLesson(context, args),
       );
     },
   ),
@@ -224,13 +238,14 @@ final subjectRoutes = [
     path: 'level',
     redirect: _validateLevel,
     builder: (_, s) => Consumer(
-      builder: (_, ref, _) {
+      builder: (context, ref, _) {
         final (:game, :number) = s.extra as LevelArgs;
         final id = game.path.levels[number - 1].id;
         final quiz = ref.watch(quizCatalogProvider).asData?.value[id];
         return LevelDetailsView(
           game,
           number,
+          onOpen: () => _openLesson(context, (game: game, number: number)),
           questionCount: quiz?.count,
           seconds: quiz?.seconds,
         );
@@ -257,43 +272,24 @@ final subjectRoutes = [
       },
     ),
   ),
-  GoRoute(
-    path: 'subjects',
-    redirect: (_, state) => switch (state.extra) {
-      ProfileDraft(saved: != null) => null,
-      _ => '/',
-    },
-    builder: (_, state) => Consumer(
-      builder: (context, ref, _) {
-        final draft = state.extra as ProfileDraft;
-        final profile = draft.saved!;
-        return _forGrade(ref, profile, (paths) {
-          void journey(StudyPath path) =>
-              context.push('/journey', extra: (draft: draft, path: path));
-          return SubjectsView(
-            profile: profile,
-            paths: paths,
-            onJourney: () => journey(
-              paths.firstWhere(
-                (p) => p.id == draft.saved?.pathId,
-                orElse: () => paths.first,
-              ),
-            ),
-            onChoose: (options) async {
-              final path = options.first.topic == null
-                  ? options.first
-                  : await context.push<StudyPath>('/topics', extra: options);
-              if (path == null || !context.mounted) return;
-              ref
-                  .read(profilesControllerProvider.notifier)
-                  .save(draft, pathId: path.id);
-              journey(path);
-            },
-          );
-        });
+  _childRoute('subjects', (context, ref, profile, paths) {
+    void journey() => context.push('/journey', extra: profile);
+    return SubjectsView(
+      profile: profile,
+      paths: paths,
+      onJourney: journey,
+      onChoose: (options) async {
+        final path = options.first.topic == null
+            ? options.first
+            : await context.push<StudyPath>('/topics', extra: options);
+        if (path == null || !context.mounted) return;
+        ref
+            .read(profilesControllerProvider.notifier)
+            .save(ProfileDraft(profile), pathId: path.id);
+        journey();
       },
-    ),
-  ),
+    );
+  }),
   GoRoute(
     path: 'topics',
     redirect: (_, state) =>
@@ -302,21 +298,36 @@ final subjectRoutes = [
         : '/',
     builder: (_, state) => TopicsView(paths: state.extra as List<StudyPath>),
   ),
-  GoRoute(
-    path: 'journey',
-    redirect: (_, state) => switch (state.extra) {
-      (draft: ProfileDraft(saved: != null), :final StudyPath path)
-          when path.levels.isNotEmpty =>
-        null,
-      _ => '/',
-    },
-    builder: (context, state) {
-      final data = state.extra as _Journey;
-      return JourneyView(
-        profile: data.draft.saved!,
-        path: data.path,
-        onChangeFriend: () => context.go('/companion', extra: data.draft),
+  _childRoute(
+    'journey',
+    (context, ref, profile, paths) => JourneyView(
+      profile: profile,
+      path: paths.firstWhere(
+        (path) => path.id == profile.pathId,
+        orElse: () => paths.first,
+      ),
+      onChangeFriend: () =>
+          context.go('/companion', extra: ProfileDraft(profile)),
+    ),
+  ),
+];
+
+GoRoute _childRoute(
+  String path,
+  Widget Function(BuildContext, WidgetRef, ChildProfile, List<StudyPath>) build,
+) => GoRoute(
+  path: path,
+  redirect: (_, state) => state.extra is ChildProfile ? null : '/',
+  builder: (_, state) => Consumer(
+    builder: (context, ref, _) {
+      final id = (state.extra as ChildProfile).id;
+      final profile = ref.watch(profilesControllerProvider).find(id);
+      if (profile == null) return const SizedBox.shrink();
+      return forGrade(
+        ref,
+        profile,
+        (paths) => build(context, ref, profile, paths),
       );
     },
   ),
-];
+);

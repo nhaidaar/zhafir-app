@@ -5,9 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:zhafir/core/theme/app_colors.dart';
 import 'package:zhafir/core/theme/app_layout.dart';
 import 'package:zhafir/core/theme/app_theme.dart';
+import 'package:zhafir/shared/widgets/beru_hero.dart';
 import 'package:zhafir/shared/widgets/illustration_asset.dart';
-
-import 'beru_hero.dart';
 
 class WelcomeIllustration extends StatelessWidget {
   const WelcomeIllustration({

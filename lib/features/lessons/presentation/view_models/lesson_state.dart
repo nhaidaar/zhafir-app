@@ -1,3 +1,7 @@
+import 'package:zhafir/shared/models/study_path.dart';
+
+typedef LessonVisit = ({LevelKey key, StudyPath path, int number});
+
 enum LessonStage {
   material('Materi'),
   practice('Latihan'),

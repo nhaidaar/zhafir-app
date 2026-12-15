@@ -4,6 +4,9 @@ class ProfilesState {
   ProfilesState(List<ChildProfile> profiles)
     : profiles = List.unmodifiable(profiles);
   final List<ChildProfile> profiles;
+
+  ChildProfile? find(Object id) =>
+      profiles.where((profile) => profile.id == id).firstOrNull;
 }
 
 class ProfileDraft {
