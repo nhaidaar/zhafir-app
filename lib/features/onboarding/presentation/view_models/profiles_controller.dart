@@ -25,20 +25,13 @@ class ProfilesController extends _$ProfilesController {
     );
   }
 
-  void save(ProfileDraft draft, {String? pathId}) {
+  void save(ProfileDraft draft, {String? pathId, ChildProfile? created}) {
     final previous = draft.saved;
-    final next = ChildProfile(
-      draft.name,
-      draft.avatar,
-      draft.grade,
-      draft.companion,
-      pathId ?? previous?.pathId,
-      previous?.id,
-    );
+    final next = created ?? draft.toProfile(pathId: pathId);
     draft.saved = next;
     state = ProfilesState([
       for (final profile in state.profiles)
-        profile == previous ? next : profile,
+        profile.id == previous?.id ? next : profile,
       if (previous == null) next,
     ], signedIn: true);
   }

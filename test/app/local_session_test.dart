@@ -7,6 +7,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:zhafir/app/local_session.dart';
 import 'package:zhafir/app/zhafir_app.dart';
 import 'package:zhafir/features/downloads/presentation/view_models/downloads_controller.dart';
+import 'package:zhafir/features/family/data/family_database.dart';
+import 'package:zhafir/features/family/domain/family_repository.dart';
 import 'package:zhafir/features/lessons/presentation/view_models/lesson_controller.dart';
 import 'package:zhafir/features/lessons/presentation/view_models/lesson_state.dart';
 import 'package:zhafir/features/onboarding/presentation/view_models/profiles_controller.dart';
@@ -14,10 +16,12 @@ import 'package:zhafir/features/onboarding/presentation/view_models/profiles_sta
 import 'package:zhafir/features/parent/presentation/view_models/family_settings_controller.dart';
 import 'package:zhafir/features/quiz/data/quiz_catalog.dart';
 import 'package:zhafir/features/quiz/domain/quiz.dart';
+import 'package:zhafir/features/quiz/domain/quiz_attempt.dart';
 import 'package:zhafir/features/quiz/domain/quiz_history.dart';
 import 'package:zhafir/features/quiz/presentation/view_models/quiz_controller.dart';
 import 'package:zhafir/features/quiz/presentation/view_models/quiz_state.dart';
 import 'package:zhafir/features/subjects/data/subject_catalog.dart';
+import 'package:zhafir/shared/models/child_profile.dart';
 import 'package:zhafir/shared/models/study_path.dart';
 
 void main() {
@@ -258,5 +262,133 @@ void main() {
     await restart();
     expect(session.container.read(profiles).signedIn, isFalse);
     expect(session.container.read(settings).reduceMotion, isFalse);
+  });
+
+  test('connected restarts keep answers, local path and XP within the signed-in account, separate from preview', () async {
+    final db = FamilyDatabase(File('${dir.path}/families.sqlite'));
+    final path = game().path;
+    final child = ChildProfile(
+      'Ayu',
+      Avatar.earth,
+      3,
+      Companion.bilu,
+      null,
+      'one',
+    );
+    final sibling = ChildProfile(
+      'Ayu',
+      Avatar.bird,
+      3,
+      Companion.luna,
+      null,
+      'two',
+    );
+    final key = levelKey((child: child, path: path), 1);
+    final second = levelKey((child: sibling, path: path), 1);
+    final Family remote = (
+      pinSet: true,
+      children: [child, sibling],
+      scores: {key: (xp: 23, stars: 2), second: (xp: 0, stars: 1)},
+    );
+    Future<ProviderContainer> open(String owner, Family? fresh) async {
+      await session.flush();
+      session.container.dispose();
+      session = await LocalSession.connected(db, owner, paths, fresh);
+      return session.container;
+    }
+
+    try {
+      session.container
+          .read(profilesControllerProvider.notifier)
+          .setSignedIn(true);
+      final first = await open('family-a', remote);
+      expect(first.read(profilesControllerProvider).profiles.map((c) => c.id), [
+        'one',
+        'two',
+      ]);
+      first
+          .read(profilesControllerProvider.notifier)
+          .save(ProfileDraft(child), pathId: path.id);
+      first.read(downloadsProvider.notifier).save(game(), 1);
+      first.read(downloadsProvider.notifier).toggleConnection();
+      first.read(downloadsProvider.notifier).markProgress(child.id);
+      final bank = (await loadQuizCatalog(rootBundle))[key.level]!;
+      final draw = QuizAttempt.start(
+        Quiz(questions: bank.questions, count: 1, shuffle: false),
+      );
+      final attempt = draw.submit(
+        draw.items.first.question.answers,
+        usedHint: false,
+        onTime: true,
+      );
+      first
+          .read(quizResultsControllerProvider.notifier)
+          .record(key, attempt, path, 1);
+      final offline = await open('family-a', null);
+      expect(offline.read(levelScoresProvider)[second], (xp: 0, stars: 1));
+      expect(offline.read(downloadsProvider).pending, {'one'});
+      expect(
+        offline.read(quizResultsControllerProvider).single.result.earned,
+        12,
+      );
+      expect(
+        offline.read(quizResultsControllerProvider).single.result.bestXp,
+        35,
+      );
+      final other = await open('family-b', (
+        pinSet: true,
+        children: [child],
+        scores: {},
+      ));
+      expect(other.read(quizResultsControllerProvider), isEmpty);
+      expect(other.read(levelScoresProvider), isEmpty);
+      expect(other.read(downloadsProvider).saved, isEmpty);
+      final renamed = ChildProfile(
+        'Rara',
+        Avatar.bird,
+        3,
+        Companion.rubi,
+        null,
+        'one',
+      );
+      final reauthenticated = await open('family-a', (
+        pinSet: true,
+        children: [renamed],
+        scores: {key: (xp: 23, stars: 2)},
+      ));
+      expect(game().child.name, 'Rara');
+      expect(game().child.pathId, path.id);
+      expect(reauthenticated.read(levelScoresProvider), {
+        key: (xp: 35, stars: 3),
+      });
+      expect(reauthenticated.read(downloadsProvider).pending, {'one'});
+      expect(
+        reauthenticated
+            .read(quizResultsControllerProvider)
+            .single
+            .result
+            .attempt
+            .answers,
+        hasLength(1),
+      );
+      expect((await db.read('family-a'))!.scores, isNot(contains(second)));
+      expect(await file.readAsString(), contains('Dara'));
+      expect(await file.readAsString(), isNot(contains('Rara')));
+      reauthenticated
+          .read(familySettingsControllerProvider.notifier)
+          .removeChild('one');
+      await session.flush();
+      expect((await db.read('family-a'))!.scores, isEmpty);
+      await expectLater(
+        LocalSession.connected(db, 'family-a', paths, null),
+        throwsA(FamilyError.expired),
+      );
+      await expectLater(
+        LocalSession.connected(db, 'missing', paths, null),
+        throwsA(FamilyError.offline),
+      );
+    } finally {
+      await db.close();
+    }
   });
 }

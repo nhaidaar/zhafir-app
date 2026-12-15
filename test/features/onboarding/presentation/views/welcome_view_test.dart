@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/services.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,6 +16,31 @@ void main() {
     await font.load();
   });
 
+  testWidgets('normal startup never imports the standalone sample save', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.reset);
+    FlutterSecureStorage.setMockInitialValues({});
+    await tester.runAsync(() async {
+      final directory = await Directory.systemTemp.createTemp(
+        'zhafir-connected',
+      );
+      addTearDown(() => directory.delete(recursive: true));
+      await File('${directory.path}/family.json')
+          .writeAsString('an incompatible preview');
+      await entry.openFamily(() => Future.value(directory));
+    });
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sudah punya akun'));
+    await tester.pumpAndSettle();
+    expect(find.text('Email orang tua'), findsOneWidget);
+    expect(find.text('Lanjutkan masuk'), findsNothing);
+    await tester.dragFrom(const Offset(1, 410), const Offset(330, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Mulai bersama').hitTestable(), findsOneWidget);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
   testWidgets('the iPhone welcome stays edge to edge while dragging', (
     tester,
   ) async {
@@ -45,7 +71,7 @@ void main() {
     await tester.runAsync(() async {
       final directory = await Directory.systemTemp.createTemp('zhafir-welcome');
       addTearDown(() => directory.delete(recursive: true));
-      await entry.openFamily(() async => directory);
+      await entry.openFamily(() async => directory, preview: true);
     });
     await tester.pumpAndSettle();
 

@@ -13,7 +13,12 @@ import 'package:zhafir/shared/widgets/meadow_illustration.dart';
 import 'package:zhafir/shared/widgets/primary_action.dart';
 
 class QuizHistoryView extends StatelessWidget {
-  const QuizHistoryView({super.key, required this.history});
+  const QuizHistoryView({
+    super.key,
+    required this.history,
+    required this.hasRestoredLevels,
+  });
+  final bool hasRestoredLevels;
   final QuizHistory history;
 
   @override
@@ -33,11 +38,17 @@ class QuizHistoryView extends StatelessWidget {
               Art('objects/sparkle', 291, 115, 21),
             ],
           ),
-          const Heading(
-            'Belum ada kuis yang selesai',
-            description:
-                'Selesaikan satu kuis untuk melihat jawabanmu di sini.',
-          ),
+          if (hasRestoredLevels)
+            const Heading(
+              'Belum ada jawaban di perangkat ini',
+              description: 'XP dan bintangmu sudah ada. Jawaban kuis tersimpan di perangkat tempat kamu mengerjakannya.',
+            )
+          else
+            const Heading(
+              'Belum ada kuis yang selesai',
+              description:
+                  'Selesaikan satu kuis untuk melihat jawabanmu di sini.',
+            ),
           PrimaryAction('Pilih pelajaran', onTap: () => context.pop()),
         ],
       );

@@ -23,6 +23,7 @@ class QuizView extends ConsumerWidget {
   const QuizView({
     super.key,
     required this.game,
+    required this.paths,
     required this.number,
     required this.quiz,
     required this.onBack,
@@ -30,6 +31,7 @@ class QuizView extends ConsumerWidget {
     required this.exitLabel,
   });
   final Adventure game;
+  final List<StudyPath> paths;
   final int number;
   final Quiz quiz;
   final VoidCallback onBack, onExit;
@@ -41,6 +43,7 @@ class QuizView extends ConsumerWidget {
     final provider = quizControllerProvider(key);
     final records = ref.watch(quizResultsControllerProvider);
     final history = records.forLevel(key);
+    final best = ref.watch(levelScoresProvider)[key];
     final state = ref.watch(provider);
     final reviewOnEntry = ref.watch(quizReviewOnEntryProvider(key));
     final controller = ref.read(provider.notifier);
@@ -48,7 +51,7 @@ class QuizView extends ConsumerWidget {
     final friend = 'characters/${game.child.companion.name}';
     final text = Theme.of(context).textTheme;
     final timed = quiz.seconds != null;
-    final remaining = level.xp - (history.lastOrNull?.bestXp ?? 0);
+    final remaining = (level.xp - (best?.xp ?? 0)).clamp(0, level.xp);
     void back() {
       if (state == null) {
         onBack();
@@ -159,7 +162,7 @@ class QuizView extends ConsumerWidget {
                   ),
                 ),
               ),
-              if (!paused && history.isNotEmpty)
+              if (!paused && best != null)
                 InfoCard(
                   icon: 'star',
                   title: remaining <= 0
@@ -227,7 +230,7 @@ class QuizView extends ConsumerWidget {
           InfoCard(
             icon: 'star',
             title:
-                'Tambahan ${attempt.additionalXp(level.xp, history.lastOrNull)} XP',
+                'Tambahan ${attempt.additionalXp(level.xp, best?.xp ?? 0)} XP',
             description:
                 'Jawabanmu aman. Selesaikan ${attempt.pending.length} soal lagi tanpa batas waktu dan tanpa tambahan XP.',
             color: AppColors.reward,
@@ -256,9 +259,14 @@ class QuizView extends ConsumerWidget {
         recap: recap,
         badges: recap
             ? 0
-            : Achievements(records.forChild(game.child.id))
-                  .earnedOn(state.attempt),
+            : Achievements(
+                records,
+                child: game.child.id,
+                synced: ref.watch(syncedScoresProvider),
+                paths: paths,
+              ).earnedOn(state.attempt),
         history: history,
+        synced: ref.watch(syncedScoresProvider)[key],
         game: game,
         number: number,
         exitLabel: exitLabel,

@@ -1,9 +1,11 @@
 import 'package:flutter/widgets.dart';
-import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:zhafir/features/onboarding/presentation/view_models/profiles_controller.dart';
+import 'package:go_router/go_router.dart';
 import 'package:zhafir/core/routes/parent_routes.dart';
 import 'package:zhafir/core/routes/subject_routes.dart';
+import 'package:zhafir/features/family/presentation/view_models/family_access.dart';
+import 'package:zhafir/features/family/presentation/views/verification_view.dart';
+import 'package:zhafir/features/onboarding/presentation/view_models/profiles_controller.dart';
 
 import '../../features/onboarding/presentation/view_models/profiles_state.dart';
 import '../../features/onboarding/presentation/views/avatar_view.dart';
@@ -19,30 +21,53 @@ import '../../features/onboarding/presentation/views/welcome_view.dart';
 
 const _returningParent = '/parent?returning=true';
 
+bool _connected(BuildContext context) {
+  final scope = ProviderScope.containerOf(context, listen: false);
+  return scope.read(familyAccessProvider) != null &&
+      scope.read(profilesControllerProvider).signedIn;
+}
+
+ProfilesView _picker(BuildContext context, {bool home = false}) => ProfilesView(
+  home: home,
+  onAdd: () => context.push<void>('/consent', extra: true),
+  onSelect: (draft) => context.push<void>('/handoff', extra: draft),
+);
+
 final onboardingRoutes = [
   GoRoute(
     path: '/',
-    builder: (context, _) => WelcomeView(
-      onStart: ({required returning}) =>
-          context.push(returning ? _returningParent : '/parent'),
-    ),
+    builder: (context, _) => _connected(context)
+        ? _picker(context, home: true)
+        : WelcomeView(
+            onStart: ({required returning}) =>
+                context.push(returning ? _returningParent : '/parent'),
+          ),
     routes: [
       ...subjectRoutes,
       ...parentRoutes,
       GoRoute(
         path: 'parent',
-        builder: (context, state) => ParentAccessView(
-          onContinue: () {
-            final returning = state.uri.queryParameters['returning'] == 'true';
-            if (returning) {
-              ProviderScope.containerOf(
-                context,
-                listen: false,
-              ).read(profilesControllerProvider.notifier).setSignedIn(true);
-            }
-            context.push(returning ? '/profiles' : '/consent', extra: true);
-          },
-        ),
+        redirect: (context, _) => _connected(context) ? '/' : null,
+        builder: (context, state) {
+          final access = ProviderScope.containerOf(
+            context,
+            listen: false,
+          ).read(familyAccessProvider);
+          if (access != null) return VerificationView(access: access);
+          return ParentAccessView(
+            onContinue: () {
+              final returning =
+                  state.uri.queryParameters['returning'] == 'true';
+              if (returning) {
+                ProviderScope.containerOf(
+                  context,
+                  listen: false,
+                ).read(profilesControllerProvider.notifier).setSignedIn(true);
+              }
+              context.push(returning ? '/profiles' : '/consent', extra: true);
+            },
+          );
+        },
       ),
       GoRoute(
         path: 'help',
@@ -54,11 +79,12 @@ final onboardingRoutes = [
       ),
       GoRoute(
         path: 'profiles',
-        redirect: (_, state) => state.extra == true ? null : _returningParent,
-        builder: (context, _) => ProfilesView(
-          onAdd: () => context.push<void>('/consent', extra: true),
-          onSelect: (draft) => context.push<void>('/handoff', extra: draft),
-        ),
+        redirect: (context, state) => _connected(context)
+            ? '/'
+            : state.extra == true
+            ? null
+            : _returningParent,
+        builder: (context, _) => _picker(context),
       ),
       GoRoute(
         path: 'switch',
@@ -116,6 +142,7 @@ final onboardingRoutes = [
         'handoff',
         (context, draft) => HandoffView(
           profile: draft,
+          together: draft.saved == null && _connected(context),
           onReady: () => context.push('/companion', extra: draft),
         ),
       ),

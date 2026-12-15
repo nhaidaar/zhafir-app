@@ -81,6 +81,41 @@ void main() {
     return router;
   }
 
+  testWidgets(
+    'restored levels unlock the map without inventing local answers or paying for a replay twice',
+    (tester) async {
+      final game = (child: child, path: paths.first);
+      final first = levelKey(game, 1);
+      final second = levelKey(game, 2);
+      scope.read(syncedScoresProvider.notifier).restore({
+        first: (xp: 23, stars: 2),
+        second: (xp: 0, stars: 1),
+        (child: 'sibling', grade: 1, path: first.path, level: first.level): (
+          xp: 35,
+          stars: 3,
+        ),
+      });
+      final router = await open(tester);
+      expect(find.text('23 XP'), findsOneWidget);
+      expect(find.text('2 dari 6 level selesai'), findsOneWidget);
+      await tester.pick('Lencanaku');
+      expect(find.text('2 dari 6 lencana'), findsOneWidget);
+      expect(find.text('23 dari 50 XP'), findsOneWidget);
+      router.pop();
+      await tester.pumpAndSettle();
+      await tester.pick('Riwayat kuis');
+      expect(find.text('Belum ada jawaban di perangkat ini'), findsOneWidget);
+      router.pop();
+      await tester.pumpAndSettle();
+      complete(paths.first, 1);
+      complete(paths.first, 1);
+      await tester.pumpAndSettle();
+      final local = scope.read(quizResultsControllerProvider);
+      expect(local.map((e) => e.result.earned), [12, 0]);
+      expect(find.text('35 XP'), findsOneWidget);
+    },
+  );
+
   testWidgets('large type keeps map names and the back destination intact', (
     tester,
   ) async {

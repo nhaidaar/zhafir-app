@@ -18,8 +18,8 @@ import 'package:zhafir/shared/widgets/meadow_illustration.dart';
 import 'package:zhafir/shared/widgets/primary_action.dart';
 import 'package:zhafir/shared/widgets/profile_visuals.dart';
 
-import '../view_models/profiles_controller.dart';
 import '../view_models/profiles_state.dart';
+import '../widgets/profile_actions.dart';
 
 class CompanionView extends ConsumerStatefulWidget {
   const CompanionView({super.key, required this.profile});
@@ -33,13 +33,13 @@ class _CompanionViewState extends ConsumerState<CompanionView> {
   late Companion _friend = widget.profile.companion;
   bool _saved = false;
 
-  void _confirm() {
+  Future<void> _confirm() async {
     if (_saved) {
       context.go('/subjects', extra: widget.profile.saved!);
     } else {
       widget.profile.companion = _friend;
-      ref.read(profilesControllerProvider.notifier).save(widget.profile);
-      setState(() => _saved = true);
+      final saved = await saveProfile(context, ref, widget.profile);
+      if (mounted && saved) setState(() => _saved = true);
     }
   }
 

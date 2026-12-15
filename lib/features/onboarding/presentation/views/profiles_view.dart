@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zhafir/core/theme/app_colors.dart';
 import 'package:zhafir/core/utils/screen_size.dart';
@@ -15,10 +16,17 @@ import 'package:zhafir/shared/widgets/round_action.dart';
 import '../view_models/profiles_controller.dart';
 import '../view_models/profiles_state.dart';
 import '../widgets/avatar_card.dart';
+import '../widgets/profile_actions.dart';
 import 'nickname_view.dart';
 
 class ProfilesView extends ConsumerStatefulWidget {
-  const ProfilesView({super.key, this.onAdd, required this.onSelect});
+  const ProfilesView({
+    super.key,
+    this.onAdd,
+    required this.onSelect,
+    this.home = false,
+  });
+  final bool home;
   final Future<void> Function(ProfileDraft) onSelect;
   final Future<void> Function()? onAdd;
 
@@ -39,7 +47,8 @@ class _ProfilesViewState extends ConsumerState<ProfilesView> {
     if (!mounted) return;
     final saved = draft.saved ?? profile;
     if (draft.name != saved.name || draft.avatar != saved.avatar) {
-      ref.read(profilesControllerProvider.notifier).save(draft);
+      await saveProfile(context, ref, draft);
+      if (!mounted) return;
     }
     setState(() => _editing = false);
   }
@@ -48,8 +57,14 @@ class _ProfilesViewState extends ConsumerState<ProfilesView> {
   Widget build(BuildContext context) {
     final profiles = ref.watch(profilesControllerProvider).profiles;
     final text = Theme.of(context).textTheme;
+    Widget card(ChildProfile profile) => AvatarCard(
+      avatar: profile.avatar,
+      profile: profile,
+      onTap: () => _select(profile),
+    );
     return LearningScaffold(
       label: 'Keluarga',
+      showBack: !widget.home,
       trailing: widget.onAdd == null || profiles.isEmpty
           ? null
           : RoundAction(
@@ -77,17 +92,19 @@ class _ProfilesViewState extends ConsumerState<ProfilesView> {
           spacing: 20,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (profiles.isNotEmpty)
+            if (profiles.length == 1)
+              Align(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: context.tablet ? 264 : 216,
+                  ),
+                  child: card(profiles.single),
+                ),
+              )
+            else if (profiles.isNotEmpty)
               ChoiceGrid(
                 columns: context.tablet && profiles.length >= 3 ? 3 : 2,
-                children: [
-                  for (final profile in profiles)
-                    AvatarCard(
-                      avatar: profile.avatar,
-                      profile: profile,
-                      onTap: () => _select(profile),
-                    ),
-                ],
+                children: profiles.map(card).toList(),
               ),
             if (!_editing && widget.onAdd != null)
               ChoiceCard(
@@ -121,6 +138,16 @@ class _ProfilesViewState extends ConsumerState<ProfilesView> {
                   ],
                 ),
               ),
+            if (widget.home && profiles.isEmpty) ...[
+              OutlinedButton(
+                onPressed: () => context.push('/sign-out'),
+                child: const Text('Keluar dari akun'),
+              ),
+              TextButton(
+                onPressed: () => context.push('/delete-account'),
+                child: const Text('Hapus akun'),
+              ),
+            ],
             const MeadowIllustration(
               height: 202,
               children: [

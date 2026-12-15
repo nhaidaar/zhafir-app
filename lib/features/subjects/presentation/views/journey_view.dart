@@ -36,7 +36,7 @@ class JourneyView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final game = (child: profile, path: path);
-    final results = ref.watch(quizResultsControllerProvider);
+    final results = ref.watch(levelScoresProvider);
     final completed = results.pathProgress(game).completed;
     final finished = completed == path.levels.length;
     final number = finished ? completed : completed + 1;

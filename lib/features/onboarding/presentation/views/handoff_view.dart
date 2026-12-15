@@ -26,10 +26,12 @@ class HandoffView extends StatefulWidget {
     required this.profile,
     required this.onReady,
     this.canEdit = true,
+    this.together = false,
   });
   final ProfileDraft profile;
   final VoidCallback onReady;
   final bool canEdit;
+  final bool together;
 
   @override
   State<HandoffView> createState() => _HandoffViewState();
@@ -47,6 +49,13 @@ class _HandoffViewState extends State<HandoffView> {
     final text = Theme.of(context).textTheme;
     final avatar = profile.avatar;
     final tablet = context.tablet;
+    final action = widget.together
+        ? 'Pilih bersama'
+        : tablet
+        ? 'Berikan kepada anak'
+        : 'Aku siap!';
+    const togetherHint =
+        'Pilih teman belajar bersama anak. Setelah itu, orang tua perlu memasukkan PIN untuk menyimpan profil.';
     final details = Row(
       spacing: 16,
       children: [
@@ -105,11 +114,12 @@ class _HandoffViewState extends State<HandoffView> {
           ],
         ),
         sections: [
-          const Heading(
+          Heading(
             'Profil anak',
             start: true,
-            description:
-                'Pilih nama panggilan dan gambar yang mudah dikenali anak.',
+            description: widget.together
+                ? togetherHint
+                : 'Pilih nama panggilan dan gambar yang mudah dikenali anak.',
           ),
           Column(
             spacing: AppLayout.gutter,
@@ -134,7 +144,7 @@ class _HandoffViewState extends State<HandoffView> {
               ),
             ],
           ),
-          PrimaryAction('Berikan kepada anak', onTap: widget.onReady),
+          PrimaryAction(action, onTap: widget.onReady),
         ],
       );
     }
@@ -174,19 +184,22 @@ class _HandoffViewState extends State<HandoffView> {
                 ),
               ],
             ),
-            const Heading('Sekarang giliran anak'),
+            Heading(
+              widget.together
+                  ? 'Teman untuk ${profile.name}'
+                  : 'Sekarang giliran anak',
+            ),
             info,
             Text(
-              'Berikan perangkat ini kepada anak.\nBeru siap menemani!',
+              widget.together
+                  ? togetherHint
+                  : 'Berikan perangkat ini kepada anak.\nBeru siap menemani!',
               style: text.bodyLarge!.copyWith(color: AppColors.textSecondary),
               textAlign: TextAlign.center,
             ),
           ],
         ),
-        PrimaryAction(
-          tablet ? 'Berikan kepada anak' : 'Aku siap!',
-          onTap: widget.onReady,
-        ),
+        PrimaryAction(action, onTap: widget.onReady),
       ],
     );
   }

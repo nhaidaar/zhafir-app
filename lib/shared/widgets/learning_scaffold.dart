@@ -59,6 +59,7 @@ class LearningScaffold extends StatelessWidget {
     this.total = 4,
     this.trailing,
     this.onBack,
+    this.showBack = true,
     this.header,
     this.fadeBelowHeader = false,
     this.contentKey,
@@ -74,6 +75,7 @@ class LearningScaffold extends StatelessWidget {
   final int total;
   final Widget? trailing;
   final VoidCallback? onBack;
+  final bool showBack;
   final Widget? header;
   final bool fadeBelowHeader;
   final Key? contentKey;
@@ -110,11 +112,14 @@ class LearningScaffold extends StatelessWidget {
         header ??
         Row(
           children: [
-            RoundAction(
-              icon: 'back',
-              label: 'Kembali',
-              onTap: onBack ?? () => context.pop(),
-            ),
+            if (!showBack)
+              const SizedBox.square(dimension: AppLayout.target)
+            else
+              RoundAction(
+                icon: 'back',
+                label: 'Kembali',
+                onTap: onBack ?? () => context.pop(),
+              ),
             Expanded(child: _label(context, wideLabel)),
             if (!wideLabel) trailing ?? const SizedBox(width: AppLayout.target),
           ],
