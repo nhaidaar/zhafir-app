@@ -368,6 +368,8 @@ void main() {
         'Mulai belajar',
         'Lihat contoh',
         'Coba latihan',
+        'Bagikan ke 4 teman',
+        'Bagikan ke 4 teman',
         '2 jeruk',
         'Lanjut ke kuis',
         'Mulai kuis',

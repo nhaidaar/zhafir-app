@@ -31,7 +31,8 @@ class LessonView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final provider = lessonProvider(game, number);
-    final example = ref.watch(provider.select((state) => state.example));
+    final state = ref.watch(provider);
+    final example = state.example;
     final level = game.path.levels[number - 1];
     final lesson = level.lesson;
     final text = Theme.of(context).textTheme;
@@ -48,7 +49,14 @@ class LessonView extends ConsumerWidget {
           example && lesson.groups > 0 ? 'Kelompok yang sama' : level.title,
           start: split,
         ),
-        LessonDiagram(level, example: example),
+        LessonDiagram(
+          level,
+          example: example,
+          moves: state.materialMoves,
+          onMove: () => ref
+              .read(provider.notifier)
+              .save(materialMoves: state.materialMoves + 1),
+        ),
       ],
     );
     final reading = Container(

@@ -17,6 +17,9 @@ class LessonState {
     this.stage = LessonStage.material,
     this.counted = const {},
     this.choosing = false,
+    this.step = 0,
+    this.practiceMoves = 0,
+    this.materialMoves = 0,
     this.retry = false,
     this.success = false,
   });
@@ -25,6 +28,9 @@ class LessonState {
   final LessonStage stage;
   final Set<int> counted;
   final bool choosing;
+  final int step;
+  final int practiceMoves;
+  final int materialMoves;
   final bool retry;
   final bool success;
 }

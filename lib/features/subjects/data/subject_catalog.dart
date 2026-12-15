@@ -37,14 +37,39 @@ Future<List<StudyPath>> loadSubjectCatalog(AssetBundle bundle) async {
 }
 
 Lesson _lesson(Map<String, dynamic> data) => Lesson(
+  scene: data['scene'] == null
+      ? null
+      : LessonScene.values.byName(data['scene'] as String),
   material: data['material'] as String,
   example: data['example'] as String,
   artwork: (data['artwork'] as List).cast<String>(),
-  prompt: data['prompt'] as String,
-  choices: (data['choices'] as List).cast<String>(),
-  correctIndex: data['correctIndex'] as int,
-  explanation: data['explanation'] as String,
+  practice: [
+    _step(data, data['material'] as String),
+    for (final step in data['followUps'] as List? ?? const [])
+      _step(step as Map<String, dynamic>, data['material'] as String),
+  ],
   pattern: (data['pattern'] as List?)?.cast<int>() ?? const [],
-  groups: data['groups'] as int? ?? 0,
   perGroup: data['perGroup'] as int? ?? 0,
 );
+
+PracticeStep _step(Map<String, dynamic> data, String material) {
+  final choices = List<String>.from(data['choices'] as List);
+  final index = data['correctIndex'] as int;
+  final groups = data['groups'] as int? ?? 0;
+  if (choices.length < 2 ||
+      choices.toSet().length != choices.length ||
+      choices.any((choice) => choice.trim().isEmpty) ||
+      index < 0 ||
+      index >= choices.length ||
+      groups < 0) {
+    throw const FormatException('Invalid practice step');
+  }
+  return (
+    prompt: data['prompt'] as String,
+    choices: choices,
+    correctIndex: index,
+    explanation: data['explanation'] as String,
+    hint: data['hint'] as String? ?? material,
+    groups: groups,
+  );
+}
