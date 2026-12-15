@@ -8,9 +8,11 @@ class DownloadsState {
     this.saved, {
     this.offline = false,
     this.syncing = false,
+    this.pending = const {},
   });
 
   final List<SavedLevel> saved;
+  final Set<Object> pending;
   final bool offline;
   final bool syncing;
 

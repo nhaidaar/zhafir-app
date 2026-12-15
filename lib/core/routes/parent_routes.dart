@@ -124,12 +124,18 @@ final parentRoutes = [
   ),
   _parentRoute(
     'sign-out',
-    (context, ref, access, profile) => SignOutView(
-      onConfirm: () {
-        ref.read(downloadsProvider.notifier).clear();
-        context.go('/');
-      },
-    ),
+    (context, ref, access, profile) =>
+        ref.watch(downloadsProvider).pending.isNotEmpty
+        ? PendingProgressView(
+            onReturn: () =>
+                Navigator.of(context).popUntil(ModalRoute.withName('journey')),
+          )
+        : SignOutView(
+            onConfirm: () {
+              ref.read(downloadsProvider.notifier).clear();
+              context.go('/');
+            },
+          ),
   ),
   _parentRoute('child-progress', (context, ref, access, profile) {
     return forGrade(ref, profile, (paths) {

@@ -1,3 +1,4 @@
+import 'package:zhafir/features/downloads/presentation/view_models/downloads_controller.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -176,6 +177,14 @@ final subjectRoutes = [
       builder: (context, ref, _) {
         final (:game, :number) = s.extra as LevelArgs;
         final provider = lessonProvider(game, number);
+        void changed() =>
+            ref.read(downloadsProvider.notifier).markProgress(game.child.id);
+        ref.listen(provider, (_, _) => changed());
+        ref.listen(
+          quizControllerProvider(levelKey(game, number))
+              .select((state) => (state?.attempt, state?.draft)),
+          (_, _) => changed(),
+        );
         final stage = ref.watch(provider.select((state) => state.stage));
         final save = ref.read(provider.notifier).save;
         final exitLabel = s.uri.queryParameters['from'] == 'saved'
