@@ -35,7 +35,7 @@ class _CompanionViewState extends ConsumerState<CompanionView> {
 
   void _confirm() {
     if (_saved) {
-      context.go('/subjects', extra: widget.profile);
+      context.go('/subjects', extra: widget.profile.saved!);
     } else {
       widget.profile.companion = _friend;
       ref.read(profilesControllerProvider.notifier).save(widget.profile);

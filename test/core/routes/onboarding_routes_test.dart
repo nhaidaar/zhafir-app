@@ -1,84 +1,13 @@
-import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:zhafir/app/zhafir_app.dart';
-import 'package:zhafir/core/routes/subject_routes.dart';
-import 'package:zhafir/features/quiz/data/quiz_catalog.dart';
-import 'package:zhafir/features/quiz/domain/quiz.dart';
-import 'package:zhafir/features/quiz/presentation/view_models/quiz_controller.dart';
-import 'package:zhafir/features/subjects/data/subject_catalog.dart';
 import 'package:zhafir/shared/models/child_profile.dart';
-import 'package:zhafir/shared/models/study_path.dart';
 
-late List<StudyPath> catalog;
-late Map<String, Quiz> quizzes;
-
-extension on WidgetTester {
-  Future<void> launch({
-    Size size = const Size(390, 844),
-    double scale = 1,
-    Map<String, Quiz>? banks,
-  }) async {
-    view.devicePixelRatio = 1;
-    view.physicalSize = size;
-    platformDispatcher.textScaleFactorTestValue = scale;
-    addTearDown(view.reset);
-    addTearDown(platformDispatcher.clearTextScaleFactorTestValue);
-    await pumpWidget(
-      ProviderScope(
-        overrides: [
-          subjectCatalogProvider.overrideWith((ref) => catalog),
-          quizClockProvider.overrideWithValue(binding.clock.stopwatch),
-          quizCatalogProvider.overrideWith((ref) => banks ?? quizzes),
-        ],
-        child: const ZhafirApp(),
-      ),
-    );
-    await pumpAndSettle();
-  }
-
-  Future<void> fillName(String name) async {
-    await tapLabel('Tulis nama');
-    await enterText(find.byType(TextField), name);
-    await pumpAndSettle();
-    await tapLabel('Pilih avatar');
-  }
-
-  Future<void> backOne() async {
-    await binding.handlePopRoute();
-    await pumpAndSettle();
-  }
-
-  Future<void> startProfile() async {
-    await tapLabel('Mulai bersama');
-    await tapLabel('Lanjutkan masuk');
-    await tapLabel('Saya setuju');
-  }
-
-  Future<void> tapLabel(String label) async {
-    final target = find.text(label);
-    expect(target, findsOneWidget);
-    if (target.hitTestable().evaluate().isEmpty) {
-      await ensureVisible(target);
-      await pumpAndSettle();
-    }
-    await tap(target);
-    await pumpAndSettle();
-  }
-}
+import 'route_tester.dart';
 
 void main() {
-  TestWidgetsFlutterBinding.ensureInitialized();
-  setUpAll(() async {
-    catalog = await loadSubjectCatalog(rootBundle);
-    quizzes = await loadQuizCatalog(rootBundle);
-    await (FontLoader(
-      'DM Sans',
-    )..addFont(rootBundle.load('assets/fonts/DMSans.ttf'))).load();
-  });
+  setUpRouteTests();
 
   testWidgets('parents can retry access or leave from help', (tester) async {
     await tester.launch();
@@ -671,21 +600,7 @@ void main() {
   testWidgets(
     'a quiz unlocks the next stop and the map shows earned XP after a timed finish',
     (tester) async {
-      await tester.launch(
-        banks: {
-          'b-mtk-1': Quiz(
-            questions: quizzes['b-mtk-1']!.questions,
-            count: 1,
-            shuffle: false,
-          ),
-          'b-mtk-2': Quiz(
-            questions: quizzes['b-mtk-2']!.questions,
-            count: 2,
-            shuffle: false,
-            seconds: 90,
-          ),
-        },
-      );
+      await tester.launch(banks: shortMathQuizzes);
       for (final action in [
         'Sudah punya akun',
         'Lanjutkan masuk',
@@ -922,13 +837,6 @@ void main() {
     tester,
   ) async {
     await tester.launch();
-    Future<void> checkPage() async {
-      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(textContrastGuideline));
-    }
-
     for (final action in [
       'Sudah punya akun',
       'Lanjutkan masuk',
@@ -937,11 +845,11 @@ void main() {
       'Tulis nama',
     ]) {
       await tester.tapLabel(action);
-      await checkPage();
+      await tester.checkAccessibility();
     }
     await tester.enterText(find.byType(TextField), 'Anisa');
     await tester.pumpAndSettle();
-    await checkPage();
+    await tester.checkAccessibility();
     for (final action in [
       'Pilih avatar',
       'Jeruk',
@@ -951,7 +859,7 @@ void main() {
       'Simpan teman',
     ]) {
       await tester.tapLabel(action);
-      await checkPage();
+      await tester.checkAccessibility();
     }
   });
 

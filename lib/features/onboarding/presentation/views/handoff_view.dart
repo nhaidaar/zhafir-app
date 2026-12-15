@@ -6,6 +6,7 @@ import 'package:zhafir/core/theme/app_layout.dart';
 import 'package:zhafir/core/utils/screen_size.dart';
 import 'package:zhafir/shared/models/child_profile.dart';
 import 'package:zhafir/shared/widgets/app_icon.dart';
+import 'package:zhafir/shared/widgets/beru_hero.dart';
 import 'package:zhafir/shared/widgets/choice_card.dart';
 import 'package:zhafir/shared/widgets/choice_grid.dart';
 import 'package:zhafir/shared/widgets/heading.dart';
@@ -17,13 +18,18 @@ import 'package:zhafir/shared/widgets/round_action.dart';
 
 import '../view_models/profiles_state.dart';
 import '../widgets/avatar_card.dart';
-import '../widgets/beru_hero.dart';
 import 'nickname_view.dart';
 
 class HandoffView extends StatefulWidget {
-  const HandoffView({super.key, required this.profile, required this.onReady});
+  const HandoffView({
+    super.key,
+    required this.profile,
+    required this.onReady,
+    this.canEdit = true,
+  });
   final ProfileDraft profile;
   final VoidCallback onReady;
+  final bool canEdit;
 
   @override
   State<HandoffView> createState() => _HandoffViewState();
@@ -41,52 +47,49 @@ class _HandoffViewState extends State<HandoffView> {
     final text = Theme.of(context).textTheme;
     final avatar = profile.avatar;
     final tablet = context.tablet;
-    final info = Semantics(
-      hint: 'Ubah nama anak',
-      child: ChoiceCard(
-        onTap: _edit,
-        padding: 16,
-        child: Row(
-          spacing: 16,
-          children: [
-            CircleAvatar(
-              radius: tablet ? 36 : 32,
-              backgroundColor: avatar.color,
-              child: SvgPicture.asset(
-                'assets/${avatar.asset}.svg',
-                width: tablet ? 60 : 52,
-                semanticsLabel: 'Avatar ${avatar.label}',
-              ),
-            ),
-            Expanded(
-              child: Column(
-                spacing: 4,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(profile.name, style: text.titleLarge),
-                  Text(
-                    'Kelas ${profile.grade}',
-                    style: text.bodyLarge!.copyWith(
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (tablet)
-              _Pill('Ubah nama', 'profile', style: text.labelLarge!)
-            else
-              const CircleAvatar(
-                radius: 18,
-                backgroundColor: AppColors.success,
-                child: AppIcon('done', color: AppColors.surface, size: 22),
-              ),
-          ],
+    final details = Row(
+      spacing: 16,
+      children: [
+        CircleAvatar(
+          radius: tablet ? 36 : 32,
+          backgroundColor: avatar.color,
+          child: SvgPicture.asset(
+            'assets/${avatar.asset}.svg',
+            width: tablet ? 60 : 52,
+            semanticsLabel: 'Avatar ${avatar.label}',
+          ),
         ),
-      ),
+        Expanded(
+          child: Column(
+            spacing: 4,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(profile.name, style: text.titleLarge),
+              Text(
+                'Kelas ${profile.grade}',
+                style: text.bodyLarge!.copyWith(color: AppColors.textSecondary),
+              ),
+            ],
+          ),
+        ),
+        if (tablet && widget.canEdit)
+          _Pill('Ubah nama', 'profile', style: text.labelLarge!)
+        else
+          const CircleAvatar(
+            radius: 18,
+            backgroundColor: AppColors.success,
+            child: AppIcon('done', color: AppColors.surface, size: 22),
+          ),
+      ],
     );
+    final info = widget.canEdit
+        ? Semantics(
+            hint: 'Ubah nama anak',
+            child: ChoiceCard(onTap: _edit, padding: 16, child: details),
+          )
+        : Padding(padding: const EdgeInsets.all(16), child: details);
 
-    if (tablet) {
+    if (tablet && widget.canEdit) {
       return LearningScaffold(
         label: 'Keluarga',
         header: Row(
@@ -137,7 +140,7 @@ class _HandoffViewState extends State<HandoffView> {
     }
     return LearningScaffold(
       label: 'Profil siap',
-      step: 4,
+      step: widget.canEdit ? 4 : null,
       sections: [
         Column(
           spacing: context.shortScreen ? 12 : 32,
@@ -180,7 +183,10 @@ class _HandoffViewState extends State<HandoffView> {
             ),
           ],
         ),
-        PrimaryAction('Aku siap!', onTap: widget.onReady),
+        PrimaryAction(
+          tablet ? 'Berikan kepada anak' : 'Aku siap!',
+          onTap: widget.onReady,
+        ),
       ],
     );
   }

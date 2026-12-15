@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
+import 'package:zhafir/core/routes/parent_routes.dart';
 import 'package:zhafir/core/routes/subject_routes.dart';
 
 import '../../features/onboarding/presentation/view_models/profiles_state.dart';
@@ -25,6 +26,7 @@ final onboardingRoutes = [
     ),
     routes: [
       ...subjectRoutes,
+      ...parentRoutes,
       GoRoute(
         path: 'parent',
         builder: (context, state) => ParentAccessView(
@@ -50,6 +52,22 @@ final onboardingRoutes = [
         builder: (context, _) => ProfilesView(
           onAdd: () => context.push<void>('/consent', extra: true),
           onSelect: (draft) => context.push<void>('/handoff', extra: draft),
+        ),
+      ),
+      GoRoute(
+        path: 'switch',
+        redirect: (_, state) => state.extra == true ? null : _returningParent,
+        builder: (context, _) => ProfilesView(
+          onSelect: (draft) =>
+              context.push<void>('/switch-child', extra: draft),
+        ),
+      ),
+      _profileRoute(
+        'switch-child',
+        (context, draft) => HandoffView(
+          profile: draft,
+          canEdit: false,
+          onReady: () => context.push('/companion', extra: draft),
         ),
       ),
       GoRoute(

@@ -17,11 +17,13 @@ class LevelDetailsView extends ConsumerWidget {
     this.game,
     this.number, {
     super.key,
+    required this.onOpen,
     this.questionCount,
     this.seconds,
   });
   final Adventure game;
   final int number;
+  final VoidCallback onOpen;
   final int? questionCount, seconds;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -142,10 +144,12 @@ class LevelDetailsView extends ConsumerWidget {
         ),
         PrimaryAction(
           saved ? 'Lanjut belajar' : 'Mulai belajar',
-          onTap: () => context.pushReplacement(
-            saved ? '/lesson' : '/download',
-            extra: (game: game, number: number),
-          ),
+          onTap: saved
+              ? onOpen
+              : () => context.pushReplacement(
+                  '/download',
+                  extra: (game: game, number: number),
+                ),
         ),
       ],
     );

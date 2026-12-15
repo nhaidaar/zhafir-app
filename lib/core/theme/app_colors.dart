@@ -10,6 +10,7 @@ abstract final class AppColors {
   static const reward = Color(0xFF6442CD);
   static const success = Color(0xFF3E691F);
   static const retry = Color(0xFFAE2849);
+  static const blush = Color(0xFFFFF0F2);
   static const divider = Color(0xFFE6DFE3);
   static const surface = Color(0xFFFFFFFF);
   static const lesson = Color(0xFFFFF9F2);

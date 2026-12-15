@@ -23,7 +23,7 @@ final quizReviewOnEntryProvider = Provider.autoDispose
 
 @Riverpod(keepAlive: true)
 class QuizController extends _$QuizController {
-  late final Stopwatch _clock;
+  late Stopwatch _clock;
   late StudyPath _path;
   late int _level;
   Timer? _tick;
@@ -186,6 +186,10 @@ class QuizController extends _$QuizController {
 class QuizResultsController extends _$QuizResultsController {
   @override
   QuizHistory build() => const [];
+
+  void removeChild(Object id) {
+    state = state.where((entry) => entry.key.child != id).toList();
+  }
 
   void record(LevelKey key, QuizAttempt attempt, StudyPath path, int level) {
     final history = state.forLevel(key);

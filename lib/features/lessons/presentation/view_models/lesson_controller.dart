@@ -3,7 +3,7 @@ import 'package:zhafir/shared/models/study_path.dart';
 
 import 'lesson_state.dart';
 
-final _lessons =
+final lessonsProvider =
     NotifierProvider.family<LessonController, LessonState, LevelKey>(
       (_) => LessonController(),
     );
@@ -11,7 +11,7 @@ final _lessons =
 NotifierProvider<LessonController, LessonState> lessonProvider(
   Adventure game,
   int number,
-) => _lessons(levelKey(game, number));
+) => lessonsProvider(levelKey(game, number));
 
 class LessonController extends Notifier<LessonState> {
   @override
@@ -33,5 +33,28 @@ class LessonController extends Notifier<LessonState> {
       retry: retry ?? state.retry,
       success: success ?? state.success,
     );
+  }
+}
+
+final lessonVisitsProvider =
+    NotifierProvider<LessonVisitsController, List<LessonVisit>>(
+      LessonVisitsController.new,
+    );
+
+class LessonVisitsController extends Notifier<List<LessonVisit>> {
+  @override
+  List<LessonVisit> build() => const [];
+
+  void removeChild(Object id) {
+    state = state.where((visit) => visit.key.child != id).toList();
+  }
+
+  void open(Adventure game, int number) {
+    final key = levelKey(game, number);
+    state = [
+      (key: key, path: game.path, number: number),
+      for (final visit in state)
+        if (visit.key != key) visit,
+    ];
   }
 }

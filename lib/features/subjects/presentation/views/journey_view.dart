@@ -74,35 +74,59 @@ class JourneyView extends ConsumerWidget {
       header: Row(
         spacing: 12,
         children: [
-          if (!narrow)
-            CircleAvatar(
-              radius: 30,
-              backgroundColor: profile.avatar.color,
-              child: Padding(
-                padding: const EdgeInsets.all(6),
-                child: IllustrationAsset(profile.avatar.asset),
-              ),
-            ),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 4,
-              children: [
-                Text(
-                  profile.name,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: narrow ? text.labelLarge : text.titleLarge,
+            child: Tooltip(
+              message: 'Pilih profil anak',
+              child: InkWell(
+                borderRadius: BorderRadius.circular(24),
+                onTap: () => context.push('/switch', extra: true),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 56),
+                  child: Row(
+                    spacing: 12,
+                    children: [
+                      if (!narrow)
+                        CircleAvatar(
+                          radius: 30,
+                          backgroundColor: profile.avatar.color,
+                          child: Padding(
+                            padding: const EdgeInsets.all(6),
+                            child: IllustrationAsset(profile.avatar.asset),
+                          ),
+                        ),
+                      Flexible(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          spacing: 4,
+                          children: [
+                            Text(
+                              profile.name,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: narrow ? text.labelLarge : text.titleLarge,
+                            ),
+                            Text(
+                              'Kelas ${profile.grade}',
+                              style: text.bodyMedium,
+                            ),
+                          ],
+                        ),
+                      ),
+                      const RotatedBox(
+                        quarterTurns: 1,
+                        child: AppIcon('next', size: 16),
+                      ),
+                    ],
+                  ),
                 ),
-                Text('Kelas ${profile.grade}', style: text.bodyMedium),
-              ],
+              ),
             ),
           ),
           if (kDebugMode) const ConnectivityButton(),
           RoundAction(
             icon: 'family',
-            label: 'Pilih profil anak',
-            onTap: () => context.go('/profiles', extra: true),
+            label: 'Ruang orang tua',
+            onTap: () => context.push('/parent-gate', extra: profile),
           ),
         ],
       ),

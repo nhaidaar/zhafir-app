@@ -2,7 +2,7 @@
 
 Zhafir is an Indonesian learning adventure for children aged 6–12. The Flutter app targets Android and iOS phones and tablets. Both platforms use `com.nhaidaar.zhafir`.
 
-This preview runs from [Selamat datang](https://www.figma.com/design/Z1qNlKUv5LuWaCrTjK921B/Zhafir?node-id=159-85345) through lessons, quizzes, level unlocks and progress review. Parent access and consent are simulated. The app uses bundled content and makes no backend requests. Restarting clears profile changes, saved levels, quiz history, stars, badges and XP. Use sample names.
+This preview runs from [Selamat datang](https://www.figma.com/design/Z1qNlKUv5LuWaCrTjK921B/Zhafir?node-id=159-85345) through lessons, quizzes, level unlocks, progress review and family settings. Parent access and consent are simulated. The app uses bundled content and makes no backend requests. Restarting restores the sample family and clears profile changes, preferences, saved levels, quiz history, stars, badges and XP. Use sample names.
 
 1. Choose **Mulai bersama** → **Lanjutkan masuk** to review consent. After **Saya setuju**, enter a nickname of up to 12 letters and spaces, pick an avatar and choose a grade.
 2. Alternatively, choose **Sudah punya akun** → **Lanjutkan masuk** to pick Dara, Bima or another saved child. Use the settings button to rename a child or **Tambah profil** to add one.
@@ -23,6 +23,22 @@ Tap the XP medal on **Perjalananku** to open [**Kemajuanku**](https://www.figma.
 - **Riwayat kuis** lists every completed attempt, newest first. Tap an entry to review the original questions, late answers, corrections and explanations. Replays have their own entries, including those that add 0 XP.
 
 Each profile keeps its own totals and history across grade changes. The [empty screens and review example](https://www.figma.com/design/Z1qNlKUv5LuWaCrTjK921B/Zhafir?node-id=396-704674) show the first visit and a completed map.
+
+## Manage the family
+
+On **Perjalananku**, tap the child's name or avatar to switch between existing profiles. Tap the family icon → **Konfirmasi akses** to enter [**Ruang orang tua**](https://www.figma.com/design/Z1qNlKUv5LuWaCrTjK921B/Zhafir?node-id=159-106536). The handoff repeats on each visit. This preview accepts a tap without verifying an adult's identity.
+
+- **Kemajuan belajar** shows lifetime XP, completed levels in the current grade and the last level opened in that grade.
+- **Ubah nama** changes the selected child's nickname. **Ubah kelas** keeps the subject and topic when available. Return to an earlier grade to resume its progress. **Pilih profil lain** opens the family picker with profile management.
+- [**Pengaturan keluarga**](https://www.figma.com/design/Z1qNlKUv5LuWaCrTjK921B/Zhafir?node-id=159-106537) controls the system click on quiz completion and reduced motion across profiles. The app also respects the device's reduced motion setting.
+
+| Confirmed action | Effect during this session |
+| --- | --- |
+| **Keluar dari akun** | Clears all downloaded levels. Choose **Sudah punya akun** to return to the same profiles, answers and progress. Download a level again to resume a paused quiz. |
+| **Izin data anak** → **Tarik izin dan hapus profil** | Removes that child's profile, downloads, unfinished work, quiz history and rewards across all grades. Siblings keep their data. |
+| **Hapus akun** | Removes all profiles and their data and resets family preferences. Signing in again shows an empty profile picker. |
+
+Both removal flows require a [second confirmation](https://www.figma.com/design/Z1qNlKUv5LuWaCrTjK921B/Zhafir?node-id=159-111028). **Batalkan** leaves the data intact.
 
 ## Quiz content and rewards
 
@@ -54,7 +70,7 @@ Replace `<device-id>` with an ID from `flutter devices`. With one connected devi
 
 ## Feature-first architecture
 
-[main.dart](lib/main.dart) registers the font license and starts [ZhafirApp](lib/app/zhafir_app.dart). The app connects the Indonesian locale, [AppTheme](lib/core/theme/app_theme.dart) and `go_router` with [onboarding](lib/core/routes/onboarding_routes.dart) and [learning routes](lib/core/routes/subject_routes.dart).
+[main.dart](lib/main.dart) registers the font license and starts [ZhafirApp](lib/app/zhafir_app.dart). The app connects the Indonesian locale, [AppTheme](lib/core/theme/app_theme.dart) and `go_router` with [onboarding](lib/core/routes/onboarding_routes.dart), [learning](lib/core/routes/subject_routes.dart) and [parent routes](lib/core/routes/parent_routes.dart).
 
 Features own their presentation, business rules and data access. Onboarding currently needs only presentation.
 
@@ -73,7 +89,8 @@ Features own their presentation, business rules and data access. Onboarding curr
 | [Practice](lib/features/practice/) | Counting, answer choices, feedback and retries |
 | [Quiz](lib/features/quiz/) | Offline question banks, activities, timers, review, stars and XP |
 | [Progress](lib/features/progress/) | Subject maps, badge milestones and completed quiz history |
-| [Feature widgets](lib/features/onboarding/presentation/widgets/) | Family illustrations and avatar cards |
+| [Parent area](lib/features/parent/) | Parent handoff, child progress and grade, family settings, sign-out and data removal |
+| [Onboarding widgets](lib/features/onboarding/presentation/widgets/) | Welcome illustration and avatar cards |
 
 The root Riverpod `ProviderScope` keeps profiles, saved levels and lesson progress available across routes. Run `dart run build_runner build` after editing annotated controllers such as the [quiz controller](lib/features/quiz/presentation/view_models/quiz_controller.dart). Tests cover [navigation](test/core/routes/), [feature behavior](test/features/) and [bundled assets](test/core/theme/assets_test.dart).
 
