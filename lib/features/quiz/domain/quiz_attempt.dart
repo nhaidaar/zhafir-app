@@ -19,9 +19,10 @@ typedef QuizResult = ({
 });
 
 class QuizAttempt {
-  QuizAttempt.start(this.quiz)
+  QuizAttempt.start(Quiz quiz) : this.fromDraw(quiz, quiz.draw(Random()));
+
+  QuizAttempt.fromDraw(this.quiz, this.items)
     : roundStart = 0,
-      items = quiz.draw(Random()),
       pending = List.generate(quiz.count, (index) => index),
       answers = const [];
 

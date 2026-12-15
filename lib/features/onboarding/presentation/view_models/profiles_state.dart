@@ -1,9 +1,10 @@
 import 'package:zhafir/shared/models/child_profile.dart';
 
 class ProfilesState {
-  ProfilesState(List<ChildProfile> profiles)
+  ProfilesState(List<ChildProfile> profiles, {this.signedIn = false})
     : profiles = List.unmodifiable(profiles);
   final List<ChildProfile> profiles;
+  final bool signedIn;
 
   ChildProfile? find(Object id) =>
       profiles.where((profile) => profile.id == id).firstOrNull;

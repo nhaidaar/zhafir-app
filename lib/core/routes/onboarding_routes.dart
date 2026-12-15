@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zhafir/features/onboarding/presentation/view_models/profiles_controller.dart';
 import 'package:zhafir/core/routes/parent_routes.dart';
 import 'package:zhafir/core/routes/subject_routes.dart';
 
@@ -30,12 +32,16 @@ final onboardingRoutes = [
       GoRoute(
         path: 'parent',
         builder: (context, state) => ParentAccessView(
-          onContinue: () => context.push(
-            state.uri.queryParameters['returning'] == 'true'
-                ? '/profiles'
-                : '/consent',
-            extra: true,
-          ),
+          onContinue: () {
+            final returning = state.uri.queryParameters['returning'] == 'true';
+            if (returning) {
+              ProviderScope.containerOf(
+                context,
+                listen: false,
+              ).read(profilesControllerProvider.notifier).setSignedIn(true);
+            }
+            context.push(returning ? '/profiles' : '/consent', extra: true);
+          },
         ),
       ),
       GoRoute(

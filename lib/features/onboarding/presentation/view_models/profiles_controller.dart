@@ -13,8 +13,16 @@ class ProfilesController extends _$ProfilesController {
     ChildProfile('Bima', Avatar.orange, 1),
   ]);
 
+  void restore(ProfilesState saved) => state = saved;
+  void setSignedIn(bool value) =>
+      state = ProfilesState(state.profiles, signedIn: value);
+
   void removeChild(Object id) {
-    state = ProfilesState(state.profiles.where((p) => p.id != id).toList());
+    final remaining = state.profiles.where((p) => p.id != id).toList();
+    state = ProfilesState(
+      remaining,
+      signedIn: state.signedIn && remaining.isNotEmpty,
+    );
   }
 
   void save(ProfileDraft draft, {String? pathId}) {
@@ -32,6 +40,6 @@ class ProfilesController extends _$ProfilesController {
       for (final profile in state.profiles)
         profile == previous ? next : profile,
       if (previous == null) next,
-    ]);
+    ], signedIn: true);
   }
 }

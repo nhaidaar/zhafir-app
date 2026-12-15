@@ -2,17 +2,23 @@
 
 Zhafir is an Indonesian learning adventure for children aged 6–12. The Flutter app targets Android and iOS phones and tablets. Both platforms use `com.nhaidaar.zhafir`.
 
-This preview runs from [Selamat datang](https://www.figma.com/design/Z1qNlKUv5LuWaCrTjK921B/Zhafir?node-id=159-85345) through lessons, quizzes, level unlocks, progress review and family settings. Parent access and consent are simulated. The app uses bundled content and makes no backend requests. Restarting restores the sample family and clears profile changes, preferences, saved levels, quiz history, stars, badges and XP. Use sample names.
+This preview runs from [Selamat datang](https://www.figma.com/design/Z1qNlKUv5LuWaCrTjK921B/Zhafir?node-id=159-85345) through lessons, quizzes, level unlocks, progress review and family settings. Parent access and consent are simulated. The app uses bundled content and makes no backend requests. A fresh install starts with the sample family. Signed-in families return to the child picker after restarting. Sign-out and account deletion return to Welcome. Use sample names and answers. Access is simulated and the local save is not encrypted by the app.
 
 1. Choose **Mulai bersama** → **Lanjutkan masuk** to review consent. After **Saya setuju**, enter a nickname of up to 12 letters and spaces, pick an avatar and choose a grade.
 2. Alternatively, choose **Sudah punya akun** → **Lanjutkan masuk** to pick Dara, Bima or another saved child. Use the settings button to rename a child or **Tambah profil** to add one.
 3. Review the profile, hand the device to the child and choose Rubi, Bilu or Luna. **Simpan teman** saves the selection for that child. **Selesai** opens subject selection.
 4. Choose a subject or open [**Perjalananku**](https://www.figma.com/design/Z1qNlKUv5LuWaCrTjK921B/Zhafir?node-id=159-89089) to revisit the child's latest selection. The [local catalog](assets/data/subjects.json) uses route IDs and first-level titles from the [curriculum sample](docs/samples/kurikulum-sd.json). Grades 3–6 also offer **Alam** and **Sejarah** under **IPAS**.
 5. Tap **Lanjutkan** to open the adventure map. Choose **Mulai level 1** or select the first level in **Daftar level**. Small screens and enlarged text can open the list directly.
-6. Tap **Mulai belajar** to prepare the level automatically. Read **Materi**, then choose **Lihat contoh** → **Coba latihan**. Pause and choose **Simpan dan keluar** to resume later in the same session.
+6. Tap **Mulai belajar** to prepare the level automatically. Read **Materi**, then choose **Lihat contoh** → **Coba latihan**. Pause and choose **Simpan dan keluar** to resume later, even after restarting.
 7. For a counting exercise, choose Dara → **Matematika** → **Kebun jeruk**. Tap each basket, then **Pilih jawaban**. After a mistake, choose **Coba lagi** or **Baca materi**. Solve both the three-basket and four-basket questions, then choose **Lanjut ke kuis** → **Mulai kuis**.
 8. Answer three questions from the **Kebun jeruk** bank. Use **Lihat petunjuk** for a clue. **Lihat pembahasan** shows the original answers and explanations. **Coba lagi** revisits only missed questions.
 9. Choose **Kembali ke peta** to see **Berbagi rata** unlock, or **Main lagi** to improve the score. For a 90-second quiz, choose Dara → **Bahasa Indonesia** → **Sepeda Raka**. Submit two correct answers and let time expire. Finish the last question without a timer to earn 23 of 35 XP. A perfect replay adds 12.
+
+## Restart and local storage
+
+The app replaces a versioned `family.json` in the application support directory after each change. A failed write keeps the last complete save and offers **Coba lagi**. If a save is unreadable or incompatible with the bundled paths, startup stops instead of overwriting it. A sudden force-stop can lose changes still being written.
+
+Try closing during practice or a timed quiz. Pick the same child and reopen the level. The quiz keeps its question order, draft, submitted answers and remaining time. Tap **Lanjutkan kuis** to resume the clock. Family preferences and each child's saved levels, history and rewards stay on this device. A prepared level records access to bundled content. No lesson files are fetched.
 
 ## Check a child's progress
 
@@ -32,7 +38,7 @@ On **Perjalananku**, tap the child's name or avatar to switch between existing p
 - **Ubah nama** changes the selected child's nickname. **Ubah kelas** keeps the subject and topic when available. Return to an earlier grade to resume its progress. **Pilih profil lain** opens the family picker with profile management.
 - [**Pengaturan keluarga**](https://www.figma.com/design/Z1qNlKUv5LuWaCrTjK921B/Zhafir?node-id=159-106537) controls the system click on quiz completion and reduced motion across profiles. The app also respects the device's reduced motion setting.
 
-| Confirmed action | Effect during this session |
+| Confirmed action | Effect on this device |
 | --- | --- |
 | **Keluar dari akun** | Waits for any pending progress to sync, then clears all downloaded levels on confirmation. Choose **Sudah punya akun** to return to the same profiles, answers and progress. Download a level again to resume a paused quiz. |
 | **Izin data anak** → **Tarik izin dan hapus profil** | Removes that child's profile, downloads, unfinished work, quiz history and rewards across all grades. Siblings keep their data. |
@@ -44,7 +50,7 @@ Both removal flows require a [second confirmation](https://www.figma.com/design/
 
 The [local catalog](assets/data/subjects.json) uses the lesson question as the first practice step. Append ordered `followUps` with `prompt`, `choices`, a zero-based `correctIndex`, and `explanation`. An optional `hint` overrides the material and `groups` repeats the first illustration. A retry keeps earlier steps complete. Replay resets practice. Only the quiz awards XP.
 
-The optional `scene` selects a built-in activity. Exploration in **Materi** is optional and separate from **Latihan**. Pause and resume work offline within the same app session.
+The optional `scene` selects a built-in activity. Exploration in **Materi** is optional and separate from **Latihan**. Pause and resume work offline across restarts.
 
 | Scene | Try it | Practice |
 | --- | --- | --- |
@@ -66,7 +72,7 @@ The [question banks](assets/data/quizzes.json) cover all 33 distinct [level IDs]
 ## Try the download simulation
 
 - Open **Level tersimpan** from subject selection or **Perjalananku** to revisit prepared levels. Each child and grade has a simulated 10 MB allowance. Two 4 MB levels fit. Try a third path to see **Ruang unduhan**, then choose **Kelola unduhan**, remove a level and retry. Removing a download preserves lesson progress.
-- In debug builds, tap the signal icon on **Perjalananku** or **Persiapan** to simulate losing internet. A new download waits while saved levels remain available. Tap the icon again to simulate reconnecting and resume preparation. The connection, storage and sync indicators are simulated in memory.
+- In debug builds, tap the signal icon on **Perjalananku** or **Persiapan** to simulate losing internet. A new download waits while saved levels remain available. Tap the icon again to simulate reconnecting and resume preparation. The connection, download sizes and sync operation are simulated.
 
 ## Try recovery states
 
@@ -78,7 +84,7 @@ On **Perjalananku** in a debug build, **long-press the signal icon** to open **S
 
 To try **Simpan kemajuan dulu**, open a prepared level offline, make progress, then try signing out through family settings. Switching profiles or removing a download keeps the pending work. Tap the signal icon on **Perjalananku** to reconnect. Sign-out becomes available after the two-second simulated sync completes. Being offline by itself allows sign-out.
 
-All simulations are local to the current session. The app makes no cross-device or authentication requests.
+Recovery scenarios are temporary. Saved levels, simulated offline status and pending progress survive restarts. The app makes no cross-device or authentication requests.
 
 ## Run
 
@@ -139,7 +145,7 @@ flutter build apk --debug
 flutter build ios --debug --simulator
 ```
 
-The Android build was verified with SDK 36 and JDK 21 and 27. The iOS simulator build used Xcode 27.2 and the iOS 26.5 runtime. Android uses debug signing. Set up release signing separately before distribution.
+The Android debug build passed with JDK 21. With JDK 27 Gradle reported unsupported class file version 71. To use JDK 21 for a single build, run `GRADLE_OPTS="-Dorg.gradle.java.home=/path/to/jdk21" flutter build apk --debug`. The iOS simulator build used Xcode 27.2 and the iOS 26.5 runtime. Android uses debug signing. Set up release signing separately before distribution.
 
 ## Mascot animations
 

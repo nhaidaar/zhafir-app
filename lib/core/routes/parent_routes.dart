@@ -134,7 +134,7 @@ final parentRoutes = [
           )
         : SignOutView(
             onConfirm: () {
-              ref.read(downloadsProvider.notifier).clear();
+              ref.read(familySettingsControllerProvider.notifier).signOut();
               context.go('/');
             },
           ),

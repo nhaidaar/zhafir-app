@@ -2,7 +2,7 @@
 
 Zhafir is a Flutter learning adventure for Indonesian children aged 6–12 on Android and iOS phones and tablets. The application ID on both platforms is `com.nhaidaar.zhafir`.
 
-Read [README.md](README.md) for setup and [CONTEXT.md](CONTEXT.md) for product terms. The runnable app includes lessons, practice, offline quizzes, answer review and sequential progress. Parent access and consent are simulated. Child profiles, prepared levels, answers and rewards last only for the current session.
+Read [README.md](README.md) for setup and [CONTEXT.md](CONTEXT.md) for product terms. The runnable app includes lessons, practice, offline quizzes, answer review and sequential progress. Parent access and consent are simulated. Child profiles, prepared levels, answers and rewards persist in the local family save across restarts.
 
 ## Workflow
 

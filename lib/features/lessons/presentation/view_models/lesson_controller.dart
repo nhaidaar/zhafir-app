@@ -51,6 +51,8 @@ class LessonVisitsController extends Notifier<List<LessonVisit>> {
   @override
   List<LessonVisit> build() => const [];
 
+  void restore(List<LessonVisit> visits) => state = visits;
+
   void removeChild(Object id) {
     state = state.where((visit) => visit.key.child != id).toList();
   }
