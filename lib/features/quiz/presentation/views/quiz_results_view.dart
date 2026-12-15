@@ -19,6 +19,7 @@ class QuizResultsView extends StatelessWidget {
   const QuizResultsView({
     super.key,
     required this.attempt,
+    required this.recap,
     required this.badges,
     required this.history,
     required this.game,
@@ -29,6 +30,7 @@ class QuizResultsView extends StatelessWidget {
   });
 
   final QuizAttempt attempt;
+  final bool recap;
   final int badges;
   final List<QuizResult> history;
   final Adventure game;
@@ -111,11 +113,15 @@ class QuizResultsView extends StatelessWidget {
     final score =
         '${attempt.firstCorrect} dari $count benar ${attempt.quiz.seconds == null ? 'pada percobaan pertama' : 'tepat waktu'}.';
     final split = context.tablet && MediaQuery.sizeOf(context).width >= 960;
-    final celebration = _Celebration(friend: friend, stars: result.stars);
+    final celebration = _Celebration(
+      friend: friend,
+      stars: result.stars,
+      still: recap || MediaQuery.disableAnimationsOf(context),
+    );
     final summary = Column(
       spacing: 8,
       children: [
-        Heading(title),
+        Heading(recap ? 'Hasil terakhir' : title),
         if (!split) celebration,
         Container(
           decoration: BoxDecoration(
@@ -133,7 +139,7 @@ class QuizResultsView extends StatelessWidget {
               ),
               Flexible(
                 child: Text(
-                  '+${result.earned} XP',
+                  recap ? '${result.earned} XP' : '+${result.earned} XP',
                   textAlign: TextAlign.center,
                   style: text.headlineMedium!.copyWith(color: AppColors.amber),
                 ),
@@ -146,7 +152,7 @@ class QuizResultsView extends StatelessWidget {
           textAlign: TextAlign.center,
           style: text.titleLarge,
         ),
-        if (!replay && !finished)
+        if (!recap && !replay && !finished)
           Text(
             'Level ${number + 1} terbuka!',
             textAlign: TextAlign.center,
@@ -169,7 +175,7 @@ class QuizResultsView extends StatelessWidget {
     );
     return LearningScaffold(
       contentKey: ValueKey(attempt),
-      label: 'Kuis selesai',
+      label: recap ? 'Level $number' : 'Kuis selesai',
       onBack: onExit,
       labelBackground: AppColors.mint,
       labelColor: AppColors.success,
@@ -210,12 +216,16 @@ class QuizResultsView extends StatelessWidget {
 }
 
 class _Celebration extends StatelessWidget {
-  const _Celebration({required this.friend, required this.stars});
+  const _Celebration({
+    required this.friend,
+    required this.stars,
+    required this.still,
+  });
   final String friend;
   final int stars;
+  final bool still;
   @override
   Widget build(BuildContext context) {
-    final still = MediaQuery.disableAnimationsOf(context);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [

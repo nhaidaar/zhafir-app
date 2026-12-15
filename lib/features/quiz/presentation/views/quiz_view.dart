@@ -42,6 +42,7 @@ class QuizView extends ConsumerWidget {
     final records = ref.watch(quizResultsControllerProvider);
     final history = records.forLevel(key);
     final state = ref.watch(provider);
+    final reviewOnEntry = ref.watch(quizReviewOnEntryProvider(key));
     final controller = ref.read(provider.notifier);
     final level = game.path.levels[number - 1];
     final friend = 'characters/${game.child.companion.name}';
@@ -249,10 +250,14 @@ class QuizView extends ConsumerWidget {
         ],
       );
     } else if (state.phase == QuizPhase.review) {
+      final recap = state.attempt == reviewOnEntry;
       screen = QuizResultsView(
         attempt: state.attempt,
-        badges: Achievements(records.forChild(game.child.id))
-            .earnedOn(state.attempt),
+        recap: recap,
+        badges: recap
+            ? 0
+            : Achievements(records.forChild(game.child.id))
+                  .earnedOn(state.attempt),
         history: history,
         game: game,
         number: number,

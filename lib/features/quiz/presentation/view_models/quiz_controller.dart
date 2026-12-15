@@ -14,6 +14,13 @@ part 'quiz_controller.g.dart';
 
 final quizClockProvider = Provider<Stopwatch Function()>((_) => Stopwatch.new);
 
+// Snapshot the result once per visit so a new attempt can still celebrate.
+final quizReviewOnEntryProvider = Provider.autoDispose
+    .family<QuizAttempt?, LevelKey>((ref, key) {
+      final saved = ref.read(quizControllerProvider(key));
+      return saved?.phase == QuizPhase.review ? saved?.attempt : null;
+    });
+
 @Riverpod(keepAlive: true)
 class QuizController extends _$QuizController {
   late final Stopwatch _clock;
