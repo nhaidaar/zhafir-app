@@ -6,11 +6,16 @@ import 'package:zhafir/features/lessons/presentation/view_models/lesson_controll
 import 'package:zhafir/features/onboarding/presentation/view_models/profiles_controller.dart';
 import 'package:zhafir/features/onboarding/presentation/view_models/profiles_state.dart';
 import 'package:zhafir/features/onboarding/presentation/views/nickname_view.dart';
+import 'package:zhafir/features/parent/presentation/view_models/family_settings_controller.dart';
 import 'package:zhafir/features/parent/presentation/views/change_grade_view.dart';
+import 'package:zhafir/features/parent/presentation/views/confirm_removal_view.dart';
+import 'package:zhafir/features/parent/presentation/views/delete_account_view.dart';
 import 'package:zhafir/features/parent/presentation/views/family_settings_view.dart';
 import 'package:zhafir/features/parent/presentation/views/parent_gate_view.dart';
 import 'package:zhafir/features/parent/presentation/views/parent_home_view.dart';
 import 'package:zhafir/features/parent/presentation/views/parent_progress_view.dart';
+import 'package:zhafir/features/parent/presentation/views/permission_view.dart';
+import 'package:zhafir/features/parent/presentation/views/removal_complete_view.dart';
 import 'package:zhafir/features/parent/presentation/views/sign_out_view.dart';
 import 'package:zhafir/features/quiz/domain/quiz_history.dart';
 import 'package:zhafir/features/quiz/presentation/view_models/quiz_controller.dart';
@@ -25,6 +30,8 @@ class _ParentAccess {
 }
 
 const _signIn = '/parent?returning=true';
+
+enum _Removed { profile, lastProfile, account }
 
 final parentRoutes = [
   GoRoute(
@@ -57,8 +64,63 @@ final parentRoutes = [
   _parentRoute(
     'family-settings',
     (context, ref, access, profile) => FamilySettingsView(
+      onPermission: () => context.push('/child-permission', extra: access),
+      onDelete: () => context.push('/delete-account', extra: access),
       onSignOut: () => context.push('/sign-out', extra: access),
     ),
+  ),
+  _parentRoute(
+    'child-permission',
+    (context, ref, access, profile) => PermissionView(
+      profile: profile,
+      onWithdraw: () => context.push('/remove-profile', extra: access),
+    ),
+  ),
+  _parentRoute(
+    'remove-profile',
+    (context, ref, access, profile) => ConfirmRemovalView(
+      name: profile.name,
+      onConfirm: () {
+        ref
+            .read(familySettingsControllerProvider.notifier)
+            .removeChild(profile.id);
+        final empty = ref.read(profilesControllerProvider).profiles.isEmpty;
+        context.go(
+          '/removed',
+          extra: empty ? _Removed.lastProfile : _Removed.profile,
+        );
+      },
+    ),
+  ),
+  _parentRoute(
+    'delete-account',
+    (context, ref, access, profile) => DeleteAccountView(
+      onContinue: () => context.push('/confirm-account', extra: access),
+    ),
+  ),
+  _parentRoute(
+    'confirm-account',
+    (context, ref, access, profile) => ConfirmRemovalView(
+      name: null,
+      onConfirm: () {
+        ref.read(familySettingsControllerProvider.notifier).deleteAccount();
+        context.go('/removed', extra: _Removed.account);
+      },
+    ),
+  ),
+  GoRoute(
+    path: 'removed',
+    redirect: (_, state) => state.extra is _Removed ? null : '/',
+    builder: (context, state) {
+      final hasProfiles = state.extra == _Removed.profile;
+      return RemovalCompleteView(
+        hasProfiles: hasProfiles,
+        account: state.extra == _Removed.account,
+        onDone: () => hasProfiles
+            ? context.go('/profiles', extra: true)
+            : context.go('/'),
+      );
+    },
   ),
   _parentRoute(
     'sign-out',

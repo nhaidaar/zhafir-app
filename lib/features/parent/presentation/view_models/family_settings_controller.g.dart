@@ -42,7 +42,7 @@ final class FamilySettingsControllerProvider
 }
 
 String _$familySettingsControllerHash() =>
-    r'123c6448f6313f979157326cbf32f987895f9a48';
+    r'b3c15ffdc68b52c67d5747857318023f23a07875';
 
 abstract class _$FamilySettingsController
     extends $Notifier<FamilySettingsState> {

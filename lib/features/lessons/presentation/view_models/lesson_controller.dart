@@ -45,6 +45,10 @@ class LessonVisitsController extends Notifier<List<LessonVisit>> {
   @override
   List<LessonVisit> build() => const [];
 
+  void removeChild(Object id) {
+    state = state.where((visit) => visit.key.child != id).toList();
+  }
+
   void open(Adventure game, int number) {
     final key = levelKey(game, number);
     state = [

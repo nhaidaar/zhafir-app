@@ -13,6 +13,10 @@ class ProfilesController extends _$ProfilesController {
     ChildProfile('Bima', Avatar.orange, 1),
   ]);
 
+  void removeChild(Object id) {
+    state = ProfilesState(state.profiles.where((p) => p.id != id).toList());
+  }
+
   void save(ProfileDraft draft, {String? pathId}) {
     final previous = draft.saved;
     final next = ChildProfile(

@@ -37,6 +37,14 @@ class DownloadsController extends Notifier<DownloadsState> {
     state = DownloadsState(const [], offline: state.offline);
   }
 
+  void removeChild(Object id) {
+    state = DownloadsState(
+      state.saved.where((level) => level.childId != id).toList(),
+      offline: state.offline,
+      syncing: state.syncing,
+    );
+  }
+
   void remove(SavedLevel item) {
     state = DownloadsState(
       [...state.saved]..remove(item),

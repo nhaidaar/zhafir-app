@@ -50,7 +50,7 @@ class _ProfilesViewState extends ConsumerState<ProfilesView> {
     final text = Theme.of(context).textTheme;
     return LearningScaffold(
       label: 'Keluarga',
-      trailing: widget.onAdd == null
+      trailing: widget.onAdd == null || profiles.isEmpty
           ? null
           : RoundAction(
               label: _editing ? 'Selesai mengatur profil' : 'Kelola profil',
@@ -58,7 +58,12 @@ class _ProfilesViewState extends ConsumerState<ProfilesView> {
               onTap: () => setState(() => _editing = !_editing),
             ),
       sections: [
-        if (_editing)
+        if (profiles.isEmpty)
+          const Heading(
+            'Belum ada profil anak',
+            description: 'Tambah profil untuk mulai belajar.',
+          )
+        else if (_editing)
           const Heading(
             'Ubah nama anak',
             description: 'Pilih profil yang ingin diubah namanya.',
@@ -72,17 +77,18 @@ class _ProfilesViewState extends ConsumerState<ProfilesView> {
           spacing: 20,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            ChoiceGrid(
-              columns: context.tablet && profiles.length >= 3 ? 3 : 2,
-              children: [
-                for (final profile in profiles)
-                  AvatarCard(
-                    avatar: profile.avatar,
-                    profile: profile,
-                    onTap: () => _select(profile),
-                  ),
-              ],
-            ),
+            if (profiles.isNotEmpty)
+              ChoiceGrid(
+                columns: context.tablet && profiles.length >= 3 ? 3 : 2,
+                children: [
+                  for (final profile in profiles)
+                    AvatarCard(
+                      avatar: profile.avatar,
+                      profile: profile,
+                      onTap: () => _select(profile),
+                    ),
+                ],
+              ),
             if (!_editing && widget.onAdd != null)
               ChoiceCard(
                 onTap: widget.onAdd!,

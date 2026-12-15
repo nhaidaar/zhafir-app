@@ -11,7 +11,7 @@ class ConfirmationActions extends StatelessWidget {
     required this.onConfirm,
   });
   final String cancelLabel, confirmLabel;
-  final VoidCallback onConfirm;
+  final VoidCallback? onConfirm;
 
   @override
   Widget build(BuildContext context) => Column(

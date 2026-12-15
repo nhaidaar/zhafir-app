@@ -80,6 +80,137 @@ extension on WidgetTester {
 void main() {
   setUpRouteTests();
 
+  for (final device in [false, true]) {
+    testWidgets(
+      'a double tap cannot remove the account with ${device ? "device" : "app"} motion reduced',
+      (tester) async {
+        if (device) {
+          tester.platformDispatcher.accessibilityFeaturesTestValue =
+              const FakeAccessibilityFeatures(disableAnimations: true);
+          addTearDown(
+            tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+          );
+        }
+        await tester.journey();
+        await tester.familySettings();
+        if (!device) await tester.tapLabel('Kurangi gerakan');
+        await tester.tapLabel('Hapus akun');
+        final next = find.text('Lanjut hapus akun');
+        await tester.ensureVisible(next);
+        await tester.pumpAndSettle();
+        final position = tester.getCenter(next);
+        await tester.tapAt(position);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 80));
+        await tester.tapAt(position);
+        await tester.pumpAndSettle();
+        expect(find.text('Konfirmasi orang tua'), findsOneWidget);
+        await tester.tapLabel('Batalkan');
+        expect(find.text('Lanjut hapus akun'), findsOneWidget);
+      },
+    );
+  }
+
+  testWidgets(
+    'account removal needs a second confirmation and never restores sample children',
+    (tester) async {
+      await tester.journey();
+      await tester.completeFirstLevel();
+      await tester.familySettings();
+      await tester.tapLabel('Hapus akun');
+      await tester.tapLabel('Lanjut hapus akun');
+      expect(find.text('Konfirmasi orang tua'), findsOneWidget);
+      await tester.tapLabel('Batalkan');
+      await tester.backOne();
+      await tester.tapLabel('Selesai');
+      expect(find.text('35 XP'), findsOneWidget);
+      await tester.tapLabel('Pengaturan keluarga');
+      await tester.tapLabel('Hapus akun');
+      await tester.tapLabel('Lanjut hapus akun');
+      await tester.tapLabel('Konfirmasi dan hapus');
+      expect(find.text('Akun sudah dihapus'), findsOneWidget);
+      await tester.tapLabel('Kembali ke awal');
+      await tester.tapLabel('Sudah punya akun');
+      await tester.tapLabel('Lanjutkan masuk');
+      expect(find.text('Dara'), findsNothing);
+      expect(find.text('Bima'), findsNothing);
+      expect(find.text('Belum ada profil anak'), findsOneWidget);
+      expect(find.byTooltip('Kelola profil'), findsNothing);
+      await tester.tapLabel('Tambah profil');
+      await tester.tapLabel('Saya setuju');
+      await tester.fillName('Dara');
+      for (final label in [
+        'Burung',
+        'Kelas 3',
+        'Aku siap!',
+        'Simpan teman',
+        'Selesai',
+        'Matematika',
+      ]) {
+        await tester.tapLabel(label);
+      }
+      expect(find.text('0 XP'), findsOneWidget);
+      expect(find.text('Kebun jeruk'), findsOneWidget);
+      await tester.tapLabel('Level tersimpan');
+      expect(find.text('Belum ada level tersimpan'), findsOneWidget);
+      await tester.backOne();
+      await tester.familySettings();
+      await tester.tapLabel('Izin data anak');
+      await tester.tapLabel('Tarik izin dan hapus profil');
+      await tester.tapLabel('Konfirmasi dan hapus');
+      expect(find.text('Profil sudah dihapus'), findsOneWidget);
+      await tester.tapLabel('Kembali ke awal');
+      expect(find.text('Mulai bersama'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'withdrawing permission requires confirmation and preserves sibling work',
+    (tester) async {
+      await tester.journey();
+      await tester.completeFirstLevel();
+      for (final label in [
+        'Dara',
+        'Bima',
+        'Aku siap!',
+        'Simpan teman',
+        'Selesai',
+        'Perjalananku',
+      ]) {
+        await tester.tapLabel(label);
+      }
+      await tester.familySettings();
+      await tester.tapLabel('Izin data anak');
+      expect(find.text('Bima'), findsOneWidget);
+      expect(find.text('Izin aktif'), findsOneWidget);
+      await tester.tapLabel('Tarik izin dan hapus profil');
+      expect(find.text('Hapus profil Bima?'), findsOneWidget);
+      await tester.tapLabel('Batalkan');
+      expect(find.text('Izin aktif'), findsOneWidget);
+      await tester.tapLabel('Pertahankan izin');
+      await tester.tapLabel('Izin data anak');
+      await tester.tapLabel('Tarik izin dan hapus profil');
+      await tester.tapLabel('Konfirmasi dan hapus');
+      expect(find.text('Profil sudah dihapus'), findsOneWidget);
+      await tester.tapLabel('Pilih profil lain');
+      expect(find.text('Bima'), findsNothing);
+      for (final label in [
+        'Dara',
+        'Aku siap!',
+        'Simpan teman',
+        'Selesai',
+        'Perjalananku',
+      ]) {
+        await tester.tapLabel(label);
+      }
+      expect(find.text('35 XP'), findsOneWidget);
+      await tester.tapLabel('Level tersimpan');
+      await tester.tapLabel('Kebun jeruk');
+      await tester.tapLabel('Lihat pembahasan');
+      expect(find.text('Jawabanmu · 8 jeruk'), findsOneWidget);
+    },
+  );
+
   testWidgets(
     'sign-out clears downloads only after confirmation and keeps answers and progress',
     (tester) async {
@@ -295,10 +426,26 @@ void main() {
       await tester.backOne();
       expect(find.text('Kebun jeruk'), findsOneWidget);
       final router = GoRouter.of(tester.element(find.text('Perjalananku')));
-      router.go('/family');
-      await tester.pumpAndSettle();
-      expect(find.text('Masuk sebagai orang tua'), findsOneWidget);
-      expect(find.text('Dara'), findsNothing);
+      for (final route in [
+        '/family',
+        '/child-progress',
+        '/change-grade',
+        '/family-settings',
+        '/child-permission',
+        '/remove-profile',
+        '/delete-account',
+        '/confirm-account',
+        '/sign-out',
+      ]) {
+        router.go(route, extra: true);
+        await tester.pumpAndSettle();
+        expect(
+          find.text('Masuk sebagai orang tua'),
+          findsOneWidget,
+          reason: route,
+        );
+        expect(find.text('Dara'), findsNothing);
+      }
     },
   );
 }

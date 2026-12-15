@@ -1,4 +1,8 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:zhafir/features/downloads/presentation/view_models/downloads_controller.dart';
+import 'package:zhafir/features/lessons/presentation/view_models/lesson_controller.dart';
+import 'package:zhafir/features/onboarding/presentation/view_models/profiles_controller.dart';
+import 'package:zhafir/features/quiz/presentation/view_models/quiz_controller.dart';
 
 import 'family_settings_state.dart';
 
@@ -14,4 +18,24 @@ class FamilySettingsController extends _$FamilySettingsController {
 
   void toggleMotion() =>
       state = (sound: state.sound, reduceMotion: !state.reduceMotion);
+
+  void removeChild(Object id) {
+    for (final visit in ref.read(lessonVisitsProvider)) {
+      if (visit.key.child != id) continue;
+      ref.invalidate(lessonsProvider(visit.key));
+      ref.invalidate(quizControllerProvider(visit.key));
+    }
+    ref.read(lessonVisitsProvider.notifier).removeChild(id);
+    ref.read(quizResultsControllerProvider.notifier).removeChild(id);
+    ref.read(downloadsProvider.notifier).removeChild(id);
+    ref.read(profilesControllerProvider.notifier).removeChild(id);
+  }
+
+  void deleteAccount() {
+    for (final child in ref.read(profilesControllerProvider).profiles) {
+      removeChild(child.id);
+    }
+    ref.read(downloadsProvider.notifier).clear();
+    ref.invalidateSelf();
+  }
 }

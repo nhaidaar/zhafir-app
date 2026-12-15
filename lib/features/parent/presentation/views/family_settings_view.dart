@@ -11,8 +11,13 @@ import '../view_models/family_settings_controller.dart';
 import '../widgets/family_option.dart';
 
 class FamilySettingsView extends ConsumerWidget {
-  const FamilySettingsView({super.key, required this.onSignOut});
-  final VoidCallback onSignOut;
+  const FamilySettingsView({
+    super.key,
+    required this.onPermission,
+    required this.onDelete,
+    required this.onSignOut,
+  });
+  final VoidCallback onPermission, onDelete, onSignOut;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -44,6 +49,20 @@ class FamilySettingsView extends ConsumerWidget {
         Column(
           spacing: AppLayout.gap,
           children: [
+            FamilyOption(
+              icon: 'shield',
+              title: 'Izin data anak',
+              description: 'Tinjau atau tarik izin',
+              onTap: onPermission,
+            ),
+            FamilyOption(
+              icon: 'trash',
+              title: 'Hapus akun',
+              description: 'Akun dan semua profil',
+              color: AppColors.retry,
+              background: AppColors.blossom,
+              onTap: onDelete,
+            ),
             FamilyOption(
               icon: 'exit',
               title: 'Keluar dari akun',
