@@ -24,6 +24,8 @@ final quizReviewOnEntryProvider = Provider.autoDispose
 @Riverpod(keepAlive: true)
 class QuizController extends _$QuizController {
   late Stopwatch _clock;
+  late Duration _budget;
+  Duration get remaining => _budget - _clock.elapsed;
   late StudyPath _path;
   late int _level;
   Timer? _tick;
@@ -38,17 +40,36 @@ class QuizController extends _$QuizController {
 
   void start(Quiz quiz, StudyPath path, int level) {
     if (state != null) return;
+    restore(
+      QuizState(QuizAttempt.start(quiz), secondsLeft: quiz.seconds ?? 0),
+      path,
+      level,
+      Duration(seconds: quiz.seconds ?? 0),
+    );
+  }
+
+  void restore(
+    QuizState saved,
+    StudyPath path,
+    int level,
+    Duration remainingTime,
+  ) {
     _path = path;
     _level = level;
-    state = QuizState(QuizAttempt.start(quiz), secondsLeft: quiz.seconds ?? 0);
-    if (quiz.seconds != null) {
-      _clock.reset();
+    _budget = remainingTime;
+    _clock.reset();
+    state = saved;
+    if (saved.timedRound &&
+        saved.secondsLeft > 0 &&
+        saved.phase != QuizPhase.review) {
       _lifecycle = AppLifecycleListener(
         onStateChange: (status) {
           if (status == AppLifecycleState.resumed) {
             _run();
-          } else {
+          } else if (_clock.isRunning) {
             _freeze();
+            // Persist the fractional second left when the app leaves the foreground.
+            state = state!.copyWith();
           }
         },
       );
@@ -82,8 +103,7 @@ class QuizController extends _$QuizController {
     if (!_clock.isRunning) return;
     _tick?.cancel();
     final current = state!;
-    final left =
-        Duration(seconds: current.attempt.quiz.seconds!) - _clock.elapsed;
+    final left = remaining;
     if (left <= Duration.zero) {
       _stop();
       state = current.copyWith(phase: QuizPhase.timeout, secondsLeft: 0);
@@ -186,6 +206,8 @@ class QuizController extends _$QuizController {
 class QuizResultsController extends _$QuizResultsController {
   @override
   QuizHistory build() => const [];
+
+  void restore(QuizHistory history) => state = history;
 
   void removeChild(Object id) {
     state = state.where((entry) => entry.key.child != id).toList();

@@ -23,7 +23,7 @@ class SignOutView extends StatelessWidget {
       ),
       const InfoCard(
         title: 'Kemajuan anak',
-        description: 'Profil, jawaban, dan XP masih ada jika Anda masuk lagi sebelum aplikasi ditutup.',
+        description: 'Profil, jawaban, dan XP tetap tersimpan di perangkat ini. Masuk lagi untuk melanjutkan.',
         icon: 'sync',
         color: AppColors.amber,
         background: AppColors.honey,

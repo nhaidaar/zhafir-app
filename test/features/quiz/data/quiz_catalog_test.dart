@@ -1,13 +1,53 @@
+import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zhafir/features/quiz/data/quiz_catalog.dart';
+import 'package:zhafir/features/quiz/data/saved_attempt.dart';
 import 'package:zhafir/features/quiz/domain/quiz.dart';
+import 'package:zhafir/features/quiz/domain/quiz_attempt.dart';
 import 'package:zhafir/features/subjects/data/subject_catalog.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  test(
+    'all bundled question types keep their exact draw across a JSON round trip',
+    () async {
+      for (final bank in (await loadQuizCatalog(rootBundle)).values) {
+        final quiz = Quiz(
+          questions: bank.questions,
+          count: bank.questions.length,
+        );
+        final snapshot = saveAttempt(QuizAttempt.start(quiz));
+        expect(
+          saveAttempt(loadAttempt(jsonDecode(jsonEncode(snapshot)))),
+          snapshot,
+        );
+      }
+    },
+  );
+
+  test('a restart between corrections preserves first-round scoring', () async {
+    final bank = (await loadQuizCatalog(rootBundle))['b-mtk-2']!;
+    final quiz = Quiz(
+      questions: bank.questions,
+      count: 2,
+      seconds: 90,
+      shuffle: false,
+    );
+    var attempt = QuizAttempt.start(quiz)
+        .submit(['1'], usedHint: true, onTime: true)
+        .submit(['Salah'], usedHint: false, onTime: false)
+        .retry();
+    attempt = loadAttempt(saveAttempt(attempt));
+    expect(attempt.pending, [0]);
+    expect(attempt.answers.first.usedHint, isTrue);
+    expect(attempt.answers.last.onTime, isFalse);
+    final done = attempt.submit(['3'], usedHint: false, onTime: false);
+    expect(loadAttempt(saveAttempt(done)).finish(15).earned, 0);
+  });
 
   test(
     'rejects impossible draws, invalid clocks and unanswerable questions',

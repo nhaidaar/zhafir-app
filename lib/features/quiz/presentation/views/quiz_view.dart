@@ -222,7 +222,7 @@ class QuizView extends ConsumerWidget {
           Heading(
             'Waktu habis',
             description:
-                '${attempt.firstCorrect} dari ${quiz.count} soal benar tepat waktu.',
+                '${attempt.firstCorrect} dari ${attempt.items.length} soal benar tepat waktu.',
           ),
           InfoCard(
             icon: 'star',

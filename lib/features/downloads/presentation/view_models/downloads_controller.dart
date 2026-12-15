@@ -18,6 +18,11 @@ class DownloadsController extends Notifier<DownloadsState> {
 
   Timer? _sync;
 
+  void restore(DownloadsState saved) {
+    state = saved;
+    if (!saved.offline && saved.pending.isNotEmpty) _syncPending();
+  }
+
   void markProgress(Object child) {
     if (!state.offline || state.pending.contains(child)) return;
     state = DownloadsState(
@@ -29,18 +34,23 @@ class DownloadsController extends Notifier<DownloadsState> {
 
   void toggleConnection() {
     _sync?.cancel();
-    state = DownloadsState(
-      state.saved,
-      pending: state.pending,
-      offline: !state.offline,
-      syncing: state.offline,
-    );
-    if (state.syncing) {
-      _sync = Timer(
-        const Duration(seconds: 2),
-        () => state = DownloadsState(state.saved),
+    if (state.offline) {
+      _syncPending();
+    } else {
+      state = DownloadsState(
+        state.saved,
+        pending: state.pending,
+        offline: true,
       );
     }
+  }
+
+  void _syncPending() {
+    state = DownloadsState(state.saved, pending: state.pending, syncing: true);
+    _sync = Timer(
+      const Duration(seconds: 2),
+      () => state = DownloadsState(state.saved),
+    );
   }
 
   void clear() {

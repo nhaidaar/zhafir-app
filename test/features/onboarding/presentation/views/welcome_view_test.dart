@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -40,7 +42,11 @@ void main() {
     tester.view.physicalSize = const Size(390, 844);
     addTearDown(tester.view.reset);
 
-    entry.main();
+    await tester.runAsync(() async {
+      final directory = await Directory.systemTemp.createTemp('zhafir-welcome');
+      addTearDown(() => directory.delete(recursive: true));
+      await entry.openFamily(() async => directory);
+    });
     await tester.pumpAndSettle();
 
     expect(find.text('Zhafir'), findsOneWidget);

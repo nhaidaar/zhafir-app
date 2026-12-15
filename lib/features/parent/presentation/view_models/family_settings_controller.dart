@@ -13,6 +13,14 @@ class FamilySettingsController extends _$FamilySettingsController {
   @override
   FamilySettingsState build() => (sound: true, reduceMotion: false);
 
+  void restore(FamilySettingsState saved) => state = saved;
+
+  void signOut() {
+    if (ref.read(downloadsProvider).pending.isNotEmpty) return;
+    ref.read(downloadsProvider.notifier).clear();
+    ref.read(profilesControllerProvider.notifier).setSignedIn(false);
+  }
+
   void toggleSound() =>
       state = (sound: !state.sound, reduceMotion: state.reduceMotion);
 
@@ -36,6 +44,7 @@ class FamilySettingsController extends _$FamilySettingsController {
       removeChild(child.id);
     }
     ref.read(downloadsProvider.notifier).clear();
-    ref.invalidateSelf();
+    ref.read(profilesControllerProvider.notifier).setSignedIn(false);
+    state = (sound: true, reduceMotion: false);
   }
 }
