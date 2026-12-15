@@ -27,6 +27,12 @@ The account an adult uses to manage their children's profiles.
 **Profil anak (child profile)**  
 One child's grade, companion, progress, and XP. Siblings keep separate profiles even on a shared device.
 
+**Ruang orang tua (parent area)**
+The area where a parent reviews a child's progress, changes the child's grade and manages family settings. Children can switch between existing profiles from Perjalananku.
+
+**Izin data anak (child data permission)**
+Permission to keep one child's profile and learning data. Withdrawing it removes that child's data across grades. Other children keep their profiles and progress.
+
 **Jalur (path)**  
 The adventure map for one grade and subject or topic. Grades in the same phase have separate paths.
 
