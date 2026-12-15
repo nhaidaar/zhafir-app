@@ -1,28 +1,34 @@
 import 'child_profile.dart';
 
+typedef PracticeStep = ({
+  String prompt,
+  List<String> choices,
+  int correctIndex,
+  String explanation,
+  String hint,
+  int groups,
+});
+
+enum LessonScene { shareOranges, village, quarters, rotation }
+
 class Lesson {
   const Lesson({
     required this.material,
     required this.example,
     required this.artwork,
-    required this.prompt,
-    required this.choices,
-    required this.correctIndex,
-    required this.explanation,
+    required this.practice,
+    this.scene,
     this.pattern = const [],
-    this.groups = 0,
     this.perGroup = 0,
   });
 
+  final LessonScene? scene;
   final String material;
   final String example;
   final List<String> artwork;
-  final String prompt;
-  final List<String> choices;
-  final int correctIndex;
-  final String explanation;
+  final List<PracticeStep> practice;
   final List<int> pattern;
-  final int groups;
+  int get groups => practice.first.groups;
   final int perGroup;
 }
 

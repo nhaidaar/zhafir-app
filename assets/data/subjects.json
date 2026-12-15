@@ -188,7 +188,20 @@
           "correctIndex": 1,
           "explanation": "Hitung 2 + 2 + 2 = 6. Kita juga bisa menulisnya sebagai 3 × 2 = 6.",
           "groups": 3,
-          "perGroup": 2
+          "perGroup": 2,
+          "followUps": [
+            {
+              "prompt": "Sekarang ada 4 keranjang. Berapa jumlah jeruknya?",
+              "groups": 4,
+              "choices": [
+                "6 jeruk",
+                "8 jeruk"
+              ],
+              "correctIndex": 1,
+              "hint": "Hitung dua jeruk di setiap keranjang. Mulai dari 2, lalu 4, lalu 6. Berapa berikutnya?",
+              "explanation": "4 × 2 = 8. Jadi, ada 8 jeruk."
+            }
+          ]
         }
       },
       {
@@ -211,7 +224,8 @@
             "4 jeruk"
           ],
           "correctIndex": 0,
-          "explanation": "Bagikan satu per satu. Setelah dua putaran, jeruk habis. Jadi, 8 ÷ 4 = 2."
+          "explanation": "Bagikan satu per satu. Setelah dua putaran, jeruk habis. Jadi, 8 ÷ 4 = 2.",
+          "scene": "shareOranges"
         }
       }
     ]
@@ -403,7 +417,8 @@
             "Warna rumah"
           ],
           "correctIndex": 0,
-          "explanation": "Permukaan jalannya berubah dari tanah menjadi aspal. Rumah biru tetap ada."
+          "explanation": "Permukaan jalannya berubah dari tanah menjadi aspal. Rumah biru tetap ada.",
+          "scene": "village"
         }
       },
       {
@@ -454,7 +469,8 @@
             "3/4 kue"
           ],
           "correctIndex": 1,
-          "explanation": "Penyebutnya sama. Jumlahkan pembilangnya. Jadi, 1/4 + 2/4 = 3/4."
+          "explanation": "Penyebutnya sama. Jumlahkan pembilangnya. Jadi, 1/4 + 2/4 = 3/4.",
+          "scene": "quarters"
         }
       },
       {
@@ -611,7 +627,8 @@
             "Matahari padam setiap malam"
           ],
           "correctIndex": 0,
-          "explanation": "Saat Bumi berotasi, tempat kita bergantian menghadap dan membelakangi Matahari."
+          "explanation": "Saat Bumi berotasi, tempat kita bergantian menghadap dan membelakangi Matahari.",
+          "scene": "rotation"
         }
       },
       {
@@ -718,7 +735,20 @@
           "correctIndex": 1,
           "explanation": "Hitung 2 + 2 + 2 = 6. Kita juga bisa menulisnya sebagai 3 × 2 = 6.",
           "groups": 3,
-          "perGroup": 2
+          "perGroup": 2,
+          "followUps": [
+            {
+              "prompt": "Sekarang ada 4 keranjang. Berapa jumlah jeruknya?",
+              "groups": 4,
+              "choices": [
+                "6 jeruk",
+                "8 jeruk"
+              ],
+              "correctIndex": 1,
+              "hint": "Hitung dua jeruk di setiap keranjang. Mulai dari 2, lalu 4, lalu 6. Berapa berikutnya?",
+              "explanation": "4 × 2 = 8. Jadi, ada 8 jeruk."
+            }
+          ]
         }
       },
       {
@@ -741,7 +771,8 @@
             "4 jeruk"
           ],
           "correctIndex": 0,
-          "explanation": "Bagikan satu per satu. Setelah dua putaran, jeruk habis. Jadi, 8 ÷ 4 = 2."
+          "explanation": "Bagikan satu per satu. Setelah dua putaran, jeruk habis. Jadi, 8 ÷ 4 = 2.",
+          "scene": "shareOranges"
         }
       },
       {

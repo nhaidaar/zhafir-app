@@ -10,7 +10,7 @@ This preview runs from [Selamat datang](https://www.figma.com/design/Z1qNlKUv5Lu
 4. Choose a subject or open [**Perjalananku**](https://www.figma.com/design/Z1qNlKUv5LuWaCrTjK921B/Zhafir?node-id=159-89089) to revisit the child's latest selection. The [local catalog](assets/data/subjects.json) uses route IDs and first-level titles from the [curriculum sample](docs/samples/kurikulum-sd.json). Grades 3–6 also offer **Alam** and **Sejarah** under **IPAS**.
 5. Tap **Lanjutkan** to open the adventure map. Choose **Mulai level 1** or select the first level in **Daftar level**. Small screens and enlarged text can open the list directly.
 6. Tap **Mulai belajar** to prepare the level automatically. Read **Materi**, then choose **Lihat contoh** → **Coba latihan**. Pause and choose **Simpan dan keluar** to resume later in the same session.
-7. For a counting exercise, choose Dara → **Matematika** → **Kebun jeruk**. Tap each basket, then **Pilih jawaban**. After a mistake, choose **Coba lagi** or **Baca materi**. After a correct answer, choose **Lanjut ke kuis** → **Mulai kuis**.
+7. For a counting exercise, choose Dara → **Matematika** → **Kebun jeruk**. Tap each basket, then **Pilih jawaban**. After a mistake, choose **Coba lagi** or **Baca materi**. Solve both the three-basket and four-basket questions, then choose **Lanjut ke kuis** → **Mulai kuis**.
 8. Answer three questions from the **Kebun jeruk** bank. Use **Lihat petunjuk** for a clue. **Lihat pembahasan** shows the original answers and explanations. **Coba lagi** revisits only missed questions.
 9. Choose **Kembali ke peta** to see **Berbagi rata** unlock, or **Main lagi** to improve the score. For a 90-second quiz, choose Dara → **Bahasa Indonesia** → **Sepeda Raka**. Submit two correct answers and let time expire. Finish the last question without a timer to earn 23 of 35 XP. A perfect replay adds 12.
 
@@ -39,6 +39,19 @@ On **Perjalananku**, tap the child's name or avatar to switch between existing p
 | **Hapus akun** | Removes all profiles and their data and resets family preferences. Signing in again shows an empty profile picker. |
 
 Both removal flows require a [second confirmation](https://www.figma.com/design/Z1qNlKUv5LuWaCrTjK921B/Zhafir?node-id=159-111028). **Batalkan** leaves the data intact.
+
+## Interactive lessons
+
+The [local catalog](assets/data/subjects.json) uses the lesson question as the first practice step. Append ordered `followUps` with `prompt`, `choices`, a zero-based `correctIndex`, and `explanation`. An optional `hint` overrides the material and `groups` repeats the first illustration. A retry keeps earlier steps complete. Replay resets practice. Only the quiz awards XP.
+
+The optional `scene` selects a built-in activity. Exploration in **Materi** is optional and separate from **Latihan**. Pause and resume work offline within the same app session.
+
+| Scene | Try it | Practice |
+| --- | --- | --- |
+| [shareOranges](https://www.figma.com/design/Z1qNlKUv5LuWaCrTjK921B/Zhafir?node-id=159-99409) | Berbagi rata | Distribute eight oranges to four friends in two rounds, then answer. |
+| [village](https://www.figma.com/design/Z1qNlKUv5LuWaCrTjK921B/Zhafir?node-id=159-100959) | Foto kampung | Tap a road or house in either picture, or choose the equivalent text. Keep road first and house second in the choices. |
+| [rotation](https://www.figma.com/design/Z1qNlKUv5LuWaCrTjK921B/Zhafir?node-id=159-112205) | Siang dan malam | Rotate Earth to move the marker between day and night, then answer. |
+| [quarters](https://www.figma.com/design/Z1qNlKUv5LuWaCrTjK921B/Zhafir?node-id=159-112307) | Kue lapis | Take one quarter of the cake, then answer. The piece can be put back. |
 
 ## Quiz content and rewards
 

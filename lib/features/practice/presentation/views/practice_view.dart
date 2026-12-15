@@ -41,6 +41,12 @@ class PracticeView extends ConsumerWidget {
     final save = ref.read(provider.notifier).save;
     final text = Theme.of(context).textTheme;
     final friend = 'characters/${game.child.companion.name}';
+    final step = lesson.practice[state.step];
+    final readyToAnswer = switch (lesson.scene) {
+      LessonScene.shareOranges => state.practiceMoves == 2,
+      LessonScene.rotation || LessonScene.quarters => state.practiceMoves > 0,
+      _ => true,
+    };
     final counting = lesson.groups > 0 && !state.choosing;
     final ready = state.counted.length == lesson.groups;
 
@@ -77,6 +83,16 @@ class PracticeView extends ConsumerWidget {
       ),
     );
 
+    void answer(int index) {
+      if (index != step.correctIndex) {
+        save(retry: true);
+      } else if (state.step + 1 < lesson.practice.length) {
+        save(step: state.step + 1, practiceMoves: 0);
+      } else {
+        save(success: true);
+      }
+    }
+
     final List<Widget> sections;
     if (state.success || state.retry) {
       final done = state.success;
@@ -94,7 +110,11 @@ class PracticeView extends ConsumerWidget {
         InfoCard(
           icon: done ? 'done' : 'hint',
           title: done ? 'Begini caranya' : 'Ingat contohnya',
-          description: done ? lesson.explanation : lesson.example,
+          description: done
+              ? step.explanation
+              : state.step == 0
+              ? lesson.example
+              : step.hint,
           background: done ? AppColors.mint : AppColors.lavender,
           color: done ? AppColors.success : AppColors.reward,
         ),
@@ -109,7 +129,13 @@ class PracticeView extends ConsumerWidget {
             OutlinedButton(
               onPressed: () {
                 if (done) {
-                  save(success: false, counted: {}, choosing: false);
+                  save(
+                    step: 0,
+                    practiceMoves: 0,
+                    success: false,
+                    counted: {},
+                    choosing: false,
+                  );
                 } else {
                   save(retry: false);
                   onReadMaterial();
@@ -201,35 +227,49 @@ class PracticeView extends ConsumerWidget {
       ];
     } else {
       sections = [
-        Heading(lesson.prompt),
-        LessonDiagram(level),
-        Column(
-          spacing: AppLayout.gap,
-          children: [
-            for (final (i, answer) in lesson.choices.indexed)
-              ChoiceCard(
-                onTap: () {
-                  final correct = i == lesson.correctIndex;
-                  save(success: correct, retry: !correct);
-                },
-                child: Row(
-                  spacing: AppLayout.gap,
-                  children: [
-                    CircleAvatar(
-                      backgroundColor: AppColors.lavender,
-                      child: Text(
-                        String.fromCharCode(65 + i),
-                        style: text.titleLarge!.copyWith(
-                          color: AppColors.reward,
+        Heading(
+          step.prompt,
+          description: lesson.practice.length > 1
+              ? 'Latihan ${state.step + 1} dari ${lesson.practice.length}'
+              : null,
+        ),
+        LessonDiagram(
+          level,
+          groups: step.groups,
+          moves: state.practiceMoves,
+          onMove: () => save(practiceMoves: state.practiceMoves + 1),
+          onAnswer: answer,
+        ),
+        if (lesson.scene == LessonScene.village)
+          const Text(
+            'Ketuk gambar atau pilih jawaban.',
+            textAlign: TextAlign.center,
+          ),
+        if (readyToAnswer)
+          Column(
+            spacing: AppLayout.gap,
+            children: [
+              for (final (i, choice) in step.choices.indexed)
+                ChoiceCard(
+                  onTap: () => answer(i),
+                  child: Row(
+                    spacing: AppLayout.gap,
+                    children: [
+                      CircleAvatar(
+                        backgroundColor: AppColors.lavender,
+                        child: Text(
+                          String.fromCharCode(65 + i),
+                          style: text.titleLarge!.copyWith(
+                            color: AppColors.reward,
+                          ),
                         ),
                       ),
-                    ),
-                    Expanded(child: Text(answer, style: text.labelLarge)),
-                  ],
+                      Expanded(child: Text(choice, style: text.labelLarge)),
+                    ],
+                  ),
                 ),
-              ),
-          ],
-        ),
+            ],
+          ),
         ExpansionTile(
           trailing: const AppIcon('hint', color: AppColors.plum),
           leading: SizedBox.square(
@@ -250,7 +290,12 @@ class PracticeView extends ConsumerWidget {
           ),
           subtitle: const Text('Kamu boleh mencoba lagi.'),
           childrenPadding: const EdgeInsets.all(16),
-          children: [Text(lesson.material, style: text.bodyLarge)],
+          children: [
+            Text(
+              !readyToAnswer ? lesson.example : step.hint,
+              style: text.bodyLarge,
+            ),
+          ],
         ),
       ];
     }
@@ -269,7 +314,12 @@ class PracticeView extends ConsumerWidget {
         }
       },
       child: LearningScaffold(
-        contentKey: ValueKey((state.success, state.retry, counting)),
+        contentKey: ValueKey((
+          state.success,
+          state.retry,
+          counting,
+          state.step,
+        )),
         label: 'Latihan',
         header: LessonHeader(
           number: number,

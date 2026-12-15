@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="210" viewBox="0 0 220 210" fill="none">
+<g id="Jumlah=1">
+<g id="Wadah">
+<g id="Keranjang">
+<path id="Bibir" d="M110 134C164.124 134 208 120.121 208 103C208 85.8792 164.124 72 110 72C55.8761 72 12 85.8792 12 103C12 120.121 55.8761 134 110 134Z" fill="#956129" />
+<g id="Anyaman">
+<path id="Dasar" d="M12 102L27 171C29 191 56.6667 201 110 201C162.667 201 190.333 191 193 171L208 102H12Z" fill="#DC6D0A" />
+<path id="Bilah" d="M16 113L22 137C70.6667 158.333 129.333 158.333 198 137L205 113H16Z" fill="#FEC265" />
+<path id="Bilah-bawah" d="M23 147L27 164C67 186 122 186 192 164L197 147C139.667 166.333 81.6667 166.333 23 147Z" fill="#FEC265" />
+<path id="Bilah-terakhir" d="M30 175C83.3333 193 136.667 193 190 175C156.667 205 103.333 205 30 175Z" fill="#FEC265" />
+<g id="Rotan-0">
+<path id="Jalinan" d="M37.2298 128.959L46.5794 177.059" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" stroke="#E57A22" />
+</g>
+<g id="Rotan-1">
+<path id="Jalinan_2" d="M66.1266 131.666L71.7585 180.341" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" stroke="#E57A22" />
+</g>
+<g id="Rotan-2">
+<path id="Jalinan_3" d="M95.0403 134.519L96.9213 183.482" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" stroke="#E57A22" />
+</g>
+<g id="Rotan-3">
+<path id="Jalinan_4" d="M123.96 134.519L122.079 183.482" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" stroke="#E57A22" />
+</g>
+<g id="Rotan-4">
+<path id="Jalinan_5" d="M152.873 131.666L147.241 180.341" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" stroke="#E57A22" />
+</g>
+<g id="Rotan-5">
+<path id="Jalinan_6" d="M181.77 128.959L172.421 177.059" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" stroke="#E57A22" />
+</g>
+</g>
+<path id="Pegangan" d="M26 102C82 -8.66666 138 -8.66666 194 102" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" stroke="#956129" />
+<path id="Pegangan-atas" d="M26 98C82 -12.6667 138 -12.6667 194 98" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" stroke="#FEC265" />
+<g id="Bibir-depan">
+<path id="Tepi" d="M11 100C73 128 139 128 209 100L207 120C140.333 142.667 75.6667 142.667 13 120L11 100Z" fill="#DC6D0A" />
+<path id="Bibir-atas" d="M12 104C75.3333 128 140.667 128 208 104" stroke-width="17" stroke-linecap="round" stroke-linejoin="round" stroke="#FFAD33" />
+<path id="Kilau" d="M16 102C27.3333 108 43.6667 111.667 65 113" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke="#FFEEC1" />
+</g>
+</g>
+</g>
+<g id="Jeruk">
+<g id="Jeruk_2">
+<path id="Kulit" d="M115.633 129.096C135.804 126.261 149.858 107.611 147.023 87.4399C144.188 67.2686 125.538 53.2147 105.367 56.0496C85.1957 58.8845 71.1418 77.5347 73.9766 97.706C76.8115 117.877 95.4617 131.931 115.633 129.096Z" fill="#FE940F" />
+<path id="Isi" d="M74.7067 96.7371C73.1426 73.282 83.6458 59.6797 106.216 55.9302C121.992 53.1356 132.856 58.538 138.81 72.1372C139.232 99.7949 131.029 115.384 114.201 118.904C96.8854 123.069 83.7208 115.681 74.7067 96.7371Z" fill="#FFAD33" />
+<path id="Kilau_2" d="M84.183 90.2085C84.033 85.0326 86.0241 80.7107 90.1562 77.2428" stroke-width="6.00409" stroke-linecap="round" stroke-linejoin="round" stroke="#FFEEC1" />
+<path id="Bintik" d="M126.969 104.983C128.376 104.785 129.357 103.484 129.159 102.077C128.961 100.669 127.66 99.689 126.253 99.8868C124.845 100.085 123.865 101.386 124.063 102.793C124.26 104.2 125.561 105.181 126.969 104.983Z" fill="#E57A22" />
+<path id="Bintik-2" d="M129.411 97.7105C130.349 97.5787 131.003 96.7112 130.871 95.773C130.739 94.8348 129.872 94.1812 128.934 94.313C127.996 94.4449 127.342 95.3123 127.474 96.2505C127.606 97.1887 128.473 97.8424 129.411 97.7105Z" fill="#E57A22" />
+<path id="Bintik-3" d="M120.665 103.27C121.603 103.138 122.257 102.271 122.125 101.333C121.993 100.395 121.126 99.741 120.188 99.8728C119.249 100.005 118.596 100.872 118.728 101.81C118.859 102.749 119.727 103.402 120.665 103.27Z" fill="#E57A22" />
+<g id="Daun">
+<path id="Batang" d="M108.259 64.3044C106.818 58.1552 103.151 52.6074 97.2588 47.6611" stroke-width="5.14636" stroke-linecap="round" stroke-linejoin="round" stroke="#3E691F" />
+<path id="Pucuk" d="M105.725 58.5975C107.956 37.4961 119.985 28.5876 141.812 31.8718C139.829 50.6286 127.8 59.5371 105.725 58.5975Z" fill="#81A334" />
+<path id="Lipat" d="M105.725 58.5975C113.193 45.9992 125.223 37.0906 141.812 31.8719C139.024 49.0095 126.995 57.918 105.725 58.5975Z" fill="#557526" />
+<path id="Urat" d="M106.455 57.6289L126.018 42.7532" stroke-width="2.57318" stroke-linecap="round" stroke-linejoin="round" stroke="#3E691F" />
+</g>
+</g>
+</g>
+<g id="Bibir depan">
+<path id="Tepi_2" d="M11 100C73 128 139 128 209 100L207 120C140.333 142.667 75.6667 142.667 13 120L11 100Z" fill="#DC6D0A" />
+<path id="Bibir-atas_2" d="M12 104C75.3333 128 140.667 128 208 104" stroke-width="17" stroke-linecap="round" stroke-linejoin="round" stroke="#FFAD33" />
+<path id="Kilau_3" d="M16 102C27.3333 108 43.6667 111.667 65 113" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke="#FFEEC1" />
+</g>
+</g>
+</svg>

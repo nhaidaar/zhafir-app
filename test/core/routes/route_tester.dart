@@ -64,6 +64,7 @@ extension RouteTester on WidgetTester {
       '3',
       'Pilih jawaban',
       '6 jeruk',
+      '8 jeruk',
       'Lanjut ke kuis',
     ]) {
       await tapLabel(action);

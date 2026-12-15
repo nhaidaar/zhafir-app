@@ -5,17 +5,46 @@ import 'package:zhafir/core/utils/screen_size.dart';
 import 'package:zhafir/shared/models/study_path.dart';
 import 'package:zhafir/shared/widgets/illustration_asset.dart';
 
+import 'lesson_scene.dart';
+
 class LessonDiagram extends StatelessWidget {
-  const LessonDiagram(this.level, {super.key, this.example = false});
+  const LessonDiagram(
+    this.level, {
+    super.key,
+    this.groups,
+    required this.moves,
+    required this.onMove,
+    this.onAnswer,
+    this.example = false,
+  });
 
   final Level level;
+  final int? groups;
+  final int moves;
+  final VoidCallback onMove;
+  final ValueChanged<int>? onAnswer;
   final bool example;
 
   @override
   Widget build(BuildContext context) {
     final lesson = level.lesson;
-    final artwork = lesson.groups > 0
-        ? List.filled(lesson.groups, lesson.artwork.first)
+    switch (lesson.scene) {
+      case LessonScene.village:
+        return VillagePictures(onAnswer: onAnswer);
+      case LessonScene.shareOranges:
+        return OrangeSharing(rounds: moves, onShare: onMove);
+      case LessonScene.rotation || LessonScene.quarters:
+        return ChangingPicture(
+          scene: lesson.scene!,
+          changed: moves.isOdd,
+          onTap: onMove,
+        );
+      case null:
+        break;
+    }
+    final count = groups ?? lesson.groups;
+    final artwork = count > 0
+        ? List.filled(count, lesson.artwork.first)
         : lesson.artwork;
     final text = Theme.of(context).textTheme;
     return Container(
@@ -63,6 +92,21 @@ class LessonDiagram extends StatelessWidget {
                   ),
               ],
             )
+          else if (count == 4)
+            for (var row = 0; row < 2; row++)
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                spacing: AppLayout.gap,
+                children: [
+                  for (var i = 0; i < 2; i++)
+                    Flexible(
+                      child: SizedBox.square(
+                        dimension: context.tablet ? 128 : 88,
+                        child: IllustrationAsset(artwork.first),
+                      ),
+                    ),
+                ],
+              )
           else
             SizedBox(
               height: context.shortScreen

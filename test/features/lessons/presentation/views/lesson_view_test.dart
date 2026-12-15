@@ -11,11 +11,89 @@ import 'package:zhafir/shared/models/study_path.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late StudyPath path;
+  late List<StudyPath> paths;
   setUpAll(() async {
-    final catalog = await loadSubjectCatalog(rootBundle);
-    path = catalog.firstWhere((item) => item.id == '4-mtk');
+    paths = await loadSubjectCatalog(rootBundle);
+    path = paths.firstWhere((item) => item.id == '4-mtk');
   });
 
+  testWidgets('sharing in the lesson can be skipped or explored', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: LessonView(
+            game: (child: ChildProfile('Dara', Avatar.bird, 4), path: path),
+            number: 2,
+            onExit: () {},
+            onPractice: () {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Lihat contoh'), findsOneWidget);
+    await tester.tap(find.text('Bagikan ke 4 teman'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sisa 4 jeruk'), findsOneWidget);
+  });
+
+  for (final (id, action, before, after, undo) in [
+    ('c-alam-1', 'Putar Bumi', 'Siang', 'Malam', 'Putar Bumi'),
+    (
+      'c-mtk-1',
+      'Ambil 1/4 kue',
+      '1 kue utuh',
+      'Tersisa 3/4 kue',
+      'Kembalikan potongan',
+    ),
+  ]) {
+    testWidgets('$id exploration is reversible and optional', (tester) async {
+      final subject = paths.firstWhere((p) => p.levels.first.id == id);
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(320, 568);
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      var started = false;
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(
+            theme: AppTheme.light,
+            home: LessonView(
+              game: (
+                child: ChildProfile('Dara', Avatar.bird, 5),
+                path: subject,
+              ),
+              number: 1,
+              onExit: () {},
+              onPractice: () => started = true,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      Future<void> tap(String label) async {
+        final target = find.text(label);
+        await tester.ensureVisible(target);
+        await tester.pumpAndSettle();
+        await tester.tap(target);
+        await tester.pumpAndSettle();
+      }
+
+      expect(find.text(before), findsOneWidget);
+      expect(find.text('Lihat contoh'), findsOneWidget);
+      await tap(action);
+      expect(find.text(after), findsOneWidget);
+      await tap(undo);
+      expect(find.text(before), findsOneWidget);
+      await tap('Lihat contoh');
+      await tap('Coba latihan');
+      expect(started, isTrue);
+    });
+  }
   testWidgets(
     'read both pages before practice and resume only for this child',
     (tester) async {

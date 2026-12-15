@@ -22,6 +22,9 @@ class LessonController extends Notifier<LessonState> {
     LessonStage? stage,
     Set<int>? counted,
     bool? choosing,
+    int? step,
+    int? practiceMoves,
+    int? materialMoves,
     bool? retry,
     bool? success,
   }) {
@@ -30,6 +33,9 @@ class LessonController extends Notifier<LessonState> {
       stage: stage ?? state.stage,
       counted: counted == null ? state.counted : Set.unmodifiable(counted),
       choosing: choosing ?? state.choosing,
+      step: step ?? state.step,
+      practiceMoves: practiceMoves ?? state.practiceMoves,
+      materialMoves: materialMoves ?? state.materialMoves,
       retry: retry ?? state.retry,
       success: success ?? state.success,
     );

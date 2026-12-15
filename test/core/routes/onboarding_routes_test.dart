@@ -572,6 +572,12 @@ void main() {
     ]) {
       await tester.tapLabel(action);
     }
+    expect(find.text('Latihan 2 dari 2'), findsOneWidget);
+    await tester.backOne();
+    await tester.tapLabel('Simpan dan keluar');
+    await tester.tapLabel('Kebun jeruk');
+    expect(find.text('Latihan 2 dari 2'), findsOneWidget);
+    await tester.tapLabel('8 jeruk');
     expect(find.text('Latihan selesai!'), findsOneWidget);
     await tester.tapLabel('Lanjut ke kuis');
     expect(find.text('Siap ikut kuis?'), findsOneWidget);
@@ -584,6 +590,7 @@ void main() {
       '3',
       'Pilih jawaban',
       '6 jeruk',
+      '8 jeruk',
       'Kembali ke level tersimpan',
     ]) {
       await tester.tapLabel(action);
@@ -619,6 +626,7 @@ void main() {
         '3',
         'Pilih jawaban',
         '6 jeruk',
+        '8 jeruk',
         'Lanjut ke kuis',
         'Mulai kuis',
         '8 jeruk',
@@ -651,6 +659,8 @@ void main() {
         'Mulai belajar',
         'Lihat contoh',
         'Coba latihan',
+        'Bagikan ke 4 teman',
+        'Bagikan ke 4 teman',
         '2 jeruk',
         'Lanjut ke kuis',
         'Mulai kuis',
