@@ -26,10 +26,12 @@ class JourneyView extends ConsumerWidget {
     required this.profile,
     required this.path,
     required this.onChangeFriend,
+    required this.onSimulate,
   });
   final ChildProfile profile;
   final StudyPath path;
   final VoidCallback onChangeFriend;
+  final void Function(Adventure, int) onSimulate;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -38,9 +40,11 @@ class JourneyView extends ConsumerWidget {
     final completed = results.pathProgress(game).completed;
     final finished = completed == path.levels.length;
     final number = finished ? completed : completed + 1;
-    final stage = ref.watch(
-      lessonProvider(game, number).select((state) => state.stage),
-    );
+    final stage = number == 0
+        ? null
+        : ref.watch(
+            lessonProvider(game, number).select((state) => state.stage),
+          );
     final text = Theme.of(context).textTheme;
     final friend = profile.companion;
     final largeText = MediaQuery.textScalerOf(context).scale(20) > 26;
@@ -122,7 +126,8 @@ class JourneyView extends ConsumerWidget {
               ),
             ),
           ),
-          if (kDebugMode) const ConnectivityButton(),
+          if (kDebugMode)
+            ConnectivityButton(onLongPress: () => onSimulate(game, number)),
           RoundAction(
             icon: 'family',
             label: 'Ruang orang tua',
@@ -204,7 +209,7 @@ class JourneyView extends ConsumerWidget {
                               spacing: 4,
                               children: [
                                 Text(
-                                  'Ayo lanjut!',
+                                  number == 0 ? 'Sebentar, ya!' : 'Ayo lanjut!',
                                   style: text.titleLarge!.copyWith(
                                     color: AppColors.reward,
                                   ),
@@ -230,22 +235,27 @@ class JourneyView extends ConsumerWidget {
                             ),
                           ),
                         Text(
-                          path.levels[number - 1].title,
+                          number == 0
+                              ? 'Peta sedang disiapkan'
+                              : path.levels[number - 1].title,
                           style: text.titleLarge,
                         ),
                         Text(
-                          finished
+                          stage == null
+                              ? 'Belum ada level di sini.'
+                              : finished
                               ? 'Semua level selesai!'
                               : 'Level $number  ·  ${stage.label}',
                           style: text.bodyMedium,
                         ),
-                        Padding(
-                          padding: const EdgeInsets.only(top: 12),
-                          child: PrimaryAction(
-                            finished ? 'Lihat peta' : 'Lanjutkan',
-                            onTap: () => context.push('/map', extra: game),
+                        if (number > 0)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 12),
+                            child: PrimaryAction(
+                              finished ? 'Lihat peta' : 'Lanjutkan',
+                              onTap: () => context.push('/map', extra: game),
+                            ),
                           ),
-                        ),
                       ],
                     ),
                   ),

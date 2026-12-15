@@ -9,6 +9,27 @@ import 'package:zhafir/shared/models/child_profile.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  testWidgets(
+    'interrupted sync protects each sibling until their changes are sent',
+    (tester) async {
+      final scope = ProviderContainer.test();
+      final controller = scope.read(downloadsProvider.notifier);
+      final children = scope.read(profilesControllerProvider).profiles;
+      controller.toggleConnection();
+      controller.markProgress(children.first.id);
+      controller.markProgress(children.last.id);
+      controller.toggleConnection();
+      await tester.pump(const Duration(seconds: 1));
+      controller.toggleConnection();
+      controller.removeChild(children.first.id);
+      await tester.pump(const Duration(seconds: 3));
+      expect(scope.read(downloadsProvider).pending.single, children.last.id);
+      controller.toggleConnection();
+      expect(scope.read(downloadsProvider).pending, isNotEmpty);
+      await tester.pump(const Duration(seconds: 2));
+      expect(scope.read(downloadsProvider).pending, isEmpty);
+    },
+  );
   test('a saved level follows profile edits but stays separate by child, grade, path and number', () async {
     final catalog = await loadSubjectCatalog(rootBundle);
     final scope = ProviderContainer.test();
