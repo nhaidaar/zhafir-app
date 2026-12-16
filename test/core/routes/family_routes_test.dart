@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -43,15 +44,18 @@ class _Family extends Fake implements RemoteFamilyRepository {
   bool custom = false;
   final requests = <String>[];
   final sent = <CompletedQuiz>[];
+  Completer<void>? uploading;
   FamilyError? submissionError;
   final unlocked = <Object>{};
   @override
   Future<QuizReceipt> submitQuiz(CompletedQuiz entry) async {
     sent.add(entry);
+    final disconnected = offline;
+    if (uploading != null) await uploading!.future;
     if (entry.key.child == 'a' && submissionError != null) {
       throw submissionError!;
     }
-    if (offline) throw FamilyError.offline;
+    if (disconnected) throw FamilyError.offline;
     unlocked.add(entry.key.child);
     return (earnedXp: 0, levelXp: 40);
   }
@@ -256,15 +260,20 @@ void main() {
   setUpRouteTests();
   late _Family api;
   late _Cache cache;
+  late StreamController<List<ConnectivityResult>> networks;
   setUp(() {
     api = _Family();
     cache = _Cache();
+    networks = StreamController.broadcast();
+    addTearDown(networks.close);
   });
   Future<void> launch(WidgetTester tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(390, 844);
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(ConnectedApp(repository: api, db: cache));
+    await tester.pumpWidget(
+      ConnectedApp(repository: api, db: cache, networks: networks.stream),
+    );
     await tester.pumpAndSettle();
   }
 
@@ -405,6 +414,98 @@ void main() {
     expect(api.sent, isEmpty);
   }
 
+  testWidgets(
+    'reconnect retries the original quiz once after an offline restart',
+    (tester) async {
+      await readyForQuiz(tester);
+      api.offline = true;
+      await tester.tapLabel('Mulai kuis');
+      await tester.tapLabel('8 jeruk');
+      final first = api.sent.single;
+      await tester.pumpWidget(const SizedBox());
+      await launch(tester);
+      expect(api.sent, hasLength(2));
+      networks.add([ConnectivityResult.none]);
+      await tester.pumpAndSettle();
+      expect(api.sent, hasLength(2));
+
+      // Wi-Fi is available but the Worker is still unreachable.
+      networks.add([ConnectivityResult.wifi]);
+      await tester.pumpAndSettle();
+      expect(api.sent, hasLength(3));
+      expect(
+        cache.saves.values.single.data['history'].single['pendingId'],
+        first.pendingId,
+      );
+      api.offline = false;
+      api.uploading = Completer<void>();
+      networks.add([ConnectivityResult.mobile]);
+      await tester.pumpAndSettle();
+      networks.add([ConnectivityResult.wifi]);
+      await tester.pumpAndSettle();
+      expect(api.sent, hasLength(4));
+      api.uploading!.complete();
+      await tester.pumpAndSettle();
+      networks.add([ConnectivityResult.mobile]);
+      await tester.pump(const Duration(seconds: 31));
+      await tester.pumpAndSettle();
+      expect(api.sent, hasLength(4));
+      for (final entry in api.sent) {
+        expect(entry.pendingId, first.pendingId);
+        expect(entry.key, first.key);
+        expect(entry.path.revision, 5);
+        expect(entry.result.attempt.answers.single.input, ['8 jeruk']);
+      }
+      expect(
+        cache.saves.values.single.data['history'].single['pendingId'],
+        isNull,
+      );
+      await tester.pumpWidget(const SizedBox());
+      expect(networks.hasListener, isFalse);
+    },
+  );
+
+  testWidgets('reconnect during a failing upload waits for its outcome', (
+    tester,
+  ) async {
+    await readyForQuiz(tester);
+    api.offline = true;
+    api.uploading = Completer<void>();
+    await tester.tapLabel('Mulai kuis');
+    await tester.tapLabel('8 jeruk');
+    api.offline = false;
+    networks.add([ConnectivityResult.wifi]);
+    networks.add([ConnectivityResult.mobile]);
+    await tester.pumpAndSettle();
+    final id = api.sent.single.pendingId;
+    api.uploading!.complete();
+    await tester.pumpAndSettle();
+    expect(api.sent.map((entry) => entry.pendingId), [id, id]);
+    expect(api.unlocked, {'a'});
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('reconnect and resume respect the rate limit retry delay', (
+    tester,
+  ) async {
+    await readyForQuiz(tester);
+    api.submissionError = FamilyError.limited;
+    await tester.tapLabel('Mulai kuis');
+    await tester.tapLabel('8 jeruk');
+    final id = api.sent.single.pendingId;
+    api.submissionError = null;
+    networks.add([ConnectivityResult.wifi]);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    expect(api.sent, hasLength(1));
+    await tester.pump(const Duration(seconds: 30));
+    await tester.pumpAndSettle();
+    expect(api.sent.map((entry) => entry.pendingId), [id, id]);
+    expect(api.unlocked, {'a'});
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('a failed save holds the upload until the retry ID is durable', (
     tester,
   ) async {
@@ -464,15 +565,16 @@ void main() {
       expect(find.textContaining('Level masih terkunci'), findsOneWidget);
       for (final failure in [
         FamilyError.invalidData,
-        FamilyError.limited,
         FamilyError.unavailable,
+        FamilyError.limited,
       ]) {
         api.submissionError = failure;
         await tester.tapLabel('Coba lagi');
         expect(find.text('Simpan di perangkat saja'), findsNothing);
       }
       api.submissionError = FamilyError.tooManyAnswers;
-      await tester.tapLabel('Coba lagi');
+      await tester.pump(const Duration(seconds: 30));
+      await tester.pumpAndSettle();
       expect(find.textContaining('batas 100'), findsOneWidget);
       tester.platformDispatcher.textScaleFactorTestValue = 2;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
@@ -652,6 +754,16 @@ void main() {
       await tester.backOne();
       expect(find.text('63 XP'), findsOneWidget);
       expect(find.text('Hasil kuis tersimpan di sini'), findsOneWidget);
+      await tester.tap(find.byTooltip('Simulasikan tanpa internet'));
+      await tester.pumpAndSettle();
+      networks.add([ConnectivityResult.wifi]);
+      await tester.pumpAndSettle();
+      expect(api.sent, hasLength(1));
+      await tester.tap(find.byTooltip('Simulasikan internet kembali'));
+      await tester.pumpAndSettle();
+      expect(api.sent, hasLength(2));
+      networks.addError(StateError('Network events unavailable'));
+      await tester.pumpAndSettle();
       await tester.tapLabel('Tari');
       await tester.tapLabel('Ayu');
       expect(find.text('Kelas 1'), findsOneWidget);

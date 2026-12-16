@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -61,6 +62,7 @@ Future<void> openFamily(
     );
     runApp(
       ConnectedApp(
+        networks: Connectivity().onConnectivityChanged,
         repository: RemoteFamilyRepository(api),
         db: FamilyDatabase(File('${directory.path}/families.sqlite')),
       ),

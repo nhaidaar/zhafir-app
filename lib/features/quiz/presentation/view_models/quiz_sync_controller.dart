@@ -31,8 +31,23 @@ class QuizSyncController extends Notifier<QuizSyncState> {
     return const QuizSyncState();
   }
 
-  Future<void> sync() =>
-      _running ??= _upload().whenComplete(() => _running = null);
+  Future<void> onReconnect() async {
+    // The old connection may still be timing out when a new one appears.
+    await _running;
+    if (!ref.mounted || ref.read(downloadsProvider).offline) return;
+    if (state.issues.containsValue(FamilyError.offline) ||
+        state.issues.containsValue(FamilyError.unavailable)) {
+      await sync();
+    }
+  }
+
+  Future<void> sync() {
+    if (_retry?.isActive == true &&
+        state.issues.containsValue(FamilyError.limited)) {
+      return Future.value();
+    }
+    return _running ??= _upload().whenComplete(() => _running = null);
+  }
 
   Future<void> keepLocal(CompletedQuiz entry) async {
     if (!state.canKeepLocal(entry.pendingId) ||

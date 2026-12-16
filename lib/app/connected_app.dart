@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zhafir/core/routes/subject_routes.dart';
@@ -18,9 +19,15 @@ import 'local_session.dart';
 import 'zhafir_app.dart';
 
 class ConnectedApp extends StatefulWidget {
-  const ConnectedApp({super.key, required this.repository, required this.db});
+  const ConnectedApp({
+    super.key,
+    required this.repository,
+    required this.db,
+    required this.networks,
+  });
   final RemoteFamilyRepository repository;
   final FamilyDatabase db;
+  final Stream<List<ConnectivityResult>> networks;
 
   @override
   State<ConnectedApp> createState() => _ConnectedAppState();
@@ -36,10 +43,20 @@ class _ConnectedAppState extends State<ConnectedApp> {
   String? _message;
   bool _leaving = false;
   late final AppLifecycleListener _lifecycle;
+  late final StreamSubscription<List<ConnectivityResult>> _networks;
 
   @override
   void initState() {
     super.initState();
+    _networks = widget.networks.listen(
+      (networks) {
+        if (!networks.hasConnectivity || _session == null || _leaving) return;
+        _container?.read(quizSyncProvider.notifier).onReconnect();
+      },
+      onError: (Object _) {
+        // The retry timer still runs if the platform cannot report connectivity.
+      },
+    );
     _lifecycle = AppLifecycleListener(
       onResume: () {
         _checkExpiry();
@@ -53,6 +70,7 @@ class _ConnectedAppState extends State<ConnectedApp> {
 
   @override
   void dispose() {
+    _networks.cancel();
     _lifecycle.dispose();
     _expiry?.cancel();
     _container?.dispose();

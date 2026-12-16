@@ -124,7 +124,8 @@ The standalone preview uses bundled lessons and a simulated 10 MB allowance per 
 
 - Connected mode saves a completed attempt in Drift before sending it. The Worker receives the original child ID, grade, path, level, revision and answers in play order, including corrections. The Worker keeps a receipt and a digest. Reviewable answers remain on this device.
 - Each replay gets a new attempt ID. Retries reuse the same ID and answers. A receipt can reduce the displayed gain if another device earned XP first. A historical receipt cannot lower the best score or count the same gain twice.
-- Sync runs on completion, family startup, foreground resume and debug reconnection. While the app is running, temporary failures retry after 30 seconds. An expired session requires the parent to sign in again. Removing a download preserves pending results.
+- Sync runs on completion, family startup, foreground resume and debug reconnection. After a connection or service failure, Android and iOS network changes prompt a retry while the app is running. If Wi-Fi returns but the Worker is unreachable, the result stays pending until the app receives a valid receipt.
+- Temporary failures retry after 30 seconds even if the device reports no network change. Reconnecting or resuming the app cannot shorten that wait after a rate limit. An expired session requires the parent to sign in again. Removing a download preserves pending results.
 - A pending result blocks family sign-out and that child’s grade change. Siblings can still learn and sync. Open **Ruang orang tua → Hasil kuis tertunda** to see the child, grade, level and attempt. If the grade changed elsewhere, restore the original grade on the other device and tap **Coba lagi** here.
 - The Worker accepts up to 100 answers. For longer attempts, the app omits only whole correction rounds with no new correct answers from the upload. It keeps every answer on this device. First answers, successful corrections and their timestamps stay in order.
 - If the result still exceeds 100 answers, the revision is missing, the grade differs or the Worker rejects the attempt or answers, a parent can choose **Simpan di perangkat saja** and verify their PIN again. This stops uploads for that attempt. The answers remain in **Riwayat kuis** on this device. Any provisional rewards and unlocks from that attempt are removed. Replays can still earn XP.
@@ -139,7 +140,9 @@ On **Perjalananku** in a debug build, **long-press the signal icon** to open **S
 - **Versi belum mendukung** offers the parent handoff. **Akses orang tua berakhir** requires fresh confirmation before opening family controls.
 - **Kemajuan di perangkat lain** simulates another device reaching the example in the current level. It keeps later practice and quiz work intact and uses the usual download flow if needed.
 
-To try **Simpan kemajuan dulu**, download a level, use the debug signal button to go offline, finish the quiz and try signing out. Return to **Perjalananku** and tap the signal again to reconnect. After the Worker confirms the result, retry sign-out. Connected sign-out requires internet to revoke the session.
+To try **Simpan kemajuan dulu**, download a level, use the debug signal button to go offline, finish the quiz and try signing out. Return to **Perjalananku** and tap the signal again to reconnect. Device network changes leave this simulation in place. After the Worker confirms the result, retry sign-out. Connected sign-out requires internet to revoke the session.
+
+To test real recovery, leave the debug signal online. Download a level, enable airplane mode and turn off Wi-Fi. Finish the quiz and restart offline. Reopen the same profile and check for **Hasil kuis tersimpan di sini**. Restore connectivity with the app open. Check that the notice clears, XP stays the same and the next level downloads.
 
 ## Run
 
