@@ -3,6 +3,7 @@ import 'package:zhafir/features/downloads/presentation/view_models/downloads_con
 import 'package:zhafir/features/lessons/presentation/view_models/lesson_controller.dart';
 import 'package:zhafir/features/onboarding/presentation/view_models/profiles_controller.dart';
 import 'package:zhafir/features/quiz/presentation/view_models/quiz_controller.dart';
+import 'package:zhafir/features/quiz/presentation/view_models/quiz_sync_controller.dart';
 
 import 'family_settings_state.dart';
 
@@ -16,7 +17,10 @@ class FamilySettingsController extends _$FamilySettingsController {
   void restore(FamilySettingsState saved) => state = saved;
 
   void signOut() {
-    if (ref.read(downloadsProvider).pending.isNotEmpty) return;
+    if (ref.read(downloadsProvider).pending.isNotEmpty ||
+        ref.read(pendingQuizzesProvider).isNotEmpty) {
+      return;
+    }
     ref.read(downloadsProvider.notifier).clear();
     ref.read(profilesControllerProvider.notifier).setSignedIn(false);
   }

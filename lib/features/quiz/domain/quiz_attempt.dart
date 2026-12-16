@@ -10,6 +10,7 @@ typedef Submission = ({
   Judgement verdict,
   bool usedHint,
   bool onTime,
+  int? elapsedMs,
 });
 
 typedef QuizResult = ({
@@ -98,11 +99,21 @@ class QuizAttempt {
     List<String> input, {
     required bool usedHint,
     required bool onTime,
+    int? elapsedMs,
   }) {
     if (pending.isEmpty) return this;
     final index = pending.first;
     final q = items[index].question;
     if (!q.canSubmit(input)) return this;
+    final seconds = quiz.seconds;
+    if (seconds != null) {
+      // Batch 6 kept only which side of the deadline each answer fell on.
+      final deadline = seconds * 1000;
+      elapsedMs = max(
+        answers.lastOrNull?.elapsedMs ?? 0,
+        elapsedMs ?? (onTime ? deadline - 1 : deadline),
+      );
+    }
     final next = QuizAttempt._(quiz, items, pending.sublist(1), [
       ...answers,
       (
@@ -111,6 +122,7 @@ class QuizAttempt {
         verdict: q.evaluate(input),
         usedHint: usedHint,
         onTime: onTime,
+        elapsedMs: elapsedMs,
       ),
     ], roundStart);
     if (next.pending.isNotEmpty && next.passed) {

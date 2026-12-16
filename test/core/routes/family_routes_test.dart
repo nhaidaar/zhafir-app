@@ -6,6 +6,7 @@ import 'package:zhafir/features/downloads/domain/curriculum_repository.dart';
 import 'package:zhafir/features/family/data/family_database.dart';
 import 'package:zhafir/features/family/data/remote_family_repository.dart';
 import 'package:zhafir/features/family/domain/family_repository.dart';
+import 'package:zhafir/features/quiz/domain/quiz_history.dart';
 import 'package:zhafir/shared/models/child_profile.dart';
 import 'package:zhafir/shared/models/study_path.dart';
 
@@ -38,6 +39,20 @@ class _Family extends Fake implements RemoteFamilyRepository {
   final children = <ChildProfile>[];
   bool custom = false;
   final requests = <String>[];
+  final sent = <CompletedQuiz>[];
+  FamilyError? submissionError;
+  final unlocked = <Object>{};
+  @override
+  Future<QuizReceipt> submitQuiz(CompletedQuiz entry) async {
+    sent.add(entry);
+    if (entry.key.child == 'a' && submissionError != null) {
+      throw submissionError!;
+    }
+    if (offline) throw FamilyError.offline;
+    unlocked.add(entry.key.child);
+    return (earnedXp: 0, levelXp: 40);
+  }
+
   @override
   Future<List<StudyPath>> paths(int grade) async {
     if (offline) throw FamilyError.offline;
@@ -56,6 +71,13 @@ class _Family extends Fake implements RemoteFamilyRepository {
             'xp': 40,
             'art': 'kebun-jeruk',
           },
+          {
+            'id': 'live-2',
+            'position': 2,
+            'title': 'Jeruk untuk teman',
+            'xp': 10,
+            'art': 'berbagi-rata',
+          },
         ],
       }, grade),
     ];
@@ -69,6 +91,7 @@ class _Family extends Fake implements RemoteFamilyRepository {
   ) async {
     requests.add('$child/${path.id}/$number/${path.revision}');
     if (error != null) throw error!;
+    if (number == 2 && !unlocked.contains(child)) throw FamilyError.locked;
     final math = catalog.firstWhere((p) => p.id == 'b-mtk');
     return (
       path: withLesson(path, number, math.levels.first.lesson!),
@@ -324,6 +347,10 @@ void main() {
         await tester.tapLabel(label);
       }
       expect(api.requests, hasLength(3));
+      final first = api.sent.single;
+      expect(first.key, (child: 'a', grade: 3, path: 'live', level: 'live-1'));
+      expect(first.path.revision, 5);
+      expect(first.pendingId, isNotEmpty);
       expect(cache.saves.values.single.data['history'].single['earned'], 40);
       await tester.tap(find.byTooltip('Kelola unduhan'));
       await tester.pumpAndSettle();
@@ -331,6 +358,204 @@ void main() {
       await tester.tapLabel('Hapus dari perangkat');
       expect(cache.saves.values.single.data['downloads'], isEmpty);
       expect(cache.saves.values.single.data['history'].single['earned'], 40);
+      await tester.pumpWidget(const SizedBox());
+      api.offline = false;
+      await launch(tester);
+      expect(api.sent, hasLength(2));
+      expect(api.sent.last.pendingId, first.pendingId);
+      expect(api.sent.last.result.attempt.answers.single.input, ['8 jeruk']);
+      expect(cache.saves.values.single.data['history'].single['earned'], 0);
+      await tester.pumpWidget(const SizedBox());
+      await launch(tester);
+      expect(api.sent, hasLength(2));
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
+  Future<void> readyForQuiz(WidgetTester tester) async {
+    api.existing();
+    api.custom = true;
+    await launch(tester);
+    for (final label in [
+      'Tari',
+      'Aku siap!',
+      'Simpan teman',
+      'Selesai',
+      'Hitung bersama',
+    ]) {
+      await tester.tapLabel(label);
+    }
+    await tester.finishOrangePractice();
+    expect(api.sent, isEmpty);
+  }
+
+  testWidgets('a failed save holds the upload until the retry ID is durable', (
+    tester,
+  ) async {
+    await readyForQuiz(tester);
+    await tester.tapLabel('Mulai kuis');
+    cache.failWrite = true;
+    await tester.tapLabel('8 jeruk');
+    expect(find.textContaining('Kemajuanmu belum tersimpan'), findsOneWidget);
+    expect(api.sent, isEmpty);
+    cache.failWrite = false;
+    await tester.tapLabel('Coba lagi');
+    final id = cache.saves.values.single.data['history'].single['pendingId'];
+    expect(id, isNotEmpty);
+    await tester.pump(const Duration(seconds: 31));
+    await tester.pumpAndSettle();
+    expect(api.sent.single.pendingId, id);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets(
+    'an expired upload locks the family and resumes only after sign-in',
+    (tester) async {
+      await readyForQuiz(tester);
+      api.submissionError = FamilyError.expired;
+      await tester.tapLabel('Mulai kuis');
+      await tester.tapLabel('8 jeruk');
+      expect(find.textContaining('Sesi Anda berakhir'), findsOneWidget);
+      final id = api.sent.single.pendingId;
+      api.submissionError = null;
+      await tester.enter('ibu@example.test');
+      await tester.tapLabel('Kirim kode');
+      await tester.enter('012345');
+      await tester.tapLabel('Masuk');
+      expect(api.sent.map((e) => e.pendingId), [id, id]);
+      expect(find.text('Tari'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
+  testWidgets(
+    'a grade conflict keeps the original result and lets a sibling play and sync',
+    (tester) async {
+      await readyForQuiz(tester);
+      api.submissionError = FamilyError.gradeChanged;
+      for (final label in [
+        'Mulai kuis',
+        '8 jeruk',
+        'Lihat hasil',
+        'Kembali ke peta',
+      ]) {
+        await tester.tapLabel(label);
+      }
+      await tester.backOne();
+      expect(find.textContaining('Minta bantuan orang tua'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      await launch(tester);
+      for (final label in [
+        'Ayu',
+        'Aku siap!',
+        'Simpan teman',
+        'Selesai',
+        'Hitung bersama',
+      ]) {
+        await tester.tapLabel(label);
+      }
+      expect(find.text('Hasil kuis tersimpan di sini'), findsNothing);
+      await tester.finishOrangePractice();
+      for (final label in [
+        'Mulai kuis',
+        '8 jeruk',
+        'Lihat hasil',
+        'Kembali ke peta',
+      ]) {
+        await tester.tapLabel(label);
+      }
+      await tester.backOne();
+      expect(api.unlocked, {'b'});
+      expect(api.sent.last.key.grade, 1);
+      expect(
+        api.sent
+            .where((e) => e.key.child == 'a')
+            .map((e) => (e.key.grade, e.pendingId))
+            .toSet(),
+        {(3, api.sent.first.pendingId)},
+      );
+      await gate(tester);
+      await tester.enter('012345');
+      await tester.tapLabel('Lanjutkan');
+      await tester.tapLabel('Ubah kelas');
+      expect(find.text('Ubah kelas anak'), findsOneWidget);
+      await tester.backOne();
+      await tester.tapLabel('Pengaturan keluarga');
+      await tester.tapLabel('Keluar dari akun');
+      expect(find.text('Simpan kemajuan dulu'), findsOneWidget);
+      api.submissionError = null;
+      await tester.tapLabel('Coba lagi');
+      expect(find.text('Keluar dari akun?'), findsOneWidget);
+      expect(api.unlocked, {'a', 'b'});
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
+  testWidgets(
+    'opening the next download retries the previous result before requesting access',
+    (tester) async {
+      await readyForQuiz(tester);
+      api.offline = true;
+      for (final label in [
+        'Mulai kuis',
+        '8 jeruk',
+        'Lihat hasil',
+        'Kembali ke peta',
+        'Lanjutkan',
+      ]) {
+        await tester.tapLabel(label);
+      }
+      expect(find.text('Jeruk untuk teman'), findsOneWidget);
+      api.offline = false;
+      await tester.tapLabel('Mulai belajar');
+      expect(find.text('Lihat contoh'), findsOneWidget);
+      expect(api.sent, hasLength(2));
+      expect(api.sent.last.pendingId, api.sent.first.pendingId);
+      expect(api.requests, ['a/live/1/5', 'a/live/2/5']);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
+  testWidgets(
+    'pending quiz protects grade and sign-out until automatic retry succeeds',
+    (tester) async {
+      await readyForQuiz(tester);
+      api.offline = true;
+      for (final label in [
+        'Mulai kuis',
+        '8 jeruk',
+        'Lihat hasil',
+        'Kembali ke peta',
+      ]) {
+        await tester.tapLabel(label);
+      }
+      await tester.backOne();
+      expect(find.text('63 XP'), findsOneWidget);
+      expect(find.text('Hasil kuis tersimpan di sini'), findsOneWidget);
+      await tester.tapLabel('Tari');
+      await tester.tapLabel('Ayu');
+      expect(find.text('Kelas 1'), findsOneWidget);
+      await tester.backOne();
+      await tester.backOne();
+      await gate(tester);
+      await tester.enter('012345');
+      await tester.tapLabel('Lanjutkan');
+      await tester.tapLabel('Ubah kelas');
+      expect(find.text('Simpan kemajuan dulu'), findsOneWidget);
+      await tester.backOne();
+      await tester.tapLabel('Pengaturan keluarga');
+      await tester.tapLabel('Keluar dari akun');
+      expect(find.text('Simpan kemajuan dulu'), findsOneWidget);
+      expect(api.signOuts, 0);
+      api.offline = false;
+      await tester.pump(const Duration(seconds: 31));
+      await tester.pumpAndSettle();
+      expect(find.text('Keluar dari akun?'), findsOneWidget);
+      expect(api.sent.map((e) => e.pendingId).toSet(), hasLength(1));
+      await tester.backOne();
+      await tester.backOne();
+      await tester.tapLabel('Ubah kelas');
+      expect(find.text('Ubah kelas anak'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     },
   );

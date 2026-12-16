@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zhafir/features/family/presentation/view_models/family_access.dart';
 import 'package:zhafir/features/quiz/domain/quiz.dart';
 import 'package:zhafir/shared/models/study_path.dart';
 
@@ -20,12 +21,20 @@ class DownloadsController extends Notifier<DownloadsState> {
   Timer? _sync;
 
   void restore(DownloadsState saved) {
+    if (ref.read(familyAccessProvider) != null) {
+      state = DownloadsState(saved.saved, offline: saved.offline);
+      return;
+    }
     state = saved;
     if (!saved.offline && saved.pending.isNotEmpty) _syncPending();
   }
 
   void markProgress(Object child) {
-    if (!state.offline || state.pending.contains(child)) return;
+    if (ref.read(familyAccessProvider) != null ||
+        !state.offline ||
+        state.pending.contains(child)) {
+      return;
+    }
     state = DownloadsState(
       state.saved,
       offline: true,
@@ -35,7 +44,9 @@ class DownloadsController extends Notifier<DownloadsState> {
 
   void toggleConnection() {
     _sync?.cancel();
-    if (state.offline) {
+    if (state.offline && ref.read(familyAccessProvider) != null) {
+      state = DownloadsState(state.saved);
+    } else if (state.offline) {
       _syncPending();
     } else {
       state = DownloadsState(

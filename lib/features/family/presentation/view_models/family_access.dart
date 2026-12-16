@@ -5,6 +5,8 @@ import '../../domain/family_repository.dart';
 // The standalone preview has no account or remote access.
 final familyAccessProvider = Provider<FamilyAccess?>((ref) => null);
 
+final flushSessionProvider = Provider<Future<void> Function()?>((ref) => null);
+
 enum FamilyExit { signedOut, expired, lastProfile, deleted }
 
 class FamilyAccess {

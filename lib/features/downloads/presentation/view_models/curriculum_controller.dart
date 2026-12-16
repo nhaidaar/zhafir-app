@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zhafir/features/family/domain/family_repository.dart';
+import 'package:zhafir/features/family/presentation/view_models/family_access.dart';
 import 'package:zhafir/features/lessons/presentation/view_models/lesson_controller.dart';
 import 'package:zhafir/features/quiz/presentation/view_models/quiz_controller.dart';
+import 'package:zhafir/features/quiz/presentation/view_models/quiz_sync_controller.dart';
 import 'package:zhafir/shared/models/study_path.dart';
 
 import '../../domain/curriculum_repository.dart';
@@ -43,6 +45,17 @@ class CurriculumController extends Notifier<List<StudyPath>> {
         !(attempt?.passed ?? ref.read(levelScoresProvider).containsKey(key));
     final path = resume ? visit.path : game.path;
     final position = resume ? visit.number : number;
+    if (position > 1) {
+      final previous = levelKey((child: game.child, path: path), position - 1);
+      if (ref
+          .read(pendingQuizzesProvider)
+          .any((item) => item.key == previous)) {
+        await ref.read(quizSyncProvider.notifier).sync();
+        if (!ref.mounted || !active() || ref.read(downloadsProvider).offline) {
+          return;
+        }
+      }
+    }
     final package = await ref
         .read(curriculumRepositoryProvider)!
         .download(game.child.id as String, path, position);
@@ -56,7 +69,7 @@ class CurriculumController extends Notifier<List<StudyPath>> {
       quiz: package.quiz,
     );
     try {
-      await ref.read(flushDownloadsProvider)?.call();
+      await ref.read(flushSessionProvider)?.call();
     } on FamilyError {
       if (ref.mounted) {
         final item = ref.read(downloadsProvider).find(game, number);
@@ -66,10 +79,6 @@ class CurriculumController extends Notifier<List<StudyPath>> {
     }
   }
 }
-
-final flushDownloadsProvider = Provider<Future<void> Function()?>(
-  (ref) => null,
-);
 
 final gradePathsProvider = FutureProvider.family<List<StudyPath>, int>((
   ref,

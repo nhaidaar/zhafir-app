@@ -148,7 +148,11 @@ class QuizQuestion extends StatelessWidget {
             children: [
               if (!instant)
                 FilledButton(
-                  onPressed: question.canSubmit(state.draft)
+                  onPressed:
+                      question.canSubmit(state.draft) &&
+                          state.draft.every(
+                            (v) => v.length <= Question.maxAnswerLength,
+                          )
                       ? controller.submit
                       : null,
                   child: Text(

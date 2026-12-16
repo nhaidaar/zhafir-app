@@ -25,7 +25,12 @@ Map<String, dynamic> saveAttempt(QuizAttempt attempt) => {
   ],
   'answers': [
     for (final answer in attempt.answers)
-      {'input': answer.input, 'hint': answer.usedHint, 'onTime': answer.onTime},
+      {
+        'input': answer.input,
+        'hint': answer.usedHint,
+        'onTime': answer.onTime,
+        'elapsedMs': ?answer.elapsedMs,
+      },
   ],
   'roundStart': attempt.roundStart,
 };
@@ -67,6 +72,7 @@ QuizAttempt loadAttempt(Map<String, dynamic> data) {
       List<String>.from(answer['input']),
       usedHint: answer['hint'],
       onTime: answer['onTime'],
+      elapsedMs: answer['elapsedMs'],
     );
     if (next == attempt) throw const FormatException('Invalid submission');
     attempt = next;
