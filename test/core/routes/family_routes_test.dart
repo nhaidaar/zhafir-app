@@ -1016,9 +1016,21 @@ void main() {
       await tester.tapLabel('Simpan PIN');
       expect(api.challenges, 1);
       expect(api.addCalls, 0);
+      expect(find.byType(TextField), findsOneWidget);
+      expect(find.text('Kode dari email'), findsOneWidget);
+      expect(find.text('Buat PIN baru'), findsNothing);
+      await tester.enter('000000');
+      await tester.tapLabel('Simpan PIN');
+      expect(find.textContaining('Kode belum cocok'), findsOneWidget);
+      expect(api.pin, isNull);
+      expect(api.addCalls, 0);
+      await tester.tapLabel('Kirim ulang kode');
+      expect(api.challenges, 2);
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller!.text,
+        isEmpty,
+      );
       await tester.enter('765432');
-      await tester.enter('000321', index: 1);
-      await tester.enter('000321', index: 2);
       api.error = FamilyError.offline;
       await tester.tapLabel('Simpan PIN');
       expect(api.pin, '000321');
@@ -1028,7 +1040,7 @@ void main() {
       await tester.enter('000321');
       await tester.tapLabel('Lanjutkan');
       expect(api.children.single.name, 'Nara');
-      expect(api.challenges, 1);
+      expect(api.challenges, 2);
     },
   );
 

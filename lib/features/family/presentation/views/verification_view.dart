@@ -10,7 +10,7 @@ import 'package:zhafir/shared/widgets/learning_scaffold.dart';
 import '../../domain/family_repository.dart';
 import '../view_models/family_access.dart';
 
-enum _Step { email, signIn, pin, createPin, resetPin, remove }
+enum _Step { email, signIn, pin, createPin, confirmPin, resetPin, remove }
 
 class VerificationView extends StatefulWidget {
   const VerificationView({
@@ -138,10 +138,14 @@ class _VerificationViewState extends State<VerificationView> {
     await _api.confirmationCode();
     if (!mounted) return;
     _code.clear();
-    _pin.clear();
     _repeat.clear();
     _notice = 'Kode baru sudah dikirim ke email orang tua.';
-    if (_step != _Step.remove) _step = _Step.resetPin;
+    if (_step == _Step.createPin || _step == _Step.confirmPin) {
+      _step = _Step.confirmPin;
+    } else if (_step != _Step.remove) {
+      _pin.clear();
+      _step = _Step.resetPin;
+    }
   }
 
   Future<void> _submit() async {
@@ -163,16 +167,13 @@ class _VerificationViewState extends State<VerificationView> {
         _error = 'PIN harus terdiri dari 6 angka.';
         return;
       }
-      if (_newPin) {
-        if (pin != _repeat.text) {
+      if (_newPin || _step == _Step.confirmPin) {
+        if (_newPin && pin != _repeat.text) {
           _error = 'Kedua PIN belum sama.';
           return;
         }
         try {
-          await _api.setPin(
-            pin,
-            code: _step == _Step.resetPin ? _code.text : null,
-          );
+          await _api.setPin(pin, code: _needsCode ? _code.text : null);
         } on FamilyError catch (error) {
           if (error == FamilyError.forbidden && _step == _Step.createPin) {
             await _sendConfirmation();
@@ -181,6 +182,9 @@ class _VerificationViewState extends State<VerificationView> {
           rethrow;
         }
         if (!mounted) return;
+        _pin.clear();
+        _repeat.clear();
+        _code.clear();
         widget.access.pinSet = true;
         _step = _Step.pin;
       }
@@ -191,7 +195,10 @@ class _VerificationViewState extends State<VerificationView> {
 
   bool get _newPin => _step == _Step.createPin || _step == _Step.resetPin;
   bool get _needsCode =>
-      _step == _Step.signIn || _step == _Step.resetPin || _step == _Step.remove;
+      _step == _Step.signIn ||
+      _step == _Step.confirmPin ||
+      _step == _Step.resetPin ||
+      _step == _Step.remove;
 
   Widget _field(
     String label,
@@ -269,6 +276,11 @@ class _VerificationViewState extends State<VerificationView> {
       _Step.createPin => (
         'Buat PIN orang tua',
         'Gunakan 6 angka untuk melindungi profil anak. Simpan PIN ini untuk Anda sendiri.',
+        'Simpan PIN',
+      ),
+      _Step.confirmPin => (
+        'Konfirmasi PIN orang tua',
+        'Masukkan kode 6 angka dari email Anda untuk menyimpan PIN yang baru dibuat.',
         'Simpan PIN',
       ),
       _Step.resetPin => (
