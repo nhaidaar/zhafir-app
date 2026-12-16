@@ -2,7 +2,7 @@
 
 Zhafir is an Indonesian learning adventure for children aged 6–12. The Flutter app targets Android and iOS phones and tablets.
 
-The default build connects [Selamat datang](https://www.figma.com/design/Z1qNlKUv5LuWaCrTjK921B/Zhafir?node-id=159-85345), parent sign-in, consent, profiles and progress restoration to the separate `zhafir-api` Worker. Lessons and quizzes still come from the bundle. New attempts stay on this device. Use synthetic families and answers while testing.
+The default build connects [Selamat datang](https://www.figma.com/design/Z1qNlKUv5LuWaCrTjK921B/Zhafir?node-id=159-85345), parent sign-in, consent, profiles and progress restoration to the separate `zhafir-api` Worker. The Worker also supplies grade maps, lessons, practice and quizzes. New attempts stay on this device. Use synthetic families and answers while testing.
 
 ## Choose a build
 
@@ -55,7 +55,7 @@ A valid cached session reopens the child picker offline. Parent changes require 
 
 A failed write keeps the last complete save and offers **Coba lagi**. An unreadable or incompatible save blocks startup to avoid overwriting it. A sudden force-stop can lose changes still being written.
 
-Try closing during practice or a timed quiz. Pick the same child and reopen the level. The quiz keeps its question order, draft, submitted answers and remaining time. Tap **Lanjutkan kuis** to resume the clock. Family preferences and each child's saved levels, history and rewards stay on this device. A prepared level records access to bundled content. No lesson files are fetched.
+Try closing during practice or a timed quiz. Pick the same child and reopen the level. The quiz keeps its question order, draft, submitted answers and remaining time. Tap **Lanjutkan kuis** to resume the clock. Family preferences and each child's saved levels, history and rewards stay on this device.
 
 ## Check a child's progress
 
@@ -106,10 +106,18 @@ The [question banks](assets/data/quizzes.json) cover all 33 distinct [level IDs]
 - Regular completion earns the configured level XP. Timed completion earns the maximum multiplied by correct answers submitted on time divided by the question count, rounded down. Keep the highest stars and XP across replays. Only the improvement in XP is added to the child's total.
 - The [quiz parser](lib/features/quiz/data/quiz_catalog.dart) accepts single choice, true or false, multiple selection, image choice, matching, ordering, counting and fill-in-the-blank. Blank modes support plain text with alternatives, numbers, decimals, a word bank and letter tiles. See [the tests](test/features/quiz/) for validation, scoring and accessible interaction examples.
 
-## Try the download simulation
+## Download levels and play offline
 
-- Open **Level tersimpan** from subject selection or **Perjalananku** to revisit prepared levels. Each child and grade has a simulated 10 MB allowance. Two 4 MB levels fit. Try a third path to see **Ruang unduhan**, then choose **Kelola unduhan**, remove a level and retry. Removing a download preserves lesson progress.
-- In debug builds, tap the signal icon on **Perjalananku** or **Persiapan** to simulate losing internet. A new download waits while saved levels remain available. Tap the icon again to simulate reconnecting and resume preparation. The connection, download sizes and sync operation are simulated.
+1. After sign-in or restart, select a child. Opening the subject picker fetches maps for that grade. If the request fails, the app uses the last saved maps for the account and grade.
+2. Choose a level and tap **Mulai belajar**. The Worker checks the child's access. Flutter validates the map revision, lesson, practice, quiz and bundled artwork keys before opening the level. The package includes answers for offline feedback. Drift stores it separately for each child, grade, path and level.
+3. Disconnect and restart. Choose the same child and open **Level tersimpan** to resume or replay. Saved work keeps its original material and questions when a new curriculum is published.
+4. Use **Kelola unduhan** to remove a package. Progress, attempts and XP stay on the device. Downloading unfinished work again requests the original revision. Fresh downloads use the current map revision.
+
+**Current limit** — The Worker needs a recorded completion before it releases the next level. New attempts stay local until upload support ships. If **Level masih terkunci** appears, use a saved level or retry after the server has the preceding result. Retrying alone cannot upload a completion.
+
+Older connected builds stored simulated downloads. After upgrading, open those levels online once to download real packages. Existing answers and XP remain available.
+
+The standalone preview uses bundled lessons and a simulated 10 MB allowance per child and grade. Two 4 MB levels fit. In debug builds the signal button simulates a connection change. The two-second sync animation does not send attempts to the Worker.
 
 ## Try recovery states
 
@@ -153,7 +161,7 @@ Features own their presentation, business rules and data access. Onboarding curr
 | [Family](lib/features/family/) | Dio requests, secure sessions, Drift storage and parent verification |
 | [Subjects](lib/features/subjects/) | Local catalog, subject and topic choices, and Perjalananku |
 | [Adventure](lib/features/adventure/) | Map, level list, locked levels and level details |
-| [Downloads](lib/features/downloads/) | Simulated preparation, connectivity, saved levels and storage management |
+| [Downloads](lib/features/downloads/) | Grade maps, versioned downloads, offline access and storage management |
 | [Lessons](lib/features/lessons/) | Illustrated material, examples and per-child lesson and practice state |
 | [Practice](lib/features/practice/) | Counting, answer choices, feedback and retries |
 | [Quiz](lib/features/quiz/) | Offline question banks, activities, timers, review, stars and XP |
@@ -194,7 +202,7 @@ echo "$log"
 NO_COLOR=1 bun run dev > "$log" 2>&1
 ```
 
-In the Flutter checkout, use the printed path to run `ZHAFIR_TEST_LOG=/path/to/log flutter test test/features/family/data/local_worker.dart`. The test creates a synthetic family, checks two sessions, submissions and restored scores, then removes the family. Stop the Worker and remove its temporary log afterward. The normal test suite runs without a Worker.
+In the Flutter checkout, use the printed path to run `ZHAFIR_TEST_LOG=/path/to/log flutter test test/features/family/data/local_worker.dart`. The test creates a synthetic family, checks two sessions, grade maps, level downloads, server locks, submissions and restored scores, then removes the family. Stop the Worker and remove its temporary log afterward. The normal test suite runs without a Worker.
 
 The Android debug build passed with JDK 21. With JDK 27 Gradle reported unsupported class file version 71. To use JDK 21 for a single build, run `GRADLE_OPTS="-Dorg.gradle.java.home=/path/to/jdk21" flutter build apk --debug`. The iOS simulator build used Xcode 27.2 and the iOS 26.5 runtime. Android uses debug signing. Set up release signing separately before distribution.
 
