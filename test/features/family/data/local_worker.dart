@@ -54,6 +54,21 @@ void main() {
       ChildProfile('Tari', Avatar.earth, 1, Companion.luna),
       pin,
     );
+    final maps = await api.paths(3);
+    final map = maps.singleWhere((path) => path.id == 'b-bhs');
+    expect(map.revision, 1);
+    expect(map.levels.first.lesson, isNull);
+    final package = await api.download(token, childId, map, 1);
+    expect(package.path.levels.first.lesson!.practice, isNotEmpty);
+    expect(package.quiz.questions.first.id, 'bike');
+    await expectLater(
+      api.download(token, childId, map, 2),
+      throwsA(FamilyError.locked),
+    );
+    await expectLater(
+      api.download(token, sibling, map, 1),
+      throwsA(FamilyError.missing),
+    );
     final dio = Dio(
       BaseOptions(
         baseUrl: api.origin,
@@ -96,6 +111,8 @@ void main() {
     final key = (child: childId, grade: 3, path: 'b-bhs', level: 'b-bhs-1');
     await quiz('late', [90000, 91000, 92000], 0);
     expect((await api.family(second.token)).scores, {key: (xp: 0, stars: 1)});
+    final next = await api.download(token, childId, map, 2);
+    expect(next.path.levels[1].lesson, isNotNull);
     await quiz('correct', [1000, 1200, 90000], 23);
     expect((await api.family(second.token)).scores, {key: (xp: 23, stars: 1)});
     await quiz('improved', [1000, 1200, 1234], 12);

@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zhafir/app/connected_app.dart';
+import 'package:zhafir/features/downloads/data/curriculum_codec.dart';
+import 'package:zhafir/features/downloads/domain/curriculum_repository.dart';
 import 'package:zhafir/features/family/data/family_database.dart';
 import 'package:zhafir/features/family/data/remote_family_repository.dart';
 import 'package:zhafir/features/family/domain/family_repository.dart';
@@ -34,6 +36,46 @@ class _Cache extends Fake implements FamilyDatabase {
 
 class _Family extends Fake implements RemoteFamilyRepository {
   final children = <ChildProfile>[];
+  bool custom = false;
+  final requests = <String>[];
+  @override
+  Future<List<StudyPath>> paths(int grade) async {
+    if (offline) throw FamilyError.offline;
+    if (!custom) return catalog.where((p) => p.grades.contains(grade)).toList();
+    return [
+      readPath({
+        'grade': grade,
+        'revision': 5,
+        'pathId': 'live',
+        'subject': {'name': 'Hitung bersama', 'art': 'sempoa'},
+        'levels': [
+          {
+            'id': 'live-1',
+            'position': 1,
+            'title': 'Jeruk dari kebun',
+            'xp': 40,
+            'art': 'kebun-jeruk',
+          },
+        ],
+      }, grade),
+    ];
+  }
+
+  @override
+  Future<LevelPackage> download(
+    String child,
+    StudyPath path,
+    int number,
+  ) async {
+    requests.add('$child/${path.id}/$number/${path.revision}');
+    if (error != null) throw error!;
+    final math = catalog.firstWhere((p) => p.id == 'b-mtk');
+    return (
+      path: withLesson(path, number, math.levels.first.lesson!),
+      quiz: shortMathQuizzes['b-mtk-1']!,
+    );
+  }
+
   int challenges = 0;
   FamilyError? error;
   bool deleted = false;
@@ -182,9 +224,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(390, 844);
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      ConnectedApp(repository: api, db: cache, paths: catalog),
-    );
+    await tester.pumpWidget(ConnectedApp(repository: api, db: cache));
     await tester.pumpAndSettle();
   }
 
@@ -218,6 +258,82 @@ void main() {
     await tester.tapLabel('Lanjutkan');
     await tester.tapLabel('Pengaturan keluarga');
   }
+
+  testWidgets(
+    'a locked download retries, saves the remote quiz and opens offline after restart',
+    (tester) async {
+      api.existing();
+      api.custom = true;
+      api.error = FamilyError.locked;
+      await launch(tester);
+      api.offline = true;
+      for (final label in ['Tari', 'Aku siap!', 'Simpan teman', 'Selesai']) {
+        await tester.tapLabel(label);
+      }
+      expect(find.textContaining('Peta belum bisa dibuka'), findsOneWidget);
+      api.offline = false;
+      await tester.tapLabel('Coba lagi');
+      await tester.tapLabel('Hitung bersama');
+      expect(find.text('Jeruk dari kebun'), findsOneWidget);
+      for (final label in ['Lanjutkan', 'Mulai level 1', 'Mulai belajar']) {
+        await tester.tapLabel(label);
+      }
+      expect(find.text('Level masih terkunci'), findsOneWidget);
+      expect(cache.saves.values.single.data['downloads'], isEmpty);
+      api.error = FamilyError.offline;
+      await tester.tapLabel('Coba lagi');
+      expect(find.text('Level belum tersimpan'), findsOneWidget);
+      expect(cache.saves.values.single.data['downloads'], isEmpty);
+      api.error = null;
+      await tester.tapLabel('Coba lagi');
+      for (final label in [
+        'Lihat contoh',
+        'Coba latihan',
+        '1',
+        '2',
+        '3',
+        'Pilih jawaban',
+        '6 jeruk',
+        '8 jeruk',
+        'Lanjut ke kuis',
+      ]) {
+        await tester.tapLabel(label);
+      }
+      expect(find.text('1 soal'), findsOneWidget);
+      expect(api.requests, List.filled(3, 'a/live/1/5'));
+      await tester.pumpWidget(const SizedBox());
+      api.offline = true;
+      await launch(tester);
+      for (final label in [
+        'Tari',
+        'Aku siap!',
+        'Simpan teman',
+        'Selesai',
+        'Perjalananku',
+        'Level tersimpan',
+        'Jeruk dari kebun',
+      ]) {
+        await tester.tapLabel(label);
+      }
+      for (final label in [
+        'Mulai kuis',
+        '8 jeruk',
+        'Lihat hasil',
+        'Kembali ke level tersimpan',
+      ]) {
+        await tester.tapLabel(label);
+      }
+      expect(api.requests, hasLength(3));
+      expect(cache.saves.values.single.data['history'].single['earned'], 40);
+      await tester.tap(find.byTooltip('Kelola unduhan'));
+      await tester.pumpAndSettle();
+      await tester.tapLabel('Jeruk dari kebun');
+      await tester.tapLabel('Hapus dari perangkat');
+      expect(cache.saves.values.single.data['downloads'], isEmpty);
+      expect(cache.saves.values.single.data['history'].single['earned'], 40);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
 
   testWidgets(
     'new parents verify email and consent before a child can be created with a confirmed PIN',

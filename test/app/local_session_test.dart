@@ -6,6 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zhafir/app/local_session.dart';
 import 'package:zhafir/app/zhafir_app.dart';
+import 'package:zhafir/features/downloads/data/curriculum_codec.dart';
+import 'package:zhafir/features/downloads/domain/curriculum_repository.dart';
+import 'package:zhafir/features/downloads/presentation/view_models/curriculum_controller.dart';
 import 'package:zhafir/features/downloads/presentation/view_models/downloads_controller.dart';
 import 'package:zhafir/features/family/data/family_database.dart';
 import 'package:zhafir/features/family/domain/family_repository.dart';
@@ -23,6 +26,18 @@ import 'package:zhafir/features/quiz/presentation/view_models/quiz_state.dart';
 import 'package:zhafir/features/subjects/data/subject_catalog.dart';
 import 'package:zhafir/shared/models/child_profile.dart';
 import 'package:zhafir/shared/models/study_path.dart';
+
+class _Curriculum extends Fake implements CurriculumRepository {
+  _Curriculum(this.lesson, this.quiz);
+  final Lesson lesson;
+  final Quiz quiz;
+  @override
+  Future<LevelPackage> download(
+    String child,
+    StudyPath path,
+    int number,
+  ) async => (path: withLesson(path, number, lesson), quiz: quiz);
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -52,6 +67,124 @@ void main() {
     child: session.container.read(profilesControllerProvider).profiles.first,
     path: paths.firstWhere((path) => path.id == 'b-mtk'),
   );
+  test('a downloaded package stays on its revision across restarts, grade refresh and removal', () async {
+    final child = ChildProfile(
+      'Dara',
+      Avatar.bird,
+      3,
+      Companion.rubi,
+      null,
+      'a',
+    );
+    final sibling = ChildProfile(
+      'Tari',
+      Avatar.earth,
+      3,
+      Companion.luna,
+      null,
+      'b',
+    );
+    StudyPath remote(int revision) => readPath({
+      'grade': 3,
+      'pathId': 'new',
+      'revision': revision,
+      'subject': {'name': 'Baru', 'art': 'sempoa'},
+      'levels': [
+        {
+          'id': 'fresh',
+          'title': 'Materi $revision',
+          'art': 'kebun-jeruk',
+          'xp': 10,
+          'position': 1,
+        },
+      ],
+    }, 3);
+    final old = remote(1);
+    final lesson = game().path.levels.first.lesson!;
+    final quiz = (await loadQuizCatalog(rootBundle))['b-mtk-1']!;
+    final db = FamilyDatabase(File('${dir.path}/cache.sqlite'));
+    addTearDown(db.close);
+    session.container.dispose();
+    session = await LocalSession.connected(db, 'owner', (
+      children: [child, sibling],
+      scores: {},
+      pinSet: true,
+    ));
+    final scope = session.container;
+    scope.read(curriculumControllerProvider.notifier).replace(3, [old]);
+    final hydrated = withLesson(old, 1, lesson);
+    final g = (child: child, path: hydrated);
+    scope.read(downloadsProvider.notifier).save(g, 1, quiz: quiz);
+    scope.read(lessonVisitsProvider.notifier).open(g, 1);
+    scope
+        .read(lessonProvider(g, 1).notifier)
+        .save(stage: LessonStage.practice, step: 1);
+    scope.read(curriculumControllerProvider.notifier).replace(3, [remote(2)]);
+    var fail = false;
+    Future<void> reopen() async {
+      await session.finish();
+      expect(session.saveFailed.value, isFalse);
+      session.container.dispose();
+      session = await LocalSession.connected(
+        db,
+        'owner',
+        null,
+        scope: ProviderContainer(
+          overrides: [
+            curriculumRepositoryProvider.overrideWithValue(
+              _Curriculum(lesson, quiz),
+            ),
+            flushDownloadsProvider.overrideWithValue(() async {
+              if (fail) throw FamilyError.storage;
+              await session.flush();
+            }),
+          ],
+        ),
+      );
+    }
+
+    await reopen();
+    final c = session.container;
+    final current = c.read(curriculumControllerProvider).single;
+    expect(current.revision, 2);
+    final downloads = c.read(downloadsProvider);
+    expect(downloads.levelsFor(sibling), isEmpty);
+    final saved = downloads.find((child: child, path: current), 1)!;
+    expect(saved.path.revision, 1);
+    expect(saved.path.levels.single.lesson!.material, lesson.material);
+    expect(saved.quiz!.questions.first.prompt, quiz.questions.first.prompt);
+    expect(c.read(lessonProvider(g, 1)).step, 1);
+    c.read(downloadsProvider.notifier).remove(saved);
+    await reopen();
+    expect(session.container.read(downloadsProvider).saved, isEmpty);
+    expect(session.container.read(lessonProvider(g, 1)).step, 1);
+    expect(
+      session.container.read(lessonVisitsProvider).single.path.revision,
+      1,
+    );
+    final controller = session.container.read(
+      curriculumControllerProvider.notifier,
+    );
+    Future<void> download(ChildProfile profile, {bool active = true}) =>
+        controller.download(
+          (child: profile, path: current),
+          1,
+          active: () => active,
+        );
+    await download(child, active: false);
+    expect(session.container.read(downloadsProvider).saved, isEmpty);
+    fail = true;
+    await expectLater(download(child), throwsA(FamilyError.storage));
+    expect(session.container.read(downloadsProvider).saved, isEmpty);
+    fail = false;
+    await download(child);
+    await download(sibling);
+    await reopen();
+    final restored = session.container.read(downloadsProvider);
+    expect(restored.levelsFor(child).single.path.revision, 1);
+    expect(restored.levelsFor(sibling).single.path.revision, 2);
+  });
+
   test(
     'offline practice, prepared levels and pending sync belong to one child',
     () async {
@@ -293,7 +426,7 @@ void main() {
     Future<ProviderContainer> open(String owner, Family? fresh) async {
       await session.flush();
       session.container.dispose();
-      session = await LocalSession.connected(db, owner, paths, fresh);
+      session = await LocalSession.connected(db, owner, fresh);
       return session.container;
     }
 
@@ -327,6 +460,7 @@ void main() {
       final offline = await open('family-a', null);
       expect(offline.read(levelScoresProvider)[second], (xp: 0, stars: 1));
       expect(offline.read(downloadsProvider).pending, {'one'});
+      expect(offline.read(downloadsProvider).saved, isEmpty);
       expect(
         offline.read(quizResultsControllerProvider).single.result.earned,
         12,
@@ -380,11 +514,11 @@ void main() {
       await session.flush();
       expect((await db.read('family-a'))!.scores, isEmpty);
       await expectLater(
-        LocalSession.connected(db, 'family-a', paths, null),
+        LocalSession.connected(db, 'family-a', null),
         throwsA(FamilyError.expired),
       );
       await expectLater(
-        LocalSession.connected(db, 'missing', paths, null),
+        LocalSession.connected(db, 'missing', null),
         throwsA(FamilyError.offline),
       );
     } finally {

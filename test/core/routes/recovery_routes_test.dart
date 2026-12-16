@@ -1,8 +1,8 @@
 import 'dart:ui' show Size;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:zhafir/shared/models/study_path.dart';
 import 'package:zhafir/features/quiz/domain/quiz.dart';
+import 'package:zhafir/shared/models/study_path.dart';
 
 import 'route_tester.dart';
 
@@ -37,6 +37,7 @@ void main() {
     id: 'b-mtk',
     subject: 'Matematika',
     grades: [3],
+    revision: 0,
     art: 'sempoa',
     topic: null,
     levels: <Level>[],

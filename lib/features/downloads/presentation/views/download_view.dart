@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zhafir/core/theme/app_colors.dart';
+import 'package:zhafir/features/family/domain/family_repository.dart';
+import 'package:zhafir/features/family/presentation/view_models/family_access.dart';
 import 'package:zhafir/shared/models/study_path.dart';
 import 'package:zhafir/shared/widgets/app_icon.dart';
 import 'package:zhafir/shared/widgets/heading.dart';
@@ -12,6 +14,7 @@ import 'package:zhafir/shared/widgets/learning_scaffold.dart';
 import 'package:zhafir/shared/widgets/meadow_illustration.dart';
 import 'package:zhafir/shared/widgets/primary_action.dart';
 
+import '../view_models/curriculum_controller.dart';
 import '../view_models/downloads_controller.dart';
 import '../widgets/download_status.dart';
 
@@ -43,12 +46,44 @@ class _DownloadViewState extends ConsumerState<DownloadView>
         }
       });
   late bool full;
+  late final remote = ref.read(curriculumRepositoryProvider) != null;
+  FamilyError? error;
+  bool requesting = false;
+
   @override
   void initState() {
     super.initState();
     final state = ref.read(downloadsProvider);
-    full = state.freeMB(widget.game.child) < 4;
-    if (!state.offline && !full) progress.forward();
+    full = !remote && state.freeMB(widget.game.child) < 4;
+    if (!state.offline && !full) _start();
+  }
+
+  void _start() {
+    if (!remote) {
+      progress.forward();
+      return;
+    }
+    if (requesting) return;
+    requesting = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      try {
+        bool active() => mounted && ModalRoute.isCurrentOf(context) == true;
+        await ref
+            .read(curriculumControllerProvider.notifier)
+            .download(widget.game, widget.number, active: active);
+        if (active() && !ref.read(downloadsProvider).offline) widget.onReady();
+      } on FamilyError catch (e) {
+        if (!mounted) return;
+        if (e == FamilyError.expired) {
+          await ref.read(familyAccessProvider)?.leave(FamilyExit.expired);
+          return;
+        }
+        setState(() => error = e);
+      } finally {
+        requesting = false;
+      }
+    });
   }
 
   @override
@@ -66,7 +101,7 @@ class _DownloadViewState extends ConsumerState<DownloadView>
       if (offline) {
         progress.stop();
       } else if (!full) {
-        progress.forward();
+        _start();
       }
     });
     if (full) {
@@ -112,6 +147,60 @@ class _DownloadViewState extends ConsumerState<DownloadView>
       );
     }
     void saved() => context.push('/saved', extra: game.child);
+    if (error case final failure?) {
+      final (title, detail) = switch (failure) {
+        FamilyError.locked => (
+          'Level masih terkunci',
+          'Hasil level sebelumnya perlu tersimpan di akun dulu. Kamu bisa mengulang level yang sudah tersimpan.',
+        ),
+        FamilyError.offline => (
+          'Level belum tersimpan',
+          'Sambungkan perangkat ke internet, lalu coba lagi.',
+        ),
+        FamilyError.unsupported => (
+          'Versi aplikasi belum mendukung',
+          'Minta orang tua memperbarui aplikasi.',
+        ),
+        FamilyError.storage => (
+          'Ruang unduhan',
+          'Hapus unduhan yang sudah tidak kamu perlukan, lalu coba lagi.',
+        ),
+        FamilyError.missing => (
+          'Level belum tersedia',
+          'Kembali ke peta atau buka level yang sudah tersimpan.',
+        ),
+        _ => (
+          'Level belum bisa dibuka',
+          'Coba lagi atau pilih level yang sudah tersimpan.',
+        ),
+      };
+      return LearningScaffold(
+        label: 'Persiapan',
+        sections: [
+          Heading(title, description: detail),
+          PrimaryAction(
+            'Coba lagi',
+            onTap: () {
+              setState(() {
+                error = null;
+                progress.value = 0;
+              });
+              if (!offline) _start();
+            },
+          ),
+          if (failure == FamilyError.storage)
+            OutlinedButton(
+              onPressed: () => context.push('/manage', extra: game.child),
+              child: const Text('Kelola unduhan'),
+            )
+          else
+            OutlinedButton(
+              onPressed: saved,
+              child: const Text('Lihat level tersimpan'),
+            ),
+        ],
+      );
+    }
     if (offline && progress.value == 0) {
       return LearningScaffold(
         label: 'Peta',
@@ -154,7 +243,9 @@ class _DownloadViewState extends ConsumerState<DownloadView>
       animation: progress,
       builder: (context, _) {
         final value = progress.value;
-        final step = value < .4
+        final step = remote
+            ? (state.containsLevel(game, widget.number) ? 2 : 0)
+            : value < .4
             ? 0
             : value < .75
             ? 1
@@ -247,21 +338,27 @@ class _DownloadViewState extends ConsumerState<DownloadView>
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 LinearProgressIndicator(
-                  value: value,
+                  value: remote ? null : value,
                   minHeight: 12,
                   borderRadius: BorderRadius.circular(8),
                   backgroundColor: AppColors.divider,
                   semanticsLabel: 'Unduhan',
                 ),
-                Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      "${(value * 4).toStringAsFixed(1).replaceFirst('.', ',')} dari 4 MB",
-                    ),
-                    Text('${(value * 100).round()}%', style: text.labelLarge),
-                  ],
-                ),
+                if (remote)
+                  Text(
+                    step == 2 ? 'Menyimpan level…' : 'Mengunduh level…',
+                    textAlign: TextAlign.center,
+                  )
+                else
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        "${(value * 4).toStringAsFixed(1).replaceFirst('.', ',')} dari 4 MB",
+                      ),
+                      Text('${(value * 100).round()}%', style: text.labelLarge),
+                    ],
+                  ),
               ],
             ),
             if (offline) ...[

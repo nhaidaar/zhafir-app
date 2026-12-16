@@ -1,12 +1,17 @@
+import 'package:flutter/services.dart';
+import 'package:zhafir/features/downloads/data/curriculum_codec.dart';
+import 'package:zhafir/features/downloads/domain/curriculum_repository.dart';
 import 'package:zhafir/shared/models/child_profile.dart';
+import 'package:zhafir/shared/models/study_path.dart';
 
 import '../domain/family_repository.dart';
 import 'family_api.dart';
 import 'session_store.dart';
 
-class RemoteFamilyRepository implements FamilyRepository {
+class RemoteFamilyRepository implements FamilyRepository, CurriculumRepository {
   RemoteFamilyRepository(this._api) : _store = SessionStore(_api.origin);
   final FamilyApi _api;
+  late final _manifest = AssetManifest.loadFromAssetBundle(rootBundle);
   final SessionStore _store;
   FamilySession? _active;
   String get origin => _api.origin;
@@ -57,6 +62,38 @@ class RemoteFamilyRepository implements FamilyRepository {
       if (error == FamilyError.expired) await forget();
       rethrow;
     }
+  }
+
+  @override
+  Future<List<StudyPath>> paths(int grade) async {
+    final maps = await _api.paths(grade);
+    requireArtwork(await _manifest, [
+      for (final path in maps) ...[
+        'subjects/${path.art}',
+        if (path.topic case final topic?) ...[
+          'subjects/${topic.left}',
+          'subjects/${topic.right}',
+        ],
+        for (final level in path.levels) 'levels/${level.art}',
+      ],
+    ]);
+    return maps;
+  }
+
+  @override
+  Future<LevelPackage> download(
+    String child,
+    StudyPath path,
+    int number,
+  ) async {
+    final package = await _authorized(
+      (token) => _api.download(token, child, path, number),
+    );
+    requireArtwork(await _manifest, [
+      ...package.path.levels[number - 1].lesson!.artwork,
+      for (final question in package.quiz.questions) ...question.images.values,
+    ]);
+    return package;
   }
 
   @override

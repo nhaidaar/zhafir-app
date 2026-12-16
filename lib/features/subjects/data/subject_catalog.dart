@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
-
 import 'package:zhafir/shared/models/study_path.dart';
 
 Future<List<StudyPath>> loadSubjectCatalog(AssetBundle bundle) async {
@@ -11,6 +10,7 @@ Future<List<StudyPath>> loadSubjectCatalog(AssetBundle bundle) async {
     for (final row in rows.cast<Map<String, dynamic>>())
       (
         id: row['id'] as String,
+        revision: 0,
         grades: (row['grades'] as List).cast<int>(),
         subject: row['subject'] as String,
         art: row['art'] as String,
@@ -21,7 +21,7 @@ Future<List<StudyPath>> loadSubjectCatalog(AssetBundle bundle) async {
               title: item['title'] as String,
               art: item['art'] as String,
               xp: item['xp'] as int,
-              lesson: _lesson(item['lesson'] as Map<String, dynamic>),
+              lesson: parseLesson(item['lesson'] as Map<String, dynamic>),
             ),
         ],
         topic: row['topic'] == null
@@ -36,19 +36,19 @@ Future<List<StudyPath>> loadSubjectCatalog(AssetBundle bundle) async {
   ];
 }
 
-Lesson _lesson(Map<String, dynamic> data) => Lesson(
+Lesson parseLesson(Map<String, dynamic> data) => Lesson(
   scene: data['scene'] == null
       ? null
       : LessonScene.values.byName(data['scene'] as String),
   material: data['material'] as String,
   example: data['example'] as String,
-  artwork: (data['artwork'] as List).cast<String>(),
+  artwork: List<String>.from(data['artwork']),
   practice: [
     _step(data, data['material'] as String),
     for (final step in data['followUps'] as List? ?? const [])
       _step(step as Map<String, dynamic>, data['material'] as String),
   ],
-  pattern: (data['pattern'] as List?)?.cast<int>() ?? const [],
+  pattern: List<int>.from(data['pattern'] ?? []),
   perGroup: data['perGroup'] as int? ?? 0,
 );
 

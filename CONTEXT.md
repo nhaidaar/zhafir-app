@@ -42,6 +42,9 @@ A stop on one grade's path. The same lesson can appear at different levels in di
 **Pelajaran (lesson)**  
 A reusable sequence that teaches and checks a learning objective. Every lesson follows Materi → Latihan → Kuis and ends with a reward. Grades can share lessons.
 
+**Revisi kurikulum (curriculum revision)**
+A published version of the grade maps, lesson material and quizzes. Saved work stays on the version the child started.
+
 **Tahap (stage)**  
 One of the three parts of a lesson. Each stage contains one or more activities.
 

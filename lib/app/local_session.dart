@@ -2,7 +2,10 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zhafir/features/downloads/data/curriculum_codec.dart';
+import 'package:zhafir/features/downloads/presentation/view_models/curriculum_controller.dart';
 import 'package:zhafir/features/downloads/presentation/view_models/downloads_controller.dart';
 import 'package:zhafir/features/downloads/presentation/view_models/downloads_state.dart';
 import 'package:zhafir/features/family/data/family_database.dart';
@@ -13,10 +16,12 @@ import 'package:zhafir/features/lessons/presentation/view_models/lesson_state.da
 import 'package:zhafir/features/onboarding/presentation/view_models/profiles_controller.dart';
 import 'package:zhafir/features/onboarding/presentation/view_models/profiles_state.dart';
 import 'package:zhafir/features/parent/presentation/view_models/family_settings_controller.dart';
+import 'package:zhafir/features/quiz/data/quiz_catalog.dart';
 import 'package:zhafir/features/quiz/data/saved_attempt.dart';
 import 'package:zhafir/features/quiz/domain/quiz_history.dart';
 import 'package:zhafir/features/quiz/presentation/view_models/quiz_controller.dart';
 import 'package:zhafir/features/quiz/presentation/view_models/quiz_state.dart';
+import 'package:zhafir/features/subjects/data/subject_catalog.dart';
 import 'package:zhafir/shared/models/child_profile.dart';
 import 'package:zhafir/shared/models/study_path.dart';
 
@@ -27,6 +32,7 @@ final _history = Provider(
     for (final entry in ref.watch(quizResultsControllerProvider))
       {
         ..._key(entry.key),
+        'revision': entry.path.revision,
         'attempt': saveAttempt(entry.result.attempt),
         'earned': entry.result.earned,
         'bestXp': entry.result.bestXp,
@@ -55,16 +61,38 @@ final _snapshot = Provider<_Json>((ref) {
   final downloads = ref.watch(downloadsProvider);
   final visits = ref.watch(lessonVisitsProvider);
   final preferences = ref.watch(familySettingsControllerProvider);
+  final current = ref.watch(curriculumControllerProvider);
+  // Keep map metadata for older attempts even after the download is removed.
+  final maps = <String, StudyPath>{
+    for (final p in [
+      ...current,
+      for (final item in downloads.saved) item.path,
+      for (final visit in visits) visit.path,
+      for (final item in ref.watch(quizResultsControllerProvider)) item.path,
+    ])
+      if (p.revision > 0) _mapId(p): p,
+  };
   return {
     'version': 1,
+    if (maps.isNotEmpty) ...{
+      'maps': {for (final e in maps.entries) e.key: savePath(e.value)},
+      'current': current.where((p) => p.revision > 0).map(_mapId).toList(),
+    },
     'downloads': [
       for (final item in downloads.saved)
-        _key((
-          child: item.childId,
-          grade: item.grade,
-          path: item.path.id,
-          level: item.path.levels[item.number - 1].id,
-        )),
+        {
+          ..._key((
+            child: item.childId,
+            grade: item.grade,
+            path: item.path.id,
+            level: item.path.levels[item.number - 1].id,
+          )),
+          'revision': item.path.revision,
+          if (item.quiz case final quiz?) ...{
+            'lesson': saveLesson(item.path.levels[item.number - 1].lesson!),
+            'bank': saveQuiz(quiz),
+          },
+        },
     ],
     'pending': downloads.pending.toList(),
     'offline': downloads.offline,
@@ -73,6 +101,7 @@ final _snapshot = Provider<_Json>((ref) {
       for (final visit in visits)
         {
           ..._key(visit.key),
+          'revision': visit.path.revision,
           'quiz': _quiz(ref, visit.key),
           ..._lesson(ref.watch(lessonsProvider(visit.key))),
         },
@@ -93,6 +122,8 @@ final _snapshot = Provider<_Json>((ref) {
     'reduceMotion': preferences.reduceMotion,
   };
 });
+
+String _mapId(StudyPath p) => '${p.grades.single}/${p.id}/${p.revision}';
 
 _Json _key(LevelKey key) => {
   'child': key.child,
@@ -149,7 +180,6 @@ class LocalSession {
   static Future<LocalSession> connected(
     FamilyDatabase db,
     String owner,
-    List<StudyPath> paths,
     Family? fresh, {
     ProviderContainer? scope,
   }) async {
@@ -166,7 +196,20 @@ class LocalSession {
     });
     try {
       final cached = await db.read(owner);
-      if (cached != null) session._restore(cached.data, paths);
+      if (cached != null) {
+        final data = cached.data;
+        // Pre-download builds saved only bundled level IDs in visits and history.
+        final legacy = ['history', 'visits'].any(
+          (field) => (data[field] as List? ?? []).any(
+            (row) => (row['revision'] ?? 0) == 0,
+          ),
+        );
+        session._restore(
+          data,
+          legacy ? await loadSubjectCatalog(rootBundle) : const [],
+          connected: true,
+        );
+      }
       final profiles = container.read(profilesControllerProvider.notifier);
       if (fresh == null) {
         if (cached == null) throw FamilyError.offline;
@@ -216,7 +259,7 @@ class LocalSession {
     }
   }
 
-  void _restore(_Json data, List<StudyPath> paths) {
+  void _restore(_Json data, List<StudyPath> paths, {bool connected = false}) {
     if (data['version'] != 1) {
       throw const FormatException('Unknown save version');
     }
@@ -237,12 +280,25 @@ class LocalSession {
     container
         .read(profilesControllerProvider.notifier)
         .restore(ProfilesState(profiles, signedIn: data['signedIn']));
+    final maps = <String, StudyPath>{};
+    for (final entry in (data['maps'] as _Json? ?? {}).entries) {
+      final _Json json = entry.value;
+      final path = readPath(json, json['grade']);
+      if (_mapId(path) != entry.key) throw const FormatException('Invalid map');
+      maps[entry.key] = path;
+    }
+    container.read(curriculumControllerProvider.notifier).restore([
+      for (final id in data['current'] ?? const []) maps[id]!,
+    ]);
     LessonVisit visit(_Json row) {
       final child = profiles.singleWhere((p) => p.id == row['child']);
       final int grade = row['grade'];
-      final path = paths.singleWhere(
-        (p) => p.id == row['path'] && p.grades.contains(grade),
-      );
+      final int revision = row['revision'] ?? 0;
+      final path = revision > 0
+          ? maps['$grade/${row['path']}/$revision']!
+          : paths.singleWhere(
+              (p) => p.id == row['path'] && p.grades.contains(grade),
+            );
       final index = path.levels.indexWhere((level) => level.id == row['level']);
       if (index < 0) throw const FormatException('Unknown level');
       return (
@@ -257,7 +313,26 @@ class LocalSession {
       );
     }
 
-    final saved = [for (final row in data['downloads'] as List) visit(row)];
+    final saved = <LevelKey, SavedLevel>{};
+    for (final row in (data['downloads'] as List).cast<_Json>()) {
+      if (connected && (row['revision'] ?? 0) == 0) {
+        continue;
+      }
+      final v = visit(row);
+      final remote = v.path.revision > 0;
+      if (saved.containsKey(v.key)) {
+        throw const FormatException('Duplicate download');
+      }
+      saved[v.key] = (
+        childId: v.key.child,
+        grade: v.key.grade,
+        number: v.number,
+        path: remote
+            ? withLesson(v.path, v.number, readDownloadedLesson(row['lesson']))
+            : v.path,
+        quiz: remote ? parseQuiz(row['bank']) : null,
+      );
+    }
     final pending = Set<Object>.from(data['pending']);
     if (!pending.every((id) => profiles.any((p) => p.id == id))) {
       throw const FormatException('Unknown child');
@@ -266,15 +341,7 @@ class LocalSession {
         .read(downloadsProvider.notifier)
         .restore(
           DownloadsState(
-            [
-              for (final v in saved)
-                (
-                  childId: v.key.child,
-                  grade: v.key.grade,
-                  path: v.path,
-                  number: v.number,
-                ),
-            ],
+            saved.values.toList(),
             pending: pending,
             offline: data['offline'],
           ),
@@ -343,9 +410,13 @@ class LocalSession {
             .read(quizControllerProvider(v.key).notifier)
             .restore(state, v.path, v.number, remaining);
       }
-      final lesson = v.path.levels[v.number - 1].lesson;
+      final package = saved[v.key];
+      final path = package != null && package.path.revision == v.path.revision
+          ? package.path
+          : v.path;
+      final lesson = path.levels[v.number - 1].lesson;
       final int step = row['step'];
-      if (step < 0 || step >= lesson.practice.length) {
+      if (step < 0 || (lesson != null && step >= lesson.practice.length)) {
         throw const FormatException('Unknown step');
       }
       container

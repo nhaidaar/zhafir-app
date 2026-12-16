@@ -148,7 +148,7 @@ class SavedLevelsView extends ConsumerWidget {
             const InfoCard(
               icon: 'sync',
               title: 'Semua jawaban aman',
-              description: 'Saat internet kembali, kemajuanmu tersimpan di akun secara otomatis.',
+              description: 'Kamu bisa melanjutkan belajar di perangkat ini tanpa internet.',
               background: AppColors.lavender,
               color: AppColors.reward,
             ),

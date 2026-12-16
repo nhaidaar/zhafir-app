@@ -4,27 +4,21 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zhafir/core/routes/subject_routes.dart';
 import 'package:zhafir/core/theme/app_theme.dart';
+import 'package:zhafir/features/downloads/presentation/view_models/curriculum_controller.dart';
 import 'package:zhafir/features/family/data/family_database.dart';
 import 'package:zhafir/features/family/data/remote_family_repository.dart';
 import 'package:zhafir/features/family/domain/family_repository.dart';
 import 'package:zhafir/features/family/presentation/view_models/family_access.dart';
 import 'package:zhafir/features/onboarding/presentation/view_models/profiles_controller.dart';
 import 'package:zhafir/features/onboarding/presentation/view_models/profiles_state.dart';
-import 'package:zhafir/shared/models/study_path.dart';
 
 import 'local_session.dart';
 import 'zhafir_app.dart';
 
 class ConnectedApp extends StatefulWidget {
-  const ConnectedApp({
-    super.key,
-    required this.repository,
-    required this.db,
-    required this.paths,
-  });
+  const ConnectedApp({super.key, required this.repository, required this.db});
   final RemoteFamilyRepository repository;
   final FamilyDatabase db;
-  final List<StudyPath> paths;
 
   @override
   State<ConnectedApp> createState() => _ConnectedAppState();
@@ -99,7 +93,16 @@ class _ConnectedAppState extends State<ConnectedApp> {
     FamilyExit? exit,
   }) => ProviderContainer(
     overrides: [
-      subjectCatalogProvider.overrideWith((ref) => widget.paths),
+      curriculumRepositoryProvider.overrideWithValue(repository),
+      subjectCatalogProvider.overrideWith(
+        (ref) => ref.watch(curriculumControllerProvider),
+      ),
+      flushDownloadsProvider.overrideWithValue(() async {
+        final session = _session;
+        if (session == null) throw FamilyError.expired;
+        await session.flush();
+        if (session.saveFailed.value) throw FamilyError.storage;
+      }),
       familyAccessProvider.overrideWithValue(
         FamilyAccess(
           repository: repository,
@@ -130,7 +133,6 @@ class _ConnectedAppState extends State<ConnectedApp> {
     final session = await LocalSession.connected(
       widget.db,
       owner,
-      widget.paths,
       family,
       scope: scope,
     );

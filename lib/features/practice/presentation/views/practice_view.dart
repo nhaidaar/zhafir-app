@@ -35,7 +35,7 @@ class PracticeView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final level = game.path.levels[number - 1];
-    final lesson = level.lesson;
+    final lesson = level.lesson!;
     final provider = lessonProvider(game, number);
     final state = ref.watch(provider);
     final save = ref.read(provider.notifier).save;

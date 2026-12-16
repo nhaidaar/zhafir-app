@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:zhafir/features/quiz/domain/quiz.dart';
 import 'package:zhafir/shared/models/study_path.dart';
 
 import 'downloads_state.dart';
@@ -76,10 +77,10 @@ class DownloadsController extends Notifier<DownloadsState> {
     );
   }
 
-  void save(Adventure game, int number) {
+  void save(Adventure game, int number, {Quiz? quiz}) {
     if (state.offline ||
         state.containsLevel(game, number) ||
-        state.freeMB(game.child) < 4) {
+        (quiz == null && state.freeMB(game.child) < 4)) {
       return;
     }
     state = DownloadsState(
@@ -90,6 +91,7 @@ class DownloadsController extends Notifier<DownloadsState> {
           grade: game.child.grade,
           path: game.path,
           number: number,
+          quiz: quiz,
         ),
       ],
       syncing: state.syncing,
