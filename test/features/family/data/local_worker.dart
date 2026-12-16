@@ -75,6 +75,7 @@ void main() {
       List<int> times,
       int xp, {
       bool correctLast = true,
+      int extraRounds = 0,
     }) async {
       final bank = package.quiz;
       var attempt = QuizAttempt.fromDraw(bank, [
@@ -89,6 +90,14 @@ void main() {
         );
       }
       if (!correctLast) {
+        for (var i = 0; i < extraRounds; i++) {
+          attempt = attempt.retry().submit(
+            ['roda'],
+            usedHint: false,
+            onTime: false,
+            elapsedMs: 90000,
+          );
+        }
         attempt = attempt.retry().submit(
           ['Ban'],
           usedHint: false,
@@ -102,11 +111,13 @@ void main() {
         level: 1,
         attemptNumber: 1,
         pendingId: id,
+        localOnly: false,
         result: attempt.finish(35),
       );
       final receipt = await api.submitQuiz(token, entry);
       expect(receipt.earnedXp, xp);
       expect(await api.submitQuiz(token, entry), receipt);
+      expect(attempt.answers, hasLength(correctLast ? 3 : 4 + extraRounds));
     }
 
     await quiz('late', [90000, 91000, 92000], 0);
@@ -119,6 +130,13 @@ void main() {
       throwsA(FamilyError.conflict),
     );
     expect((await api.family(second.token)).scores, {key: (xp: 23, stars: 1)});
+    await quiz(
+      'long',
+      [1000, 1200, 90000],
+      0,
+      correctLast: false,
+      extraRounds: 100,
+    );
     await quiz('improved', [1000, 1200, 1234], 12);
     await quiz('again', [1000, 1200, 1234], 0);
     await api.edit(token, childId, pin, name: 'Dewi', grade: 4);
@@ -127,6 +145,12 @@ void main() {
       quiz('new-grade', [1000, 1200, 1234], 0),
       throwsA(FamilyError.gradeChanged),
     );
+    await api.edit(second.token, childId, pin, grade: 1);
+    await expectLater(
+      quiz('other-map', [1000, 1200, 1234], 0),
+      throwsA(FamilyError.gradeChanged),
+    );
+    await api.edit(second.token, childId, pin, grade: 4);
     final kids = (await api.family(second.token)).children;
     expect(kids.map((c) => c.name), ['Dewi', 'Tari']);
     expect(kids.map((c) => c.grade), [4, 1]);

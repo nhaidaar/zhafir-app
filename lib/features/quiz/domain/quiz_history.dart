@@ -16,6 +16,7 @@ String newAttemptId() {
 
 typedef CompletedQuiz = ({
   String? pendingId,
+  bool localOnly,
   LevelKey key,
   StudyPath path,
   int level,
@@ -28,7 +29,7 @@ typedef QuizHistory = List<CompletedQuiz>;
 extension QuizProgress on QuizHistory {
   List<QuizResult> forLevel(LevelKey key) => [
     for (final entry in this)
-      if (entry.key == key) entry.result,
+      if (entry.key == key && !entry.localOnly) entry.result,
   ];
 
   QuizHistory forChild(Object child) => [
@@ -41,6 +42,7 @@ extension QuizProgress on QuizHistory {
   LevelScores bestScores([LevelScores synced = const {}]) {
     final scores = {...synced};
     for (final entry in this) {
+      if (entry.localOnly) continue;
       final prior = scores[entry.key];
       scores[entry.key] = (
         xp: max(prior?.xp ?? 0, entry.result.bestXp),

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zhafir/features/downloads/presentation/view_models/downloads_controller.dart';
 import 'package:zhafir/features/family/domain/family_repository.dart';
 import 'package:zhafir/features/family/presentation/view_models/family_access.dart';
+import 'package:zhafir/features/quiz/domain/quiz_history.dart';
 import 'package:zhafir/shared/models/study_path.dart';
 
 import 'quiz_controller.dart';
@@ -27,20 +28,33 @@ class QuizSyncController extends Notifier<QuizSyncState> {
   @override
   QuizSyncState build() {
     ref.onDispose(() => _retry?.cancel());
-    return QuizSyncState.idle;
+    return const QuizSyncState();
   }
 
   Future<void> sync() =>
       _running ??= _upload().whenComplete(() => _running = null);
 
+  Future<void> keepLocal(CompletedQuiz entry) async {
+    if (!state.canKeepLocal(entry.pendingId) ||
+        !ref.read(pendingQuizzesProvider).contains(entry)) {
+      return;
+    }
+    ref.read(quizResultsControllerProvider.notifier).keepLocal(entry);
+    await sync();
+  }
+
   Future<void> _upload() async {
     _retry?.cancel();
     final family = ref.read(familyAccessProvider);
-    if (family == null || ref.read(pendingQuizzesProvider).isEmpty) return;
+    if (family == null || ref.read(pendingQuizzesProvider).isEmpty) {
+      state = const QuizSyncState();
+      return;
+    }
     final flush = ref.read(flushSessionProvider)!;
     final skipped = <LevelKey>{};
     var retry = false;
-    state = QuizSyncState.sending;
+    final issues = <String, FamilyError>{};
+    state = const QuizSyncState(sending: true);
     while (ref.mounted && !ref.read(downloadsProvider).offline) {
       final entry = ref
           .read(pendingQuizzesProvider)
@@ -64,6 +78,7 @@ class QuizSyncController extends Notifier<QuizSyncState> {
           await family.leave(FamilyExit.expired);
           return;
         }
+        issues[entry.pendingId!] = error;
         if (error == FamilyError.offline ||
             error == FamilyError.unavailable ||
             error == FamilyError.storage ||
@@ -73,17 +88,17 @@ class QuizSyncController extends Notifier<QuizSyncState> {
         }
         // Keep a rejected result intact, but let other children sync.
         skipped.add(entry.key);
-        if (error == FamilyError.locked) retry = true;
+        if (error == FamilyError.locked || error == FamilyError.invalidData) {
+          retry = true;
+        }
       }
     }
     if (!ref.mounted) return;
-    if (ref.read(pendingQuizzesProvider).isEmpty) {
-      state = QuizSyncState.idle;
-    } else if (retry && !ref.read(downloadsProvider).offline) {
-      state = QuizSyncState.waiting;
+    state = QuizSyncState(issues: issues);
+    if (retry &&
+        ref.read(pendingQuizzesProvider).isNotEmpty &&
+        !ref.read(downloadsProvider).offline) {
       _retry = Timer(const Duration(seconds: 30), sync);
-    } else {
-      state = QuizSyncState.blocked;
     }
   }
 }

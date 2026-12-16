@@ -38,11 +38,20 @@ class CurriculumController extends Notifier<List<StudyPath>> {
         .where((v) => v.key == key)
         .firstOrNull;
     final attempt = ref.read(quizControllerProvider(key))?.attempt;
-    // A replay may still be in progress even if this level already has XP.
-    final resume =
-        visit != null &&
-        visit.path.revision > 0 &&
-        !(attempt?.passed ?? ref.read(levelScoresProvider).containsKey(key));
+    // A local-only result ends this visit without unlocking the next level.
+    // An unfinished replay still needs its original questions.
+    final finished =
+        attempt?.passed ??
+        (ref.read(levelScoresProvider).containsKey(key) ||
+            ref
+                .read(quizResultsControllerProvider)
+                .any(
+                  (entry) =>
+                      entry.key == key &&
+                      entry.localOnly &&
+                      entry.path.revision == visit?.path.revision,
+                ));
+    final resume = visit != null && visit.path.revision > 0 && !finished;
     final path = resume ? visit.path : game.path;
     final position = resume ? visit.number : number;
     if (position > 1) {

@@ -16,6 +16,7 @@ class ParentHomeView extends StatelessWidget {
     super.key,
     required this.profile,
     required this.xp,
+    this.onSync,
     required this.onRename,
     required this.onGrade,
     required this.onProgress,
@@ -24,6 +25,7 @@ class ParentHomeView extends StatelessWidget {
 
   final ChildProfile profile;
   final int xp;
+  final VoidCallback? onSync;
   final VoidCallback onRename, onGrade, onProgress, onSettings;
 
   @override
@@ -39,6 +41,13 @@ class ParentHomeView extends StatelessWidget {
       Column(
         spacing: AppLayout.gap,
         children: [
+          if (onSync case final retry?)
+            FamilyOption(
+              title: 'Hasil kuis tertunda',
+              description: 'Periksa hasil yang belum tersimpan di akun',
+              icon: 'sync',
+              onTap: retry,
+            ),
           FamilyOption(
             title: 'Kemajuan belajar',
             description: 'Lihat level dan XP',

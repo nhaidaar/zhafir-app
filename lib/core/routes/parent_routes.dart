@@ -25,7 +25,6 @@ import 'package:zhafir/features/parent/presentation/views/sign_out_view.dart';
 import 'package:zhafir/features/quiz/domain/quiz_history.dart';
 import 'package:zhafir/features/quiz/presentation/view_models/quiz_controller.dart';
 import 'package:zhafir/features/quiz/presentation/view_models/quiz_sync_controller.dart';
-import 'package:zhafir/features/quiz/presentation/view_models/quiz_sync_state.dart';
 import 'package:zhafir/features/recovery/presentation/views/recovery_view.dart';
 import 'package:zhafir/shared/models/child_profile.dart';
 
@@ -71,6 +70,12 @@ final parentRoutes = [
     (context, ref, access, profile) => ParentHomeView(
       profile: profile,
       xp: ref.watch(levelScoresProvider).xpFor(profile.id),
+      onSync:
+          ref
+              .watch(pendingQuizzesProvider)
+              .any((e) => e.key.child == profile.id)
+          ? () => context.push('/quiz-sync', extra: access)
+          : null,
       onRename: () async {
         final draft = ProfileDraft(profile);
         await NicknameView.edit(context, draft);
@@ -83,6 +88,23 @@ final parentRoutes = [
       onGrade: () => context.push('/change-grade', extra: access),
     ),
   ),
+  _parentRoute('quiz-sync', (context, ref, access, profile) {
+    final pending = ref
+        .watch(pendingQuizzesProvider)
+        .where((e) => e.key.child == profile.id);
+    if (pending.isEmpty) {
+      // A retry can finish behind the PIN dialog. Wait until this route is visible.
+      if (ModalRoute.isCurrentOf(context) == true) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (context.mounted && ModalRoute.of(context)?.isCurrent == true) {
+            context.pop();
+          }
+        });
+      }
+      return const SizedBox.shrink();
+    }
+    return _pendingResults(context, ref, child: profile.id);
+  }),
   _parentRoute(
     'family-settings',
     (context, ref, access, profile) => FamilySettingsView(
@@ -209,7 +231,7 @@ final parentRoutes = [
     if (ref
         .watch(pendingQuizzesProvider)
         .any((entry) => entry.key.child == profile.id)) {
-      return _pendingResults(context, ref);
+      return _pendingResults(context, ref, child: profile.id);
     }
     return ChangeGradeView(
       profile: profile,
@@ -256,15 +278,60 @@ final parentRoutes = [
   }),
 ];
 
-Widget _pendingResults(BuildContext context, WidgetRef ref) =>
-    RecoveryView.pending(
-      retry: true,
-      blocked:
-          ref.watch(quizSyncProvider) == QuizSyncState.blocked &&
-          !ref.watch(downloadsProvider).offline,
-      onPrimary: ref.read(quizSyncProvider.notifier).sync,
-      onSecondary: context.pop,
-    );
+Widget _pendingResults(BuildContext context, WidgetRef ref, {Object? child}) {
+  final sync = ref.watch(quizSyncProvider);
+  final pending = ref
+      .watch(pendingQuizzesProvider)
+      .where((entry) => child == null || entry.key.child == child);
+  final entry = pending.firstWhere(
+    (item) => sync.canKeepLocal(item.pendingId),
+    orElse: () => pending.first,
+  );
+  final name = ref
+      .watch(profilesControllerProvider)
+      .find(entry.key.child)
+      ?.name;
+  final offline = ref.watch(downloadsProvider).offline;
+  final reason = switch (sync.issues[entry.pendingId]) {
+    FamilyError.gradeChanged =>
+      'Kelas di akun berubah. Kembalikan ke kelas ${entry.key.grade} di perangkat lain, lalu coba lagi.',
+    FamilyError.missing => 'Versi pelajaran ini tidak tersedia. Coba lagi saat versi tersebut tersedia.',
+    FamilyError.tooManyAnswers => 'Jumlah jawaban melebihi batas 100. Anak bisa mengulang kuis untuk mendapatkan XP.',
+    FamilyError.conflict => 'Akun sudah mencatat hasil berbeda untuk percobaan ini. Periksa kemajuan anak.',
+    FamilyError.rejectedAnswers =>
+      'Akun tidak bisa memeriksa jawaban ini. Anak bisa mengulang kuis.',
+    FamilyError.locked => 'Level masih terkunci. Simpan hasil level sebelumnya dulu, lalu coba lagi.',
+    FamilyError.forbidden =>
+      'Periksa apakah profil ini masih ada di akun, lalu buka ulang aplikasi.',
+    FamilyError.offline || null => null,
+    _ => 'Hasil belum bisa dikonfirmasi. Jawaban tetap aman. Coba lagi sebentar lagi.',
+  };
+  return RecoveryView.pending(
+    retry: true,
+    attempt:
+        '$name · Kelas ${entry.key.grade} · ${entry.path.subject}\nLevel ${entry.level} · ${entry.path.levels[entry.level - 1].title} · Percobaan ${entry.attemptNumber}',
+    reason: offline
+        ? null
+        : sync.sending
+        ? 'Hasil sedang dikirim ke akun.'
+        : reason,
+    onKeepLocal: offline || !sync.canKeepLocal(entry.pendingId)
+        ? null
+        : () async {
+            final family = ref.read(familyAccessProvider)!;
+            final approved = await VerificationView.confirm(
+              context,
+              family,
+              onPin: family.repository.verifyPin,
+            );
+            if (context.mounted && approved) {
+              await ref.read(quizSyncProvider.notifier).keepLocal(entry);
+            }
+          },
+    onPrimary: ref.read(quizSyncProvider.notifier).sync,
+    onSecondary: context.pop,
+  );
+}
 
 // An empty family has no child from which to enter parent settings.
 GoRoute _accountRoute(

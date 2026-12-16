@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zhafir/core/theme/app_colors.dart';
 import 'package:zhafir/features/quiz/presentation/view_models/quiz_sync_controller.dart';
-import 'package:zhafir/features/quiz/presentation/view_models/quiz_sync_state.dart';
 import 'package:zhafir/shared/widgets/info_card.dart';
 import 'package:zhafir/shared/widgets/round_action.dart';
 
@@ -31,9 +30,10 @@ class DownloadStatus extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(downloadsProvider);
-    if (ref
+    final pending = ref
         .watch(pendingQuizzesProvider)
-        .any((entry) => entry.key.child == childId)) {
+        .where((entry) => entry.key.child == childId);
+    if (pending.isNotEmpty) {
       final sync = ref.watch(quizSyncProvider);
       return Padding(
         padding: const EdgeInsets.only(bottom: 20),
@@ -44,12 +44,11 @@ class DownloadStatus extends ConsumerWidget {
             title: 'Hasil kuis tersimpan di sini',
             description: state.offline
                 ? 'Kamu bisa lanjut belajar tanpa internet.'
-                : switch (sync) {
-                    QuizSyncState.sending =>
-                      'Kami sedang mengirim hasilmu ke akun.',
-                    QuizSyncState.blocked => 'Minta bantuan orang tua untuk menyimpan hasilmu di akun.',
-                    _ => 'Kami akan mencoba mengirimnya lagi. Kamu bisa lanjut belajar.',
-                  },
+                : sync.sending
+                ? 'Kami sedang mengirim hasilmu ke akun.'
+                : pending.any((item) => sync.canKeepLocal(item.pendingId))
+                ? 'Minta bantuan orang tua untuk menyimpan hasilmu di akun.'
+                : 'Kami akan mencoba mengirimnya lagi. Kamu bisa lanjut belajar.',
           ),
         ),
       );

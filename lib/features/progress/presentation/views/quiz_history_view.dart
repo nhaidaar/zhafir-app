@@ -132,7 +132,9 @@ class _AttemptCard extends StatelessWidget {
                       ],
                     ),
                     Text(
-                      '+${result.earned} XP',
+                      entry.localOnly
+                          ? 'Di perangkat ini saja'
+                          : '+${result.earned} XP',
                       style: text.labelMedium!.copyWith(color: AppColors.amber),
                     ),
                   ],

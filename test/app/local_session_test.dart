@@ -18,6 +18,7 @@ import 'package:zhafir/features/lessons/presentation/view_models/lesson_state.da
 import 'package:zhafir/features/onboarding/presentation/view_models/profiles_controller.dart';
 import 'package:zhafir/features/onboarding/presentation/view_models/profiles_state.dart';
 import 'package:zhafir/features/parent/presentation/view_models/family_settings_controller.dart';
+import 'package:zhafir/features/progress/domain/achievements.dart';
 import 'package:zhafir/features/quiz/data/quiz_catalog.dart';
 import 'package:zhafir/features/quiz/data/saved_attempt.dart';
 import 'package:zhafir/features/quiz/domain/quiz.dart';
@@ -69,6 +70,83 @@ void main() {
     child: session.container.read(profilesControllerProvider).profiles.first,
     path: paths.firstWhere((path) => path.id == 'b-mtk'),
   );
+  test('local-only answers survive Drift without rewards and replay can earn full XP', () async {
+    final child = ChildProfile(
+      'Ayu',
+      Avatar.bird,
+      3,
+      Companion.rubi,
+      null,
+      'kid',
+    );
+    final db = FamilyDatabase(File('${dir.path}/local-only.sqlite'));
+    addTearDown(db.close);
+    final path = readPath({
+      'grade': 3,
+      'revision': 5,
+      'pathId': 'map',
+      'subject': {'name': 'Matematika', 'art': 'sempoa'},
+      'levels': [
+        {
+          'id': 'quiz',
+          'position': 1,
+          'title': 'Soal',
+          'art': 'kebun-jeruk',
+          'xp': 35,
+        },
+      ],
+    }, 3);
+    final bank = (await loadQuizCatalog(rootBundle))['b-mtk-2']!;
+    final quiz = Quiz(questions: bank.questions, count: 1, shuffle: false);
+    QuizAttempt play() =>
+        QuizAttempt.start(quiz).submit(['3'], usedHint: false, onTime: true);
+    final key = levelKey((child: child, path: path), 1);
+    session.container.dispose();
+    session = await LocalSession.connected(db, 'owner', (
+      children: [child],
+      scores: {},
+      pinSet: true,
+    ));
+    final results = session.container.read(
+      quizResultsControllerProvider.notifier,
+    );
+    results.record(key, play(), path, 1);
+    final first = session.container.read(quizResultsControllerProvider).single;
+    results.keepLocal(first);
+    await session.finish();
+    session.container.dispose();
+    session = await LocalSession.connected(db, 'owner', null);
+    final scope = session.container;
+    final history = scope.read(quizResultsControllerProvider);
+    expect(history.single.pendingId, isNull);
+    expect(history.single.localOnly, isTrue);
+    expect(history.single.result.attempt.answers.single.input, ['3']);
+    expect(scope.read(levelScoresProvider), isEmpty);
+    expect(
+      Achievements(history, child: 'kid', synced: {}, paths: [path]).count,
+      0,
+    );
+    final replays = scope.read(quizResultsControllerProvider.notifier);
+    replays.record(key, play(), path, 1);
+    expect(scope.read(quizResultsControllerProvider).last.result.earned, 35);
+    replays.record(key, play(), path, 1);
+    final queued = scope.read(quizResultsControllerProvider);
+    replays.keepLocal(queued[1]);
+    expect(scope.read(quizResultsControllerProvider).last.result.earned, 35);
+    expect(
+      scope.read(quizResultsControllerProvider).last.pendingId,
+      queued.last.pendingId,
+    );
+    await session.finish();
+    session.container.dispose();
+    session = await LocalSession.connected(db, 'owner', null);
+    expect(
+      session.container.read(quizResultsControllerProvider).last.attemptNumber,
+      3,
+    );
+    expect(session.container.read(levelScoresProvider)[key]?.xp, 35);
+  });
+
   test('Batch 6 timed results keep their grade, timing and retry IDs across offline Drift restarts', () async {
     final child = ChildProfile(
       'Ayu',
@@ -289,6 +367,26 @@ void main() {
     final restored = session.container.read(downloadsProvider);
     expect(restored.levelsFor(child).single.path.revision, 1);
     expect(restored.levelsFor(sibling).single.path.revision, 2);
+
+    // After resolving a missing revision, a fresh download must use the new map.
+    final reopened = session.container;
+    final results = reopened.read(quizResultsControllerProvider.notifier);
+    final key = levelKey(g, 1);
+    final played = QuizAttempt.start(
+      Quiz(questions: quiz.questions, count: 1, shuffle: false),
+    ).submit(['8 jeruk'], usedHint: false, onTime: true);
+    results.record(key, played, old, 1);
+    results.keepLocal(reopened.read(quizResultsControllerProvider).single);
+    reopened
+        .read(downloadsProvider.notifier)
+        .remove(restored.levelsFor(child).single);
+    await reopened
+        .read(curriculumControllerProvider.notifier)
+        .download((child: child, path: current), 1, active: () => true);
+    expect(
+      reopened.read(downloadsProvider).levelsFor(child).single.path.revision,
+      2,
+    );
   });
 
   test(

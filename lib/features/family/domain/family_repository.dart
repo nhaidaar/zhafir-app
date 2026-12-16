@@ -10,6 +10,8 @@ enum FamilyError implements Exception {
   limited,
   locked,
   gradeChanged,
+  tooManyAnswers,
+  rejectedAnswers,
   conflict,
   unsupported,
   storage,
