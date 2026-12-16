@@ -44,6 +44,13 @@ class _Family extends Fake implements RemoteFamilyRepository {
   bool custom = false;
   final requests = <String>[];
   final sent = <CompletedQuiz>[];
+  final summaries = <QuizSummary>[];
+  @override
+  Future<List<QuizSummary>> history(String child) async {
+    if (offline) throw FamilyError.offline;
+    return summaries.where((row) => row.key.child == child).toList();
+  }
+
   Completer<void>? uploading;
   FamilyError? submissionError;
   final unlocked = <Object>{};
@@ -413,6 +420,103 @@ void main() {
     await tester.finishOrangePractice();
     expect(api.sent, isEmpty);
   }
+
+  testWidgets(
+    'a second device shows each score without adding XP or opening answers',
+    (tester) async {
+      await journey(tester);
+      for (final id in ['replay', 'first']) {
+        api.summaries.add((
+          attemptId: id,
+          key: (child: 'a', grade: 3, path: 'b-mtk', level: 'b-mtk-1'),
+          revision: 1,
+          subject: 'Matematika',
+          level: 1,
+          title: 'Kebun jeruk',
+          firstCorrect: 2,
+          total: 3,
+          stars: 1,
+          earnedXp: id == 'first' ? 23 : 0,
+        ));
+      }
+      await tester.tap(find.byTooltip('Lihat kemajuan'));
+      await tester.pumpAndSettle();
+      await tester.tapLabel('Riwayat kuis');
+      expect(find.text('2 dari 3 benar'), findsNWidgets(2));
+      expect(find.text('+23 XP'), findsOneWidget);
+      expect(find.text('+0 XP'), findsOneWidget);
+      expect(find.text('Jawaban ada di perangkat lain.'), findsNWidgets(2));
+      await tester.tap(find.text('Kebun jeruk').first);
+      await tester.pumpAndSettle();
+      expect(find.text('Kembali ke riwayat'), findsNothing);
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      for (final size in [const Size(320, 568), const Size(1024, 768)]) {
+        tester.view.physicalSize = size;
+        await tester.pumpAndSettle();
+        await tester.checkAccessibility();
+      }
+      tester.platformDispatcher.clearTextScaleFactorTestValue();
+      await tester.backOne();
+      expect(find.text('23 XP'), findsOneWidget);
+      expect(api.sent, isEmpty);
+      expect(cache.saves.values.single.data['history'], isEmpty);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
+  testWidgets(
+    'one list keeps local review, matching replays and offline fallback',
+    (tester) async {
+      await readyForQuiz(tester);
+      for (final label in [
+        'Mulai kuis',
+        '8 jeruk',
+        'Lihat hasil',
+        'Kembali ke peta',
+      ]) {
+        await tester.tapLabel(label);
+      }
+      await tester.backOne();
+      final local = api.sent.single;
+      for (final id in ['another', local.pendingId!]) {
+        api.summaries.add((
+          attemptId: id,
+          key: local.key,
+          revision: 5,
+          subject: 'Hitung bersama',
+          level: 1,
+          title: 'Jeruk dari kebun',
+          firstCorrect: 1,
+          total: 1,
+          stars: 3,
+          earnedXp: 0,
+        ));
+      }
+      await tester.tap(find.byTooltip('Lihat kemajuan'));
+      await tester.pumpAndSettle();
+      await tester.tapLabel('Riwayat kuis');
+      expect(find.text('1 dari 1 benar'), findsNWidgets(2));
+      expect(find.text('Jawaban ada di perangkat lain.'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('Jawaban ada di perangkat lain.')).dy,
+        lessThan(tester.getTopLeft(find.text('Kelas 3 · Percobaan 1')).dy),
+      );
+      await tester.tapLabel('Kelas 3 · Percobaan 1');
+      await tester.tapLabel('Kembali ke riwayat');
+      await tester.backOne();
+      api.offline = true;
+      await tester.tapLabel('Riwayat kuis');
+      expect(find.text('1 dari 1 benar'), findsOneWidget);
+      await tester.tapLabel('Kelas 3 · Percobaan 1');
+      await tester.tapLabel('Kembali ke riwayat');
+      api.offline = false;
+      await tester.tapLabel('Coba lagi');
+      expect(find.text('1 dari 1 benar'), findsNWidgets(2));
+      expect(api.sent, hasLength(1));
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
 
   testWidgets(
     'reconnect retries the original quiz once after an offline restart',

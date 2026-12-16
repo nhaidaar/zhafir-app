@@ -226,6 +226,7 @@ final subjectRoutes = [
     redirect: (_, s) => s.extra is ChildProfile ? null : '/',
     builder: (_, s) => Consumer(
       builder: (context, ref, _) => QuizHistoryView(
+        childId: (s.extra as ChildProfile).id,
         hasRestoredLevels: ref
             .watch(syncedScoresProvider)
             .keys

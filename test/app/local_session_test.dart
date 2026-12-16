@@ -246,6 +246,7 @@ void main() {
     await session.finish();
     final after = await reopen();
     expect(after.first.pendingId, isNull);
+    expect(after.first.receiptId, restored.first.pendingId);
     expect(after[1].pendingId, restored[1].pendingId);
     expect(after[1].result.earned, 5);
     expect(after[1].result.bestXp, 35);

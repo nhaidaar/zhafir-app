@@ -56,7 +56,7 @@ A valid cached session reopens the child picker offline. Parent changes require 
 
 A failed write keeps the last complete save and offers **Coba lagi**. An unreadable or incompatible save blocks startup to avoid overwriting it. A sudden force-stop can lose changes still being written.
 
-Try closing during practice or a timed quiz. Pick the same child and reopen the level. The quiz keeps its question order, draft, submitted answers and remaining time. Tap **Lanjutkan kuis** to resume the clock. Family preferences and each child's saved levels, history and rewards stay on this device.
+Try closing during practice or a timed quiz. Pick the same child and reopen the level. The quiz keeps its question order, draft, submitted answers and remaining time. Tap **Lanjutkan kuis** to resume the clock. Family preferences, downloads and detailed answer reviews stay on this device.
 
 ## Check a child's progress
 
@@ -64,7 +64,11 @@ Tap the XP medal on **Perjalananku** to open [**Kemajuanku**](https://www.figma.
 
 - **Pelajaran** shows completed levels and XP on each map for the child's current grade. Tap a subject or IPAS topic to open that map. Completing a timed quiz with 0 XP still advances the map.
 - **Lencanaku** shows six badges. Children earn them for finishing their first level, earning three stars in one quiz, completing a map and reaching 50, 100 and 150 XP. Each badge unlocks once and adds no extra XP.
-- **Riwayat kuis** lists every attempt completed on this device, newest first. Tap an entry to review the original questions, late answers, corrections and explanations. Replays have their own entries, including those that add 0 XP.
+- **Riwayat kuis** combines local attempts with confirmed results from the same child’s account. Each entry shows the score, stars and XP gain. A replay has its own entry even if it adds 0 XP. Tap a local result to review questions, late answers, corrections and explanations. Results from another device show only a summary.
+
+Opening history fetches account results online. Local attempts without a matching receipt appear first, followed by the most recently received results. A quiz finished offline can arrive later. If the request fails, local reviews remain available. Tap **Coba lagi** to refresh. The standalone preview shows local results only.
+
+Each new confirmed result keeps its attempt ID. Older confirmed saves lack this ID, so the list pairs one local review with one receipt for the same child, grade, path, level, revision, score and stars. Identical older replays cannot be distinguished exactly. Matching affects only the list. It never changes XP, uploads or saved answers.
 
 Each profile keeps its own totals and history across grade changes. The [empty screens and review example](https://www.figma.com/design/Z1qNlKUv5LuWaCrTjK921B/Zhafir?node-id=396-704674) show the first visit and a completed map.
 

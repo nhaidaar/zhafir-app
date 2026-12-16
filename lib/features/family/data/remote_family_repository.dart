@@ -98,6 +98,10 @@ class RemoteFamilyRepository implements FamilyRepository, CurriculumRepository {
   }
 
   @override
+  Future<List<QuizSummary>> history(String child) =>
+      _authorized((token) => _api.history(token, child));
+
+  @override
   Future<QuizReceipt> submitQuiz(CompletedQuiz entry) =>
       _authorized((token) => _api.submitQuiz(token, entry));
 

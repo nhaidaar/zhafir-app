@@ -88,7 +88,7 @@ A completed quiz whose result the account has yet to confirm. Pending results bl
 An attempt a parent keeps for answer review after the account rejects it. It no longer blocks sign-out or grade changes. It cannot earn XP, unlock a badge or open the next level. The child can earn rewards on a new attempt.
 
 **Riwayat kuis (quiz history)**
-A child's completed attempts, newest first. Each entry keeps its own questions, answers, corrections, stars and XP gain.
+A child's completed quiz attempts across devices. Each result shows the score, stars and XP gain. The child can review questions, answers and corrections on the device used for that attempt.
 
 **Lencana (badge)**
 A one-time achievement for a child. Earning a badge leaves the child's XP unchanged.
