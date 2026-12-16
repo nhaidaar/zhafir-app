@@ -251,6 +251,82 @@ void main() {
     expect(after[1].result.bestXp, 35);
     expect(after.first.key, key);
   });
+  test(
+    'a paused downloaded quiz reopens offline only for its original child',
+    () async {
+      final child = ChildProfile(
+        'Dara',
+        Avatar.bird,
+        3,
+        Companion.rubi,
+        null,
+        'a',
+      );
+      final sibling = ChildProfile(
+        'Tari',
+        Avatar.earth,
+        3,
+        Companion.luna,
+        null,
+        'b',
+      );
+      final math = game().path;
+      final StudyPath path = (
+        id: math.id,
+        grades: [3],
+        revision: 5,
+        subject: math.subject,
+        art: math.art,
+        topic: math.topic,
+        levels: math.levels,
+      );
+      final g = (child: child, path: path);
+      final bank = (await loadQuizCatalog(rootBundle))['b-mtk-2']!;
+      final quiz = Quiz(questions: bank.questions, count: 2, seconds: 90);
+      final db = FamilyDatabase(File('${dir.path}/paused.sqlite'));
+      addTearDown(db.close);
+      session.container.dispose();
+      session = await LocalSession.connected(db, 'owner', (
+        children: [child, sibling],
+        scores: {},
+        pinSet: true,
+      ));
+      final c = session.container;
+      c.read(downloadsProvider.notifier).save(g, 2, quiz: quiz);
+      c.read(lessonVisitsProvider.notifier).open(g, 2);
+      c.read(lessonProvider(g, 2).notifier).save(stage: LessonStage.quiz);
+      final provider = quizControllerProvider(levelKey(g, 2));
+      final controller = c.read(provider.notifier);
+      controller.start(quiz, path, 2);
+      controller.change(c.read(provider)!.item.question.answers);
+      controller.submit();
+      controller.change(c.read(provider)!.item.question.answers);
+      controller.pause();
+      final before = c.read(provider)!;
+      final remaining = controller.remaining;
+      await session.finish();
+      c.dispose();
+      session = await LocalSession.connected(db, 'owner', null);
+      final restored = session.container;
+      final other = (child: sibling, path: path);
+      expect(restored.read(quizControllerProvider(levelKey(other, 2))), isNull);
+      expect(restored.read(downloadsProvider).levelsFor(sibling), isEmpty);
+      expect(restored.read(quizResultsControllerProvider), isEmpty);
+      final after = restored.read(provider)!;
+      expect(after.paused, isTrue);
+      expect(after.draft, before.draft);
+      expect(saveAttempt(after.attempt), saveAttempt(before.attempt));
+      final resumed = restored.read(provider.notifier);
+      expect(resumed.remaining, remaining);
+      resumed.resume();
+      resumed.submit();
+      final result = restored.read(quizResultsControllerProvider).single;
+      expect(result.key, levelKey(g, 2));
+      expect(result.path.revision, 5);
+      expect(result.pendingId, isNotEmpty);
+    },
+  );
+
   test('a downloaded package stays on its revision across restarts, grade refresh and removal', () async {
     final child = ChildProfile(
       'Dara',
