@@ -41,8 +41,8 @@ Future<void> openFamily(
       openFamily(supportDirectory, preview: preview, apiUrl: apiUrl);
   try {
     final directory = await supportDirectory();
-    final paths = await loadSubjectCatalog(rootBundle);
     if (preview) {
+      final paths = await loadSubjectCatalog(rootBundle);
       final session = await LocalSession.open(
         File('${directory.path}/family.json'),
         paths,
@@ -63,7 +63,6 @@ Future<void> openFamily(
       ConnectedApp(
         repository: RemoteFamilyRepository(api),
         db: FamilyDatabase(File('${directory.path}/families.sqlite')),
-        paths: paths,
       ),
     );
   } on ArgumentError {

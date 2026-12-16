@@ -32,7 +32,7 @@ void main() {
       final levels = catalog.expand((path) => path.levels);
       expect(levels.map((level) => level.id).toSet(), hasLength(33));
       for (final level in levels) {
-        final lesson = level.lesson;
+        final lesson = level.lesson!;
         for (final text in [
           lesson.material,
           lesson.example,
@@ -55,7 +55,7 @@ void main() {
       }
       final oranges = levels
           .firstWhere((level) => level.id == 'b-mtk-1')
-          .lesson;
+          .lesson!;
       expect((oranges.groups, oranges.perGroup), (3, 2));
       expect(
         oranges.practice.first.choices[oranges.practice.first.correctIndex],

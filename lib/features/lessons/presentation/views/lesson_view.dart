@@ -34,7 +34,7 @@ class LessonView extends ConsumerWidget {
     final state = ref.watch(provider);
     final example = state.example;
     final level = game.path.levels[number - 1];
-    final lesson = level.lesson;
+    final lesson = level.lesson!;
     final text = Theme.of(context).textTheme;
     final split =
         context.tablet &&

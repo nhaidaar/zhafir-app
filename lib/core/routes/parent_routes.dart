@@ -1,7 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:zhafir/features/downloads/presentation/view_models/curriculum_controller.dart';
 import 'package:zhafir/features/downloads/presentation/view_models/downloads_controller.dart';
+import 'package:zhafir/features/family/domain/family_repository.dart';
 import 'package:zhafir/features/family/presentation/view_models/family_access.dart';
 import 'package:zhafir/features/family/presentation/views/verification_view.dart';
 import 'package:zhafir/features/lessons/presentation/view_models/lesson_controller.dart';
@@ -207,9 +209,24 @@ final parentRoutes = [
         if (grade != profile.grade) {
           final paths = ref.read(subjectCatalogProvider).value ?? const [];
           final current = paths
-              .where((p) => p.id == profile.pathId)
+              .where(
+                (p) =>
+                    p.id == profile.pathId && p.grades.contains(profile.grade),
+              )
               .firstOrNull;
-          final next = paths
+          var choices = paths;
+          if (current != null &&
+              ref.read(curriculumRepositoryProvider) != null) {
+            try {
+              choices = await ref.read(gradePathsProvider(grade).future);
+            } on FamilyError {
+              // A missing map should not block an authorized grade change.
+            }
+            if (!context.mounted || ModalRoute.isCurrentOf(context) != true) {
+              return;
+            }
+          }
+          final next = choices
               .where(
                 (p) =>
                     p.grades.contains(grade) &&

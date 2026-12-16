@@ -27,7 +27,7 @@ class LessonDiagram extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final lesson = level.lesson;
+    final lesson = level.lesson!;
     switch (lesson.scene) {
       case LessonScene.village:
         return VillagePictures(onAnswer: onAnswer);

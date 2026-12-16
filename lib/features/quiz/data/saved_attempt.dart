@@ -4,12 +4,25 @@ import '../domain/quiz.dart';
 import '../domain/quiz_attempt.dart';
 import 'quiz_catalog.dart';
 
+Map<String, dynamic> saveQuiz(Quiz quiz) => {
+  'seconds': quiz.seconds,
+  'count': quiz.count,
+  'passPercent': quiz.passPercent,
+  'hints': quiz.hints,
+  'shuffle': quiz.shuffle,
+  'shuffleChoices': quiz.shuffleChoices,
+  'questions': [for (final question in quiz.questions) _question(question)],
+};
+
 // Preserve the drawn questions even if a later catalog changes the bank.
 Map<String, dynamic> saveAttempt(QuizAttempt attempt) => {
   'seconds': attempt.quiz.seconds,
   'passPercent': attempt.quiz.passPercent,
   'hints': attempt.quiz.hints,
-  'questions': [for (final item in attempt.items) _question(item)],
+  'questions': [
+    for (final item in attempt.items)
+      {..._question(item.question), 'choices': item.choices},
+  ],
   'answers': [
     for (final answer in attempt.answers)
       {'input': answer.input, 'hint': answer.usedHint, 'onTime': answer.onTime},
@@ -17,8 +30,7 @@ Map<String, dynamic> saveAttempt(QuizAttempt attempt) => {
   'roundStart': attempt.roundStart,
 };
 
-Map<String, dynamic> _question(DrawnQuestion item) {
-  final q = item.question;
+Map<String, dynamic> _question(Question q) {
   return {
     'id': q.id,
     'prompt': q.prompt,
@@ -34,7 +46,6 @@ Map<String, dynamic> _question(DrawnQuestion item) {
     'images': q.images,
     'stems': q.stems,
     if (q.type == ActivityType.counting) 'items': q.options.length,
-    'choices': item.choices,
   };
 }
 

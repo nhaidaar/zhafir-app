@@ -32,12 +32,13 @@ class Lesson {
   final int perGroup;
 }
 
-typedef Level = ({String id, String title, String art, int xp, Lesson lesson});
+typedef Level = ({String id, String title, String art, int xp, Lesson? lesson});
 typedef Adventure = ({ChildProfile child, StudyPath path});
 
 typedef StudyPath = ({
   String id,
   List<int> grades,
+  int revision,
   String subject,
   String art,
   List<Level> levels,

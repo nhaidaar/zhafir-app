@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:zhafir/features/downloads/data/curriculum_codec.dart';
+import 'package:zhafir/features/downloads/domain/curriculum_repository.dart';
 import 'package:zhafir/shared/models/child_profile.dart';
 import 'package:zhafir/shared/models/study_path.dart';
 
@@ -55,6 +57,7 @@ class FamilyApi {
     String? token,
     _Json? body,
     String? method,
+    String? child,
   }) async {
     try {
       final response = await _dio.request<Object?>(
@@ -62,7 +65,10 @@ class FamilyApi {
         data: body,
         options: Options(
           method: method ?? (body == null ? 'GET' : 'POST'),
-          headers: {if (token != null) 'Authorization': 'Bearer $token'},
+          headers: {
+            'X-Child-Id': ?child,
+            if (token != null) 'Authorization': 'Bearer $token',
+          },
         ),
       );
       if (response.statusCode == 204) return const {};
@@ -72,6 +78,7 @@ class FamilyApi {
       throw switch (error.response?.statusCode) {
         401 => token == null ? FamilyError.invalidCode : FamilyError.expired,
         403 => FamilyError.forbidden,
+        409 when child != null => FamilyError.locked,
         404 => FamilyError.missing,
         429 => FamilyError.limited,
         400 => FamilyError.invalidData,
@@ -86,6 +93,35 @@ class FamilyApi {
         _ => FamilyError.unavailable,
       };
     }
+  }
+
+  Future<List<StudyPath>> paths(int grade) async {
+    final index = await _request('/subjects?grade=$grade');
+    final entries = readSubjects(index, grade);
+    final paths = await Future.wait([
+      for (final entry in entries)
+        _request('/paths/${entry.id}?grade=$grade')
+            .then((data) => readPath(data, grade, entry)),
+    ]);
+    if (paths.map((p) => p.revision).toSet().length > 1) {
+      throw FamilyError.invalidData;
+    }
+    return paths;
+  }
+
+  Future<LevelPackage> download(
+    String token,
+    String child,
+    StudyPath path,
+    int number,
+  ) async {
+    final id = path.levels[number - 1].id;
+    final data = await _request(
+      '/paths/${path.id}/levels/$id?revision=${path.revision}',
+      token: token,
+      child: child,
+    );
+    return readPackage(data, path, number);
   }
 
   Future<void> requestCode(String email) async {

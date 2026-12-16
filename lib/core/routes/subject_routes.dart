@@ -5,7 +5,9 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zhafir/features/adventure/presentation/views/adventure_view.dart';
 import 'package:zhafir/features/adventure/presentation/views/level_details_view.dart';
+import 'package:zhafir/features/downloads/presentation/view_models/curriculum_controller.dart';
 import 'package:zhafir/features/downloads/presentation/view_models/downloads_controller.dart';
+import 'package:zhafir/features/downloads/presentation/view_models/downloads_state.dart';
 import 'package:zhafir/features/downloads/presentation/views/download_view.dart';
 import 'package:zhafir/features/downloads/presentation/views/saved_levels_view.dart';
 import 'package:zhafir/features/lessons/presentation/view_models/lesson_controller.dart';
@@ -19,6 +21,7 @@ import 'package:zhafir/features/progress/presentation/views/badges_view.dart';
 import 'package:zhafir/features/progress/presentation/views/progress_view.dart';
 import 'package:zhafir/features/progress/presentation/views/quiz_history_view.dart';
 import 'package:zhafir/features/quiz/data/quiz_catalog.dart';
+import 'package:zhafir/features/quiz/domain/quiz.dart';
 import 'package:zhafir/features/quiz/domain/quiz_history.dart';
 import 'package:zhafir/features/quiz/presentation/view_models/quiz_controller.dart';
 import 'package:zhafir/features/quiz/presentation/views/quiz_view.dart';
@@ -41,16 +44,48 @@ final quizCatalogProvider = FutureProvider(
 
 typedef LevelArgs = ({Adventure game, int number});
 
+LevelArgs _savedArgs(DownloadsState downloads, LevelArgs args) {
+  final saved = downloads.find(args.game, args.number);
+  return saved == null
+      ? args
+      : (
+          game: (child: args.game.child, path: saved.path),
+          number: saved.number,
+        );
+}
+
+AsyncValue<Quiz?> _quiz(WidgetRef ref, Adventure game, int number) {
+  if (ref.watch(curriculumRepositoryProvider) != null) {
+    return AsyncData(ref.watch(downloadsProvider).find(game, number)?.quiz);
+  }
+  final id = game.path.levels[number - 1].id;
+  return ref.watch(quizCatalogProvider).whenData((bank) => bank[id]);
+}
+
 void _openLesson(
   BuildContext context,
   LevelArgs args, {
   bool fromSaved = false,
   bool fromJourney = false,
 }) {
-  ProviderScope.containerOf(
-    context,
-    listen: false,
-  ).read(lessonVisitsProvider.notifier).open(args.game, args.number);
+  final scope = ProviderScope.containerOf(context, listen: false);
+  args = _savedArgs(scope.read(downloadsProvider), args);
+  final key = levelKey(args.game, args.number);
+  final lesson = args.game.path.levels[args.number - 1].lesson;
+  if (lesson == null) return;
+  final previous = scope
+      .read(lessonVisitsProvider)
+      .where((v) => v.key == key)
+      .firstOrNull;
+  if (previous != null && previous.path.revision != args.game.path.revision) {
+    // Start the updated lesson without discarding the child's history or XP.
+    if (previous.path.revision > 0 ||
+        scope.read(lessonsProvider(key)).step >= lesson.practice.length) {
+      scope.invalidate(lessonsProvider(key));
+      scope.invalidate(quizControllerProvider(key));
+    }
+  }
+  scope.read(lessonVisitsProvider.notifier).open(args.game, args.number);
   if (fromSaved) {
     context.push('/lesson?from=saved', extra: args);
   } else {
@@ -82,7 +117,10 @@ Widget forGrade(
   ChildProfile profile,
   Widget Function(List<StudyPath>) build,
 ) {
-  final catalog = ref.watch(subjectCatalogProvider);
+  final catalogSource = ref.watch(curriculumRepositoryProvider) == null
+      ? subjectCatalogProvider
+      : gradePathsProvider(profile.grade);
+  final catalog = ref.watch(catalogSource);
   final paths = catalog.asData?.value
       .where((path) => path.grades.contains(profile.grade))
       .toList();
@@ -93,10 +131,20 @@ Widget forGrade(
         if (catalog.isLoading)
           const Center(child: CircularProgressIndicator())
         else ...[
-          const Text('Pelajaran belum tersedia.', textAlign: TextAlign.center),
+          Text(
+            catalog.hasError
+                ? 'Peta belum bisa dibuka. Periksa internetmu, lalu coba lagi.'
+                : 'Pelajaran belum tersedia.',
+            textAlign: TextAlign.center,
+          ),
+          if (ref.watch(downloadsProvider).levelsFor(profile).isNotEmpty)
+            PrimaryAction(
+              'Lihat level tersimpan',
+              onTap: () => ref.context.push('/saved', extra: profile),
+            ),
           PrimaryAction(
             'Coba lagi',
-            onTap: () => ref.invalidate(subjectCatalogProvider),
+            onTap: () => ref.invalidate(catalogSource),
           ),
         ],
       ],
@@ -261,8 +309,8 @@ final subjectRoutes = [
             : 'Kembali ke peta';
         void practice() => save(stage: LessonStage.practice);
         if (stage == LessonStage.quiz) {
-          final catalog = ref.watch(quizCatalogProvider);
-          final quiz = catalog.asData?.value[game.path.levels[number - 1].id];
+          final catalog = _quiz(ref, game, number);
+          final quiz = catalog.asData?.value;
           if (quiz == null && catalog.hasValue && !catalog.isLoading) {
             return _contentProblem(context, game.child);
           }
@@ -321,9 +369,11 @@ final subjectRoutes = [
     redirect: _validateLevel,
     builder: (_, s) => Consumer(
       builder: (context, ref, _) {
-        final (:game, :number) = s.extra as LevelArgs;
-        final id = game.path.levels[number - 1].id;
-        final quiz = ref.watch(quizCatalogProvider).asData?.value[id];
+        final (:game, :number) = _savedArgs(
+          ref.watch(downloadsProvider),
+          s.extra as LevelArgs,
+        );
+        final quiz = _quiz(ref, game, number).asData?.value;
         return LevelDetailsView(
           game,
           number,

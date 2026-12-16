@@ -183,7 +183,7 @@ void main() {
     expect(find.text('Sisa 4 jeruk'), findsOneWidget);
     await tester.choose('Bagikan ke 4 teman');
     await tester.choose('Lihat petunjuk');
-    expect(find.text(path.levels[1].lesson.material), findsOneWidget);
+    expect(find.text(path.levels[1].lesson!.material), findsOneWidget);
     await tester.choose('4 jeruk');
     await tester.choose('Baca materi');
     expect(reviews, 1);
