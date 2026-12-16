@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:zhafir/core/theme/app_colors.dart';
 import 'package:zhafir/core/theme/app_layout.dart';
 import 'package:zhafir/core/theme/app_theme.dart';
-import 'package:zhafir/shared/widgets/beru_hero.dart';
 import 'package:zhafir/shared/widgets/illustration_asset.dart';
 
 class WelcomeIllustration extends StatelessWidget {
@@ -179,12 +178,15 @@ class _Illustration extends StatelessWidget {
                 ),
               ),
             ),
-            BeruHero(
-              'wave',
-              x(-21),
-              y(159),
-              304 * scale,
-              label: 'Beru melambaikan tangan',
+            Positioned(
+              left: x(-21),
+              top: y(159),
+              width: 304 * scale,
+              height: 304 * scale,
+              child: const IllustrationAsset(
+                'characters/beru-wave',
+                label: 'Beru melambaikan tangan',
+              ),
             ),
             if (!IllustrationAsset.animationsEnabled(context))
               art('objects/wave-marks', 21, 215, 43),

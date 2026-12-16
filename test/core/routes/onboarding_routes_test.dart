@@ -150,7 +150,7 @@ void main() {
     },
   );
 
-  testWidgets('Beru stays in view between grade selection and handoff', (
+  testWidgets('grade selection and handoff keep their own Beru poses', (
     tester,
   ) async {
     await tester.launch();
@@ -168,9 +168,10 @@ void main() {
             const SvgAssetLoader('assets/characters/beru-cheer.svg'),
           ].contains(widget.bytesLoader),
     );
+    expect(bear, findsNWidgets(2));
+    await tester.pumpAndSettle();
     expect(bear, findsOneWidget);
     expect(tester.getCenter(bear).dx, inExclusiveRange(0, 390));
-    await tester.pumpAndSettle();
     expect(find.text('Aku siap!'), findsOneWidget);
   });
 

@@ -99,39 +99,37 @@ void main() {
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
   });
 
-  testWidgets(
-    'one Beru moves into parent access and back with the iOS gesture',
-    (tester) async {
-      tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = const Size(390, 844);
-      addTearDown(tester.view.reset);
-      await tester.pumpWidget(const ZhafirApp());
-      await tester.pumpAndSettle();
-      final beru = find.byWidgetPredicate(
-        (widget) =>
-            widget is SvgPicture &&
-            [
-              const SvgAssetLoader('assets/characters/beru-wave.svg'),
-              const SvgAssetLoader('assets/characters/beru-ready.svg'),
-            ].contains(widget.bytesLoader),
-      );
-      final start = tester.getRect(beru);
-      await tester.tap(find.text('Mulai bersama'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 110));
-      expect(beru, findsOneWidget);
-      final middle = tester.getRect(beru);
-      await tester.pumpAndSettle();
-      final end = tester.getRect(beru);
-      expect(middle.width, inExclusiveRange(end.width, start.width));
-      expect(middle.width, closeTo(middle.height, 1));
-      await tester.dragFrom(const Offset(1, 410), const Offset(330, 0));
-      await tester.pumpAndSettle();
-      expect(find.text('Mulai bersama').hitTestable(), findsOneWidget);
-      expect(tester.getRect(beru), start);
-    },
-    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
-  );
+  testWidgets('each page keeps its Beru pose and size during iOS navigation', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const ZhafirApp());
+    await tester.pumpAndSettle();
+    Finder pose(String name) => find.byWidgetPredicate(
+      (widget) =>
+          widget is SvgPicture &&
+          widget.bytesLoader ==
+              SvgAssetLoader('assets/characters/beru-$name.svg'),
+    );
+    final wave = pose('wave');
+    final ready = pose('ready');
+    final start = tester.getRect(wave);
+    await tester.tap(find.text('Mulai bersama'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 110));
+    expect(tester.getSize(wave), start.size);
+    final parentSize = tester.getSize(ready);
+    await tester.pumpAndSettle();
+    expect(tester.getSize(ready), parentSize);
+    expect(wave, findsNothing);
+    await tester.dragFrom(const Offset(1, 410), const Offset(330, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Mulai bersama').hitTestable(), findsOneWidget);
+    expect(tester.getRect(wave), start);
+    expect(ready, findsNothing);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets(
     'reduced motion opens parent access in place on the first frame',
