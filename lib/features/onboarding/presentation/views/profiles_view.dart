@@ -5,7 +5,6 @@ import 'package:zhafir/core/theme/app_colors.dart';
 import 'package:zhafir/core/utils/screen_size.dart';
 import 'package:zhafir/shared/models/child_profile.dart';
 import 'package:zhafir/shared/widgets/app_icon.dart';
-import 'package:zhafir/shared/widgets/beru_hero.dart';
 import 'package:zhafir/shared/widgets/choice_card.dart';
 import 'package:zhafir/shared/widgets/choice_grid.dart';
 import 'package:zhafir/shared/widgets/heading.dart';
@@ -151,7 +150,7 @@ class _ProfilesViewState extends ConsumerState<ProfilesView> {
             const MeadowIllustration(
               height: 202,
               children: [
-                BeruHero('wave', 83, 19, 174),
+                Art('characters/beru-wave', 83, 19, 174),
                 Art('objects/sparkle', 74, 62, 28),
                 Art('objects/sparkle', 262, 84, 20),
               ],

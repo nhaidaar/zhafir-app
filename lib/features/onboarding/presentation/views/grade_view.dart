@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:zhafir/core/theme/app_colors.dart';
-import 'package:zhafir/shared/widgets/beru_hero.dart';
 import 'package:zhafir/shared/widgets/grade_grid.dart';
 import 'package:zhafir/shared/widgets/heading.dart';
 import 'package:zhafir/shared/widgets/learning_scaffold.dart';
@@ -27,7 +26,7 @@ class GradeView extends StatelessWidget {
           sky: AppColors.sky,
           sun: AppColors.honey,
           children: [
-            BeruHero('idle', 6, 29, 148),
+            Art('characters/beru-idle', 6, 29, 148),
             Art('subjects/sekolah', 155, 18, 155),
           ],
         ),

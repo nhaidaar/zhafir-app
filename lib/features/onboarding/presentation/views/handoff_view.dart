@@ -6,7 +6,6 @@ import 'package:zhafir/core/theme/app_layout.dart';
 import 'package:zhafir/core/utils/screen_size.dart';
 import 'package:zhafir/shared/models/child_profile.dart';
 import 'package:zhafir/shared/widgets/app_icon.dart';
-import 'package:zhafir/shared/widgets/beru_hero.dart';
 import 'package:zhafir/shared/widgets/choice_card.dart';
 import 'package:zhafir/shared/widgets/choice_grid.dart';
 import 'package:zhafir/shared/widgets/heading.dart';
@@ -159,7 +158,7 @@ class _HandoffViewState extends State<HandoffView> {
             MeadowIllustration(
               height: 262,
               children: [
-                const BeruHero('cheer', 4, 55, 194),
+                const Art('characters/beru-cheer', 4, 55, 194),
                 const Art('objects/sparkle', 212, 25, 20),
                 Positioned(
                   left: 195,
@@ -239,7 +238,7 @@ class _TabletWelcome extends StatelessWidget {
       width: 672,
       height: 216,
       children: [
-        const BeruHero('wave', 396, 12, 200),
+        const Art('characters/beru-wave', 396, 12, 200),
         const Art('objects/sparkle', 551, 32, 32),
         Positioned(
           left: 24,
