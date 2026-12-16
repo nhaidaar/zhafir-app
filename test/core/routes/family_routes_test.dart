@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zhafir/app/connected_app.dart';
@@ -100,6 +103,8 @@ class _Family extends Fake implements RemoteFamilyRepository {
   }
 
   int challenges = 0;
+  int pinChecks = 0;
+  Completer<void>? pendingCheck;
   FamilyError? error;
   bool deleted = false;
   int signOuts = 0;
@@ -125,6 +130,8 @@ class _Family extends Fake implements RemoteFamilyRepository {
 
   @override
   Future<void> verifyPin(String pin) async {
+    pinChecks++;
+    if (pendingCheck != null) await pendingCheck!.future;
     if (error != null) throw error!;
     if (this.pin != pin) throw FamilyError.forbidden;
   }
@@ -227,8 +234,18 @@ class _Family extends Fake implements RemoteFamilyRepository {
 }
 
 extension on WidgetTester {
-  Future<void> enter(String value, {int index = 0}) async {
-    final field = find.byType(TextField).at(index);
+  Future<void> pin(String digits) async {
+    expect(find.byType(TextField), findsNothing);
+    for (final digit in digits.split('')) {
+      final button = find.widgetWithText(OutlinedButton, digit);
+      if (button.hitTestable().evaluate().isEmpty) await ensureVisible(button);
+      await tap(button);
+      await pumpAndSettle();
+    }
+  }
+
+  Future<void> enter(String value) async {
+    final field = find.byType(TextField);
     await ensureVisible(field);
     await enterText(field, value);
     await pumpAndSettle();
@@ -277,8 +294,7 @@ void main() {
   Future<void> settings(WidgetTester tester) async {
     await journey(tester);
     await gate(tester);
-    await tester.enter('012345');
-    await tester.tapLabel('Lanjutkan');
+    await tester.pin('012345');
     await tester.tapLabel('Pengaturan keluarga');
   }
 
@@ -443,8 +459,7 @@ void main() {
       }
       await tester.backOne();
       await gate(tester);
-      await tester.enter('012345');
-      await tester.tapLabel('Lanjutkan');
+      await tester.pin('012345');
       await tester.tapLabel('Hasil kuis tertunda');
       expect(find.textContaining('Level masih terkunci'), findsOneWidget);
       for (final failure in [
@@ -498,22 +513,19 @@ void main() {
       }
       await tester.backOne();
       await gate(tester);
-      await tester.enter('012345');
-      await tester.tapLabel('Lanjutkan');
+      await tester.pin('012345');
       await tester.tapLabel('Hasil kuis tertunda');
       expect(find.textContaining('Tari · Kelas 3'), findsOneWidget);
       expect(find.textContaining('Jeruk dari kebun'), findsOneWidget);
       expect(find.textContaining('Versi pelajaran'), findsOneWidget);
       await tester.tapLabel('Simpan di perangkat saja');
-      await tester.enter('111111');
-      await tester.tapLabel('Lanjutkan');
+      await tester.pin('111111');
       expect(find.textContaining('PIN belum cocok'), findsOneWidget);
       expect(
         cache.saves.values.single.data['history'].single['pendingId'],
         isNotNull,
       );
-      await tester.enter('012345');
-      await tester.tapLabel('Lanjutkan');
+      await tester.pin('012345');
       expect(find.text('Ruang orang tua'), findsOneWidget);
       expect(find.text('Hasil kuis tertunda'), findsNothing);
       expect(find.text('23 XP'), findsOneWidget);
@@ -582,8 +594,7 @@ void main() {
         {(3, api.sent.first.pendingId)},
       );
       await gate(tester);
-      await tester.enter('012345');
-      await tester.tapLabel('Lanjutkan');
+      await tester.pin('012345');
       await tester.tapLabel('Ubah kelas');
       expect(find.text('Ubah kelas anak'), findsOneWidget);
       await tester.backOne();
@@ -647,8 +658,7 @@ void main() {
       await tester.backOne();
       await tester.backOne();
       await gate(tester);
-      await tester.enter('012345');
-      await tester.tapLabel('Lanjutkan');
+      await tester.pin('012345');
       await tester.tapLabel('Ubah kelas');
       expect(find.text('Simpan kemajuan dulu'), findsOneWidget);
       await tester.backOne();
@@ -680,7 +690,14 @@ void main() {
       await tester.enter('  ibu@example.test ');
       await tester.tapLabel('Kirim kode');
       expect(api.email, 'ibu@example.test');
-      await tester.enter('987654');
+      final field = tester.widget<TextField>(find.byType(TextField));
+      expect(field.autofillHints, contains(AutofillHints.oneTimeCode));
+      expect(field.keyboardType, TextInputType.number);
+      await tester.enter('98 76-54');
+      expect(find.text('9'), findsOneWidget);
+      expect(find.text('4'), findsOneWidget);
+      expect(field.controller!.text, '987654');
+      expect(api.parentId, isNull);
       await tester.tapLabel('Masuk');
       expect(find.textContaining('Kode belum cocok'), findsOneWidget);
       expect(cache.saves, isEmpty);
@@ -702,13 +719,15 @@ void main() {
         await tester.tapLabel(action);
       }
       expect(find.text('Buat PIN orang tua'), findsOneWidget);
-      await tester.enter('001234');
-      await tester.enter('001233', index: 1);
-      await tester.tapLabel('Simpan PIN');
+      await tester.pin('001235');
+      expect(find.text('Ulangi PIN'), findsOneWidget);
+      await tester.tapLabel('Ganti PIN');
+      await tester.pin('001234');
+      await tester.pin('001233');
+      expect(find.textContaining('Kedua PIN belum sama'), findsOneWidget);
       expect(api.pin, isNull);
       expect(api.children, isEmpty);
-      await tester.enter('001234', index: 1);
-      await tester.tapLabel('Simpan PIN');
+      await tester.pin('001234');
       expect(api.pin, '001234');
       expect(api.children.single.name, 'Nara');
       expect(api.children.single.companion, Companion.bilu);
@@ -727,6 +746,67 @@ void main() {
   );
 
   testWidgets(
+    'PIN survives rotation, submits once, and does not persist when closed',
+    (tester) async {
+      await journey(tester);
+      await gate(tester);
+      tester.view.physicalSize = const Size(320, 568);
+      await tester.pumpAndSettle();
+      expect(find.text('0').hitTestable(), findsOneWidget);
+      await tester.pin('012');
+      await tester.backOne();
+      tester.view.physicalSize = const Size(390, 844);
+      await tester.pumpAndSettle();
+      await tester.tapLabel('Konfirmasi akses');
+      expect(find.bySemanticsLabel('0 dari 6 angka terisi'), findsOneWidget);
+      await tester.pin('012');
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      for (final size in [const Size(568, 320), const Size(1024, 768)]) {
+        tester.view.physicalSize = size;
+        await tester.pumpAndSettle();
+        expect(find.bySemanticsLabel('3 dari 6 angka terisi'), findsOneWidget);
+      }
+      expect(api.pinChecks, 0);
+      api.pendingCheck = Completer<void>();
+      await tester.pin('345');
+      await tester.pin('012345');
+      expect(api.pinChecks, 1);
+      api.pendingCheck!.complete();
+      await tester.pumpAndSettle();
+      expect(find.text('Pengaturan keluarga'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'PIN keypad masks digits, supports backspace and pauses when limited',
+    (tester) async {
+      await journey(tester);
+      await gate(tester);
+      await tester.checkAccessibility();
+      await tester.pin('0123');
+      await tester.sendKeyEvent(LogicalKeyboardKey.digit9, character: '9');
+      await tester.pumpAndSettle();
+      expect(tester.testTextInput.isVisible, isFalse);
+      expect(find.text('01239'), findsNothing);
+      expect(find.bySemanticsLabel('5 dari 6 angka terisi'), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('Hapus satu angka'));
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel('4 dari 6 angka terisi'), findsOneWidget);
+      api.error = FamilyError.limited;
+      await tester.pin('45');
+      expect(find.textContaining('Terlalu banyak percobaan'), findsOneWidget);
+      await tester.tap(find.text('1'));
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel('0 dari 6 angka terisi'), findsOneWidget);
+      api.error = null;
+      await tester.pump(const Duration(seconds: 30));
+      await tester.pin('012345');
+      expect(find.text('Pengaturan keluarga'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
     'siblings switch without a PIN, parent gate handles offline, wrong PIN, fresh email recovery and edits',
     (tester) async {
       await journey(tester);
@@ -737,34 +817,39 @@ void main() {
       await tester.backOne();
       await gate(tester);
       api.error = FamilyError.offline;
-      await tester.enter('012345');
-      await tester.tapLabel('Lanjutkan');
+      await tester.pin('012345');
       expect(find.textContaining('ke internet'), findsOneWidget);
       api.error = null;
-      await tester.enter('000000');
-      await tester.tapLabel('Lanjutkan');
+      await tester.pin('000000');
       expect(find.textContaining('PIN belum cocok'), findsOneWidget);
       await tester.tapLabel('Lupa PIN?');
       expect(api.challenges, 1);
+      await tester.enter('000000');
+      tester.view.viewInsets = const FakeViewPadding(bottom: 305);
+      await tester.pumpAndSettle();
+      expect(tester.getBottomLeft(find.text('Lanjutkan')).dy, lessThan(539));
+      tester.view.resetViewInsets();
+      await tester.pumpAndSettle();
+      await tester.tapLabel('Lanjutkan');
+      expect(find.text('Buat PIN baru'), findsOneWidget);
+      await tester.pin('005432');
+      await tester.pin('005432');
+      expect(api.pin, '012345');
+      expect(find.textContaining('Kode belum cocok'), findsOneWidget);
       await tester.enter('765432');
-      await tester.enter('005432', index: 1);
-      await tester.enter('005432', index: 2);
       await tester.tapLabel('Simpan PIN');
       expect(api.pin, '005432');
       await tester.tapLabel('Ubah nama');
       await tester.tapLabel('Ubah nama');
       await tester.enter('Rara');
       await tester.tapLabel('Simpan nama');
-      await tester.enter('005432');
-      await tester.tapLabel('Lanjutkan');
+      await tester.pin('005432');
       expect(api.children.first.name, 'Rara');
       await tester.tapLabel('Ubah kelas');
       await tester.tapLabel('Kelas 4');
-      await tester.enter('000000');
-      await tester.tapLabel('Lanjutkan');
+      await tester.pin('000000');
       expect(api.children.first.grade, 3);
-      await tester.enter('005432');
-      await tester.tapLabel('Lanjutkan');
+      await tester.pin('005432');
       expect(api.children.first.grade, 4);
       expect(api.children.first.id, 'a');
       expect(api.children.last.grade, 1);
@@ -778,8 +863,7 @@ void main() {
       await journey(tester);
       await gate(tester);
       api.error = FamilyError.expired;
-      await tester.enter('012345');
-      await tester.tapLabel('Lanjutkan');
+      await tester.pin('012345');
       expect(find.textContaining('Sesi Anda berakhir'), findsOneWidget);
       expect(find.text('Tari', skipOffstage: false), findsNothing);
       expect(cache.saves.values.single.data['profiles'].first['path'], 'b-mtk');
@@ -840,6 +924,9 @@ void main() {
       expect(api.challenges, 1);
       expect(api.deleted, isFalse);
       await tester.enter('765432');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(api.deleted, isFalse);
       await tester.tapLabel('Hapus akun keluarga');
       expect(api.deleted, isTrue);
       expect(cache.saves.keys, ['other']);
@@ -968,9 +1055,8 @@ void main() {
       await tester.tapLabel(label);
     }
     await gate(tester);
-    await tester.enter('012345');
+    await tester.pin('012345');
     for (final label in [
-      'Lanjutkan',
       'Pengaturan keluarga',
       'Izin data anak',
       'Tarik izin dan hapus profil',
@@ -1011,9 +1097,8 @@ void main() {
       expect(find.text('Buat PIN orang tua'), findsOneWidget);
       api.offline = false;
       api.requireCode = true;
-      await tester.enter('000321');
-      await tester.enter('000321', index: 1);
-      await tester.tapLabel('Simpan PIN');
+      await tester.pin('000321');
+      await tester.pin('000321');
       expect(api.challenges, 1);
       expect(api.addCalls, 0);
       expect(find.byType(TextField), findsOneWidget);
@@ -1037,8 +1122,7 @@ void main() {
       expect(api.children, isEmpty);
       expect(cache.saves.values.single.data['profiles'], isEmpty);
       api.error = null;
-      await tester.enter('000321');
-      await tester.tapLabel('Lanjutkan');
+      await tester.pin('000321');
       expect(api.children.single.name, 'Nara');
       expect(api.challenges, 2);
     },

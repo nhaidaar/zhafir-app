@@ -31,7 +31,8 @@ In this Flutter checkout, [run the app](#run) with `flutter run`. Debug builds u
 
 1. Choose **Mulai bersama** or **Sudah punya akun**. Enter a test email like `ibu@example.test` and tap **Kirim kode**. Read the six digits beside `sign-in` in the local Worker terminal. The development Worker simulates email delivery. Codes expire after five minutes.
 2. A new family sees **Izin untuk belajar**. Review consent, enter the nickname and choose the avatar, grade and companion together. The parent sets a six-digit PIN when saving the first profile. A returning family sees its own child picker. **Tambah profil** starts a separate consent flow.
-3. Use the PIN for parent settings and profile changes. **Lupa PIN?**, setting the PIN after the initial five minutes, withdrawing consent and deleting the account each require a fresh `email-verification` code from the Worker terminal. Siblings can switch without entering a PIN.
+3. Use the [parent keypad](https://www.figma.com/design/Z1qNlKUv5LuWaCrTjK921B/Zhafir?node-id=509-138400) for settings and profile changes. The sixth digit submits the PIN. During setup, enter it twice. If more than five minutes have passed since sign-in, enter the fresh email code to save the PIN. Closing the dialog discards the draft.
+4. **Lupa PIN?**, withdrawing consent and deleting the account each require a fresh `email-verification` code from the Worker terminal. For PIN recovery, the Worker checks the code when saving the new PIN. If it rejects the code, enter the latest code without repeating the PIN. Siblings can switch without entering a PIN.
 
 ## Try the separate preview
 

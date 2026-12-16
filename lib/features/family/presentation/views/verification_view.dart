@@ -1,16 +1,30 @@
-import 'package:flutter/services.dart';
+import 'dart:async';
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zhafir/core/theme/app_colors.dart';
 import 'package:zhafir/core/theme/app_layout.dart';
 import 'package:zhafir/shared/widgets/family_intro.dart';
 import 'package:zhafir/shared/widgets/heading.dart';
+import 'package:zhafir/shared/widgets/illustration_asset.dart';
 import 'package:zhafir/shared/widgets/learning_scaffold.dart';
+import 'package:zhafir/shared/widgets/meadow_illustration.dart';
 
 import '../../domain/family_repository.dart';
 import '../view_models/family_access.dart';
+import '../widgets/otp_input.dart';
+import '../widgets/pin_keypad.dart';
 
-enum _Step { email, signIn, pin, createPin, confirmPin, resetPin, remove }
+enum _Step {
+  email,
+  signIn,
+  pin,
+  createPin,
+  repeatPin,
+  confirmPin,
+  recoveryCode,
+  remove,
+}
 
 class VerificationView extends StatefulWidget {
   const VerificationView({
@@ -35,13 +49,11 @@ class VerificationView extends StatefulWidget {
       context: context,
       barrierDismissible: false,
       useSafeArea: false,
-      builder: (_) => Dialog.fullscreen(
-        child: VerificationView(
-          access: access,
-          onPin: onPin,
-          onRemove: onRemove,
-          removalLabel: removalLabel,
-        ),
+      builder: (_) => VerificationView(
+        access: access,
+        onPin: onPin,
+        onRemove: onRemove,
+        removalLabel: removalLabel,
       ),
     );
     return result == true;
@@ -54,8 +66,9 @@ class VerificationView extends StatefulWidget {
 class _VerificationViewState extends State<VerificationView> {
   final _email = TextEditingController();
   final _code = TextEditingController();
-  final _pin = TextEditingController();
-  final _repeat = TextEditingController();
+  String _digits = '';
+  String _firstPin = '';
+  Timer? _lock;
   FamilyRepository get _api => widget.access.repository;
   late _Step _step;
   bool _busy = false;
@@ -77,9 +90,9 @@ class _VerificationViewState extends State<VerificationView> {
 
   @override
   void dispose() {
-    for (final field in [_email, _code, _pin, _repeat]) {
-      field.dispose();
-    }
+    _lock?.cancel();
+    _email.dispose();
+    _code.dispose();
     super.dispose();
   }
 
@@ -97,6 +110,18 @@ class _VerificationViewState extends State<VerificationView> {
       if (error == FamilyError.expired) {
         await widget.access.leave(FamilyExit.expired);
         return;
+      }
+      if (error == FamilyError.limited && _step == _Step.pin && _lock == null) {
+        // The Worker enforces the actual limit. Pause retries on this keypad.
+        _lock = Timer(const Duration(seconds: 30), () {
+          setState(() {
+            _lock = null;
+            if (_step == _Step.pin) _error = null;
+          });
+        });
+      }
+      if (error == FamilyError.invalidCode || error == FamilyError.forbidden) {
+        _code.clear();
       }
       _error = switch (error) {
         FamilyError.invalidCode =>
@@ -117,7 +142,12 @@ class _VerificationViewState extends State<VerificationView> {
     } on Exception {
       _error = 'Data keluarga belum bisa disimpan. Coba lagi.';
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) {
+        setState(() {
+          _digits = '';
+          _busy = false;
+        });
+      }
     }
   }
 
@@ -138,106 +168,214 @@ class _VerificationViewState extends State<VerificationView> {
     await _api.confirmationCode();
     if (!mounted) return;
     _code.clear();
-    _repeat.clear();
     _notice = 'Kode baru sudah dikirim ke email orang tua.';
-    if (_step == _Step.createPin || _step == _Step.confirmPin) {
-      _step = _Step.confirmPin;
-    } else if (_step != _Step.remove) {
-      _pin.clear();
-      _step = _Step.resetPin;
-    }
+    if (_step == _Step.pin) _step = _Step.recoveryCode;
   }
 
   Future<void> _submit() async {
     if (_step == _Step.email) return _sendLogin();
-    if (_needsCode && _code.text.length != 6) {
+    if (_code.text.length != 6) {
       _error = 'Masukkan 6 angka dari email Anda.';
       return;
     }
-    if (_step == _Step.signIn) {
-      final family = await _api.signIn(_email.text.trim(), _code.text);
-      if (mounted) await widget.access.enter(family);
-      return;
-    }
-    if (_step == _Step.remove) {
-      await widget.onRemove!(_code.text);
-    } else {
-      final pin = _pin.text;
-      if (pin.length != 6) {
-        _error = 'PIN harus terdiri dari 6 angka.';
+    switch (_step) {
+      case _Step.signIn:
+        final family = await _api.signIn(_email.text.trim(), _code.text);
+        if (mounted) await widget.access.enter(family);
+      case _Step.remove:
+        await widget.onRemove!(_code.text);
+        if (mounted) Navigator.of(context).pop(true);
+      case _Step.recoveryCode:
+        FocusScope.of(context).unfocus();
+        _step = _Step.createPin;
+      case _Step.confirmPin:
+        await _savePin();
+      default:
         return;
-      }
-      if (_newPin || _step == _Step.confirmPin) {
-        if (_newPin && pin != _repeat.text) {
-          _error = 'Kedua PIN belum sama.';
-          return;
-        }
-        try {
-          await _api.setPin(pin, code: _needsCode ? _code.text : null);
-        } on FamilyError catch (error) {
-          if (error == FamilyError.forbidden && _step == _Step.createPin) {
-            await _sendConfirmation();
-            return;
-          }
-          rethrow;
-        }
-        if (!mounted) return;
-        _pin.clear();
-        _repeat.clear();
-        _code.clear();
-        widget.access.pinSet = true;
-        _step = _Step.pin;
-      }
-      await widget.onPin!(pin);
     }
+  }
+
+  void _digit(String digit) {
+    if (_busy || _digits.length >= 6) return;
+    setState(() {
+      _error = null;
+      _digits += digit;
+    });
+    if (_digits.length < 6) return;
+    _run(() async {
+      if (_step == _Step.pin) {
+        await _unlock(_digits);
+      } else if (_step == _Step.createPin) {
+        _firstPin = _digits;
+        _step = _Step.repeatPin;
+      } else if (_digits != _firstPin) {
+        _error = 'Kedua PIN belum sama. Coba lagi.';
+      } else {
+        await _savePin();
+      }
+    });
+  }
+
+  Future<void> _savePin() async {
+    final pin = _firstPin;
+    final code = _code.text;
+    try {
+      await _api.setPin(pin, code: code.isEmpty ? null : code);
+    } on FamilyError catch (error) {
+      if (!mounted) return;
+      if (code.isEmpty && error == FamilyError.forbidden) {
+        _step = _Step.confirmPin;
+        return _sendConfirmation();
+      }
+      if (code.isNotEmpty) {
+        _step = _Step.confirmPin;
+        _code.clear();
+      }
+      rethrow;
+    }
+    if (!mounted) return;
+    _lock?.cancel();
+    _lock = null;
+    widget.access.pinSet = true;
+    _code.clear();
+    _firstPin = '';
+    _step = _Step.pin;
+    await _unlock(pin);
+  }
+
+  Future<void> _unlock(String pin) async {
+    await widget.onPin!(pin);
     if (mounted) Navigator.of(context).pop(true);
   }
 
-  bool get _newPin => _step == _Step.createPin || _step == _Step.resetPin;
-  bool get _needsCode =>
-      _step == _Step.signIn ||
-      _step == _Step.confirmPin ||
-      _step == _Step.resetPin ||
-      _step == _Step.remove;
+  Widget _pinPanel(BuildContext context) {
+    final repeat = _step == _Step.repeatPin;
+    final unlock = _step == _Step.pin;
+    final locked = unlock && _lock != null;
+    final title = switch (_step) {
+      _Step.pin => 'Masukkan PIN orang tua',
+      _Step.repeatPin => 'Ulangi PIN',
+      _ => widget.access.pinSet ? 'Buat PIN baru' : 'Buat PIN orang tua',
+    };
+    final description = switch (_step) {
+      _Step.pin => 'Masukkan 6 angka untuk melanjutkan.',
+      _Step.repeatPin => 'Masukkan lagi 6 angka yang Anda pilih.',
+      _ => 'Pilih 6 angka untuk melindungi profil anak.',
+    };
+    final compact =
+        MediaQuery.sizeOf(context).height < 760 ||
+        MediaQuery.textScalerOf(context).scale(16) > 21;
+    final text = Theme.of(context).textTheme;
+    return Column(
+      children: [
+        if (!compact) ...[
+          const SizedBox(
+            width: 160,
+            height: 112,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: AppColors.lavender,
+                    shape: BoxShape.circle,
+                  ),
+                  child: SizedBox.square(
+                    dimension: 108,
+                    child: IllustrationAsset('characters/beru-idle'),
+                  ),
+                ),
+                Art('objects/sparkle', 9, 25, 17),
+                Art('objects/sparkle', 135, 68, 18),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+        ],
+        Heading(title),
+        SizedBox(height: compact ? 4 : 12),
+        Semantics(
+          liveRegion: true,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: compact ? 24 : 48),
+            child: Center(
+              child: Text(
+                _error ?? (_busy ? 'Sebentar…' : description),
+                textAlign: TextAlign.center,
+                style: (compact ? text.bodyMedium : text.bodyLarge)!.copyWith(
+                  color: _error == null
+                      ? AppColors.textSecondary
+                      : AppColors.retry,
+                ),
+              ),
+            ),
+          ),
+        ),
+        SizedBox(height: compact ? 12 : 24),
+        PinIndicator(
+          count: _digits.length,
+          error: _error != null,
+          locked: locked,
+        ),
+        SizedBox(height: compact ? 16 : 32),
+        PinKeypad(
+          enabled: !_busy && !locked,
+          onDigit: _digit,
+          onDelete: () {
+            if (_digits.isNotEmpty) {
+              setState(
+                () => _digits = _digits.substring(0, _digits.length - 1),
+              );
+            }
+          },
+        ),
+        if (unlock || repeat) ...[
+          SizedBox(height: compact ? 4 : 24),
+          TextButton(
+            style: TextButton.styleFrom(foregroundColor: AppColors.reward),
+            onPressed: _busy
+                ? null
+                : unlock
+                ? () => _run(_sendConfirmation)
+                : () => setState(() {
+                    _digits = _firstPin = '';
+                    _error = null;
+                    _step = _Step.createPin;
+                  }),
+            child: Text(unlock ? 'Lupa PIN?' : 'Ganti PIN'),
+          ),
+        ],
+      ],
+    );
+  }
 
-  Widget _field(
-    String label,
-    TextEditingController controller, {
-    bool next = false,
-  }) {
-    final address = controller == _email;
-    final hidden = controller == _pin || controller == _repeat;
+  void _clearMessage() {
+    if (_error == null && _notice == null) return;
+    setState(() {
+      _error = null;
+      _notice = null;
+    });
+  }
+
+  Widget _emailField() {
     final border = OutlineInputBorder(
       borderRadius: BorderRadius.circular(20),
       borderSide: const BorderSide(color: AppColors.disabledBorder),
     );
     return TextField(
-      key: ObjectKey(controller),
-      controller: controller,
+      controller: _email,
       enabled: !_busy,
-      obscureText: hidden,
       autocorrect: false,
       enableSuggestions: false,
       enableIMEPersonalizedLearning: false,
-      autofillHints: hidden
-          ? null
-          : [address ? AutofillHints.email : AutofillHints.oneTimeCode],
-      keyboardType: address ? TextInputType.emailAddress : TextInputType.number,
-      inputFormatters: address
-          ? null
-          : [
-              FilteringTextInputFormatter.digitsOnly,
-              LengthLimitingTextInputFormatter(6),
-            ],
-      textInputAction: next ? TextInputAction.next : TextInputAction.done,
-      onSubmitted: next ? null : (_) => _run(_submit),
-      onChanged: (_) => setState(() {
-        _error = null;
-        _notice = null;
-      }),
+      autofillHints: const [AutofillHints.email],
+      keyboardType: TextInputType.emailAddress,
+      textInputAction: TextInputAction.done,
+      onSubmitted: (_) => _run(_submit),
+      onChanged: (_) => _clearMessage(),
       style: Theme.of(context).textTheme.bodyLarge,
       decoration: InputDecoration(
-        labelText: label,
+        labelText: 'Email orang tua',
         filled: true,
         fillColor: AppColors.surface,
         contentPadding: const EdgeInsets.symmetric(
@@ -255,6 +393,22 @@ class _VerificationViewState extends State<VerificationView> {
 
   @override
   Widget build(BuildContext context) {
+    void back() {
+      if (!_busy) Navigator.of(context).maybePop();
+    }
+
+    if (_step == _Step.pin ||
+        _step == _Step.createPin ||
+        _step == _Step.repeatPin) {
+      return PopScope(
+        canPop: !_busy,
+        child: LearningScaffold(
+          label: 'Orang tua',
+          onBack: back,
+          sections: [_pinPanel(context)],
+        ),
+      );
+    }
     final (title, description, action) = switch (_step) {
       _Step.email => (
         'Masuk sebagai orang tua',
@@ -268,31 +422,22 @@ class _VerificationViewState extends State<VerificationView> {
         'Masukkan kode 6 angka yang kami kirim ke ${_email.text.trim()}. Kode berlaku selama 5 menit.',
         'Masuk',
       ),
-      _Step.pin => (
-        'Masukkan PIN orang tua',
-        'Minta orang tua memasukkan PIN 6 angka untuk melanjutkan.',
-        'Lanjutkan',
-      ),
-      _Step.createPin => (
-        'Buat PIN orang tua',
-        'Gunakan 6 angka untuk melindungi profil anak. Simpan PIN ini untuk Anda sendiri.',
-        'Simpan PIN',
-      ),
       _Step.confirmPin => (
         'Konfirmasi PIN orang tua',
         'Masukkan kode 6 angka dari email Anda untuk menyimpan PIN yang baru dibuat.',
         'Simpan PIN',
       ),
-      _Step.resetPin => (
-        'Buat PIN baru',
-        'Masukkan kode dari email orang tua, lalu buat PIN baru.',
-        'Simpan PIN',
+      _Step.recoveryCode => (
+        'Periksa email Anda',
+        'Masukkan kode 6 angka dari email Anda, lalu buat PIN baru.',
+        'Lanjutkan',
       ),
       _Step.remove => (
         'Periksa email orang tua',
         'Masukkan kode 6 angka untuk menyetujui penghapusan. Tindakan ini tidak bisa dibatalkan.',
         widget.removalLabel!,
       ),
+      _ => throw StateError("Expected email verification"),
     };
     final compact =
         MediaQuery.viewInsetsOf(context).bottom > 0 ||
@@ -301,9 +446,7 @@ class _VerificationViewState extends State<VerificationView> {
       canPop: !_busy,
       child: LearningScaffold(
         label: 'Orang tua',
-        onBack: () {
-          if (!_busy) Navigator.of(context).maybePop();
-        },
+        onBack: back,
         sections: [
           if (compact)
             Heading(title, description: description)
@@ -318,15 +461,18 @@ class _VerificationViewState extends State<VerificationView> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: AppLayout.gap,
             children: [
-              if (_step == _Step.email) _field('Email orang tua', _email),
-              if (_needsCode) _field('Kode dari email', _code, next: _newPin),
-              if (_step == _Step.pin || _newPin)
-                _field(
-                  _newPin ? 'PIN baru' : 'PIN orang tua',
-                  _pin,
-                  next: _newPin,
+              if (_step == _Step.email)
+                _emailField()
+              else
+                OtpInput(
+                  controller: _code,
+                  enabled: !_busy,
+                  error: _error != null,
+                  onChanged: _clearMessage,
+                  onSubmitted: _step == _Step.remove
+                      ? null
+                      : () => _run(_submit),
                 ),
-              if (_newPin) _field('Ulangi PIN', _repeat),
               if (_error != null || _notice != null)
                 Semantics(
                   liveRegion: true,
@@ -353,13 +499,11 @@ class _VerificationViewState extends State<VerificationView> {
                   textAlign: TextAlign.center,
                 ),
               ),
-              if (_step == _Step.pin)
+              if (_step != _Step.email)
                 TextButton(
-                  onPressed: _busy ? null : () => _run(_sendConfirmation),
-                  child: const Text('Lupa PIN?'),
-                ),
-              if (_needsCode)
-                TextButton(
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColors.reward,
+                  ),
                   onPressed: _busy
                       ? null
                       : () => _run(
@@ -371,6 +515,9 @@ class _VerificationViewState extends State<VerificationView> {
                 ),
               if (_step == _Step.signIn)
                 TextButton(
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColors.reward,
+                  ),
                   onPressed: _busy
                       ? null
                       : () => setState(() {
