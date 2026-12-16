@@ -124,7 +124,10 @@ The standalone preview uses bundled lessons and a simulated 10 MB allowance per 
 - Connected mode saves a completed attempt in Drift before sending it. The Worker receives the original child ID, grade, path, level, revision and answers in play order, including corrections. The Worker keeps a receipt and a digest. Reviewable answers remain on this device.
 - Each replay gets a new attempt ID. Retries reuse the same ID and answers. A receipt can reduce the displayed gain if another device earned XP first. A historical receipt cannot lower the best score or count the same gain twice.
 - Sync runs on completion, family startup, foreground resume and debug reconnection. While the app is running, temporary failures retry after 30 seconds. An expired session requires the parent to sign in again. Removing a download preserves pending results.
-- A pending result blocks sign-out and that child's grade change. A sibling can still learn and sync. **Coba lagi** retries from the parent screen. A grade conflict, a missing revision or an invalid attempt needs resolution before those actions can proceed. The Worker accepts up to 100 answers including corrections. The app preserves rejected attempts without trimming or relabeling them.
+- A pending result blocks family sign-out and that child’s grade change. Siblings can still learn and sync. Open **Ruang orang tua → Hasil kuis tertunda** to see the child, grade, level and attempt. If the grade changed elsewhere, restore the original grade on the other device and tap **Coba lagi** here.
+- The Worker accepts up to 100 answers. For longer attempts, the app omits only whole correction rounds with no new correct answers from the upload. It keeps every answer on this device. First answers, successful corrections and their timestamps stay in order.
+- If the result still exceeds 100 answers, the revision is missing, the grade differs or the Worker rejects the attempt or answers, a parent can choose **Simpan di perangkat saja** and verify their PIN again. This stops uploads for that attempt. The answers remain in **Riwayat kuis** on this device. Any provisional rewards and unlocks from that attempt are removed. Replays can still earn XP.
+- Offline, storage, service and rate-limit errors, uncertain receipts and locked prerequisites keep the result pending. A parent cannot dismiss these by saving locally.
 - Batch 6 results from real downloads join the queue on upgrade. Older timed answers recorded only whether they were on time. They use one millisecond before the deadline for timely answers and the deadline for late ones. New answers use elapsed play time. Results from bundled lessons stay local.
 
 ## Try recovery states
@@ -199,6 +202,10 @@ flutter build apk --debug --flavor staging
 flutter build ios --debug --simulator
 flutter build ios --debug --simulator --flavor staging
 ```
+
+Run `flutter test --flavor staging test/features/family/data/staging.dart` for a read-only check of the six live grade catalogs, maps and bundled artwork. This opt-in check uses no parent account.
+
+For a signed-in staging check, use a dedicated test email and a fictional profile. Download a first level, go offline with the debug signal button, finish its quiz, restart and reconnect. Check that the pending notice clears, the next level downloads and a replay adds only improved XP. A fresh sign-in should restore the same score. Keep real email codes and PINs out of logs and screenshots.
 
 To test [Dio against the local Worker](test/features/family/data/local_worker.dart), start the seeded Worker in its own checkout with the following commands. The temporary log contains local verification codes. Keep the path private.
 
