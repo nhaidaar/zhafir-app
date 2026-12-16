@@ -1,8 +1,21 @@
 # Zhafir
 
-Zhafir is an Indonesian learning adventure for children aged 6–12. The Flutter app targets Android and iOS phones and tablets. Both platforms use `com.nhaidaar.zhafir`.
+Zhafir is an Indonesian learning adventure for children aged 6–12. The Flutter app targets Android and iOS phones and tablets.
 
 The default build connects [Selamat datang](https://www.figma.com/design/Z1qNlKUv5LuWaCrTjK921B/Zhafir?node-id=159-85345), parent sign-in, consent, profiles and progress restoration to the separate `zhafir-api` Worker. Lessons and quizzes still come from the bundle. New attempts stay on this device. Use synthetic families and answers while testing.
+
+## Choose a build
+
+| Flavor | Command | App name | Android and iOS identifier |
+| --- | --- | --- | --- |
+| Local (default) | `flutter run` | Zhafir | `com.nhaidaar.zhafir` |
+| Staging | `flutter run --flavor staging` | Zhafir (Staging) | `com.nhaidaar.zhafir.staging` |
+
+Both builds can share a device. Each has its own sessions and saves. The Xcode schemes are `local` and `staging`. The original `Runner` scheme also uses local settings.
+
+Staging connects to [the hosted API](https://api.zhafir-staging.naufal.work/health) over HTTPS. It ignores local `ZHAFIR_API_URL` overrides. Enter a parent email you control and tap **Kirim kode**. Enter the six-digit code from your inbox within five minutes. Use fictional child profiles. After saving a child, restart the app and check that the profile picker opens.
+
+Keep Worker secrets and Resend keys in the API workspace. Flutter only needs the public API address.
 
 ## Run with the local Worker
 
@@ -166,8 +179,11 @@ See [AGENTS.md](AGENTS.md) for dependency rules and [CONTEXT.md](CONTEXT.md) for
 dart format --output=none --set-exit-if-changed lib test
 flutter analyze
 flutter test
+flutter test --flavor staging test/features/onboarding/presentation/views/welcome_view_test.dart
 flutter build apk --debug
+flutter build apk --debug --flavor staging
 flutter build ios --debug --simulator
+flutter build ios --debug --simulator --flavor staging
 ```
 
 To test [Dio against the local Worker](test/features/family/data/local_worker.dart), start the seeded Worker in its own checkout with the following commands. The temporary log contains local verification codes. Keep the path private.

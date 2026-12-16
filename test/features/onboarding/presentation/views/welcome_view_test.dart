@@ -5,6 +5,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:zhafir/app/connected_app.dart';
 import 'package:zhafir/app/zhafir_app.dart';
 import 'package:zhafir/main.dart' as entry;
 
@@ -33,6 +34,17 @@ void main() {
       await entry.openFamily(() => Future.value(directory));
     });
     await tester.pumpAndSettle();
+    final app = tester.widget<ConnectedApp>(find.byType(ConnectedApp));
+    expect(
+      tester.widget<MaterialApp>(find.byType(MaterialApp)).title,
+      appFlavor == 'staging' ? 'Zhafir (Staging)' : 'Zhafir',
+    );
+    expect(
+      app.repository.origin,
+      appFlavor == 'staging'
+          ? 'https://api.zhafir-staging.naufal.work'
+          : 'http://127.0.0.1:8787',
+    );
     await tester.tap(find.text('Sudah punya akun'));
     await tester.pumpAndSettle();
     expect(find.text('Email orang tua'), findsOneWidget);

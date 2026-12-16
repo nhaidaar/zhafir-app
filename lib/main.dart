@@ -33,7 +33,9 @@ Future<void> main() async {
 Future<void> openFamily(
   Future<Directory> Function() supportDirectory, {
   bool preview = const bool.fromEnvironment('ZHAFIR_PREVIEW'),
-  String apiUrl = const String.fromEnvironment('ZHAFIR_API_URL'),
+  String apiUrl = appFlavor == 'staging'
+      ? 'https://api.zhafir-staging.naufal.work'
+      : const String.fromEnvironment('ZHAFIR_API_URL'),
 }) async {
   void retry() =>
       openFamily(supportDirectory, preview: preview, apiUrl: apiUrl);

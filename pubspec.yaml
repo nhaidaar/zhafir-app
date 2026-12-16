@@ -29,6 +29,7 @@ dev_dependencies:
   drift_dev: ^2.36.0
 
 flutter:
+  default-flavor: local
   assets:
     - assets/branding/
     - assets/characters/

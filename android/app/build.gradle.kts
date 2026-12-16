@@ -28,6 +28,19 @@ android {
         versionName = flutter.versionName
     }
 
+    flavorDimensions += "environment"
+    productFlavors {
+        create("local") {
+            dimension = "environment"
+            manifestPlaceholders["appLabel"] = "Zhafir"
+        }
+        create("staging") {
+            dimension = "environment"
+            applicationIdSuffix = ".staging"
+            manifestPlaceholders["appLabel"] = "Zhafir (Staging)"
+        }
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.

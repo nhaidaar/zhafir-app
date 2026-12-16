@@ -57,7 +57,7 @@ class ZhafirApp extends StatelessWidget {
             }
           });
           return MaterialApp.router(
-            title: 'Zhafir',
+            title: appFlavor == 'staging' ? 'Zhafir (Staging)' : 'Zhafir',
             debugShowCheckedModeBanner: false,
             locale: _indonesia,
             supportedLocales: const [_indonesia],
