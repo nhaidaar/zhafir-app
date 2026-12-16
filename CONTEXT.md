@@ -82,7 +82,7 @@ Each level has a maximum reward per child. Regular quizzes earn the full amount 
 The levels a child has completed on each subject or topic map in the current grade. A finished level counts even when the child earns zero XP.
 
 **Kemajuan belum terkirim (pending progress)**
-Lesson changes or quiz answers saved offline and waiting to sync. Any child's pending progress blocks family sign-out until sync finishes.
+A completed quiz whose result the account has yet to confirm. Pending results block family sign-out and grade changes for the affected child. Siblings can still switch profiles and learn. Unfinished lessons and quizzes stay on the device.
 
 **Riwayat kuis (quiz history)**
 A child's completed attempts, newest first. Each entry keeps its own questions, answers, corrections, stars and XP gain.

@@ -2,7 +2,7 @@
 
 Zhafir is an Indonesian learning adventure for children aged 6–12. The Flutter app targets Android and iOS phones and tablets.
 
-The default build connects [Selamat datang](https://www.figma.com/design/Z1qNlKUv5LuWaCrTjK921B/Zhafir?node-id=159-85345), parent sign-in, consent, profiles and progress restoration to the separate `zhafir-api` Worker. The Worker also supplies grade maps, lessons, practice and quizzes. New attempts stay on this device. Use synthetic families and answers while testing.
+The default build connects [Selamat datang](https://www.figma.com/design/Z1qNlKUv5LuWaCrTjK921B/Zhafir?node-id=159-85345), parent sign-in, consent, profiles and progress restoration to the separate `zhafir-api` Worker. The Worker also supplies grade maps, lessons, practice and quizzes. The app syncs completed quizzes and keeps unfinished work on this device. Use synthetic families and answers while testing.
 
 ## Choose a build
 
@@ -98,7 +98,7 @@ The optional `scene` selects a built-in activity. Exploration in **Materi** is o
 
 ## Quiz content and rewards
 
-The [question banks](assets/data/quizzes.json) cover all 33 distinct [level IDs](assets/data/subjects.json). Grade-specific paths can share a bank. Each child keeps separate attempts and records by grade, path and level. These are sample questions for the preview. The bundle includes answer keys for offline play, so treat client scores as untrusted when implementing sync.
+The [question banks](assets/data/quizzes.json) cover all 33 distinct [level IDs](assets/data/subjects.json). Grade-specific paths can share a bank. Each child keeps separate attempts and records by grade, path and level. These are sample questions for the preview. Connected downloads include answer keys for offline feedback. The Worker grades each submitted answer against the downloaded revision.
 
 - Each bank contains `questions` with unique IDs. Set `count` to draw a subset. `shuffle` and `shuffleChoices` default to true. The draw stays fixed through pauses, retries and timeouts.
 - Omit `seconds` for a regular quiz. A timed quiz has one countdown for the entire first round. Only submitted answers count toward the timed score. Leaving the app, pausing or reading a hint stops the clock. `hints` defaults to true for regular quizzes and false for timed quizzes.
@@ -113,11 +113,19 @@ The [question banks](assets/data/quizzes.json) cover all 33 distinct [level IDs]
 3. Disconnect and restart. Choose the same child and open **Level tersimpan** to resume or replay. Saved work keeps its original material and questions when a new curriculum is published.
 4. Use **Kelola unduhan** to remove a package. Progress, attempts and XP stay on the device. Downloading unfinished work again requests the original revision. Fresh downloads use the current map revision.
 
-**Current limit** — The Worker needs a recorded completion before it releases the next level. New attempts stay local until upload support ships. If **Level masih terkunci** appears, use a saved level or retry after the server has the preceding result. Retrying alone cannot upload a completion.
+Opening the next level retries a pending prerequisite first. The Worker still checks access. A confirmed zero-XP completion counts. If **Level masih terkunci** appears, you can replay saved levels or tap **Coba lagi** when online.
 
 Older connected builds stored simulated downloads. After upgrading, open those levels online once to download real packages. Existing answers and XP remain available.
 
-The standalone preview uses bundled lessons and a simulated 10 MB allowance per child and grade. Two 4 MB levels fit. In debug builds the signal button simulates a connection change. The two-second sync animation does not send attempts to the Worker.
+The standalone preview uses bundled lessons and a simulated 10 MB allowance per child and grade. Two 4 MB levels fit. In debug builds the signal button simulates a connection change. Only the standalone preview uses the two-second sync simulation.
+
+## Sync completed quizzes
+
+- Connected mode saves a completed attempt in Drift before sending it. The Worker receives the original child ID, grade, path, level, revision and answers in play order, including corrections. The Worker keeps a receipt and a digest. Reviewable answers remain on this device.
+- Each replay gets a new attempt ID. Retries reuse the same ID and answers. A receipt can reduce the displayed gain if another device earned XP first. A historical receipt cannot lower the best score or count the same gain twice.
+- Sync runs on completion, family startup, foreground resume and debug reconnection. While the app is running, temporary failures retry after 30 seconds. An expired session requires the parent to sign in again. Removing a download preserves pending results.
+- A pending result blocks sign-out and that child's grade change. A sibling can still learn and sync. **Coba lagi** retries from the parent screen. A grade conflict, a missing revision or an invalid attempt needs resolution before those actions can proceed. The Worker accepts up to 100 answers including corrections. The app preserves rejected attempts without trimming or relabeling them.
+- Batch 6 results from real downloads join the queue on upgrade. Older timed answers recorded only whether they were on time. They use one millisecond before the deadline for timely answers and the deadline for late ones. New answers use elapsed play time. Results from bundled lessons stay local.
 
 ## Try recovery states
 
@@ -127,9 +135,7 @@ On **Perjalananku** in a debug build, **long-press the signal icon** to open **S
 - **Versi belum mendukung** offers the parent handoff. **Akses orang tua berakhir** requires fresh confirmation before opening family controls.
 - **Kemajuan di perangkat lain** simulates another device reaching the example in the current level. It keeps later practice and quiz work intact and uses the usual download flow if needed.
 
-To try **Simpan kemajuan dulu**, open a prepared level offline, make progress, then try signing out through family settings. Switching profiles or removing a download keeps the pending work. Tap the signal icon on **Perjalananku** to reconnect. Sign-out becomes available after the two-second simulated sync completes. The simulated offline switch affects learning activities. Connected sign-out also needs a real connection to revoke the session.
-
-Recovery scenarios are temporary. Saved levels, simulated offline status and pending progress survive restarts. The Worker refreshes completed levels on sign-in and launch. Uploading new quiz attempts and syncing unfinished lessons across devices are still pending.
+To try **Simpan kemajuan dulu**, download a level, use the debug signal button to go offline, finish the quiz and try signing out. Return to **Perjalananku** and tap the signal again to reconnect. After the Worker confirms the result, retry sign-out. Connected sign-out requires internet to revoke the session.
 
 ## Run
 
@@ -202,7 +208,7 @@ echo "$log"
 NO_COLOR=1 bun run dev > "$log" 2>&1
 ```
 
-In the Flutter checkout, use the printed path to run `ZHAFIR_TEST_LOG=/path/to/log flutter test test/features/family/data/local_worker.dart`. The test creates a synthetic family, checks two sessions, grade maps, level downloads, server locks, submissions and restored scores, then removes the family. Stop the Worker and remove its temporary log afterward. The normal test suite runs without a Worker.
+In the Flutter checkout, use the printed path to run `ZHAFIR_TEST_LOG=/path/to/log flutter test test/features/family/data/local_worker.dart`. The test creates a synthetic family, checks two sessions, grade maps, downloads, zero-XP unlocks, timed corrections, duplicate submissions, grade conflicts and restored scores, then removes the family. Stop the Worker and remove its temporary log afterward. The normal test suite runs without a Worker.
 
 The Android debug build passed with JDK 21. With JDK 27 Gradle reported unsupported class file version 71. To use JDK 21 for a single build, run `GRADLE_OPTS="-Dorg.gradle.java.home=/path/to/jdk21" flutter build apk --debug`. The iOS simulator build used Xcode 27.2 and the iOS 26.5 runtime. Android uses debug signing. Set up release signing separately before distribution.
 
