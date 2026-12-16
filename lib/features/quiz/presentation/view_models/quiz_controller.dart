@@ -272,6 +272,7 @@ class QuizResultsController extends _$QuizResultsController {
         level: item.level,
         attemptNumber: item.attemptNumber,
         pendingId: i == index ? null : item.pendingId,
+        receiptId: item.receiptId,
         localOnly: i == index,
         result: result,
       );
@@ -302,6 +303,7 @@ class QuizResultsController extends _$QuizResultsController {
         level: item.level,
         attemptNumber: item.attemptNumber,
         pendingId: i == index ? null : item.pendingId,
+        receiptId: i == index ? entry.pendingId : item.receiptId,
         localOnly: false,
         result: (
           attempt: result.attempt,
@@ -332,6 +334,7 @@ class QuizResultsController extends _$QuizResultsController {
         attemptNumber: history.length + 1,
         localOnly: false,
         pendingId: path.revision > 0 ? newAttemptId() : null,
+        receiptId: null,
         result: result,
       ),
     ];

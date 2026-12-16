@@ -111,6 +111,7 @@ void main() {
         level: 1,
         attemptNumber: 1,
         pendingId: id,
+        receiptId: null,
         localOnly: false,
         result: attempt.finish(35),
       );
@@ -140,6 +141,17 @@ void main() {
     await quiz('improved', [1000, 1200, 1234], 12);
     await quiz('again', [1000, 1200, 1234], 0);
     await api.edit(token, childId, pin, name: 'Dewi', grade: 4);
+    final history = await api.history(second.token, childId);
+    expect(history.map((row) => row.attemptId), [
+      'again',
+      'improved',
+      'long',
+      'correct',
+      'late',
+    ]);
+    expect(history.map((row) => row.earnedXp), [0, 12, 0, 23, 0]);
+    expect(history.every((row) => row.key == key && row.revision == 1), isTrue);
+    expect(await api.history(second.token, sibling), isEmpty);
     expect((await api.family(second.token)).scores, {key: (xp: 35, stars: 3)});
     await expectLater(
       quiz('new-grade', [1000, 1200, 1234], 0),

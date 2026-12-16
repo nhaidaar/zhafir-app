@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zhafir/core/theme/app_colors.dart';
@@ -12,18 +13,26 @@ import 'package:zhafir/shared/widgets/learning_scaffold.dart';
 import 'package:zhafir/shared/widgets/meadow_illustration.dart';
 import 'package:zhafir/shared/widgets/primary_action.dart';
 
-class QuizHistoryView extends StatelessWidget {
+import '../view_models/quiz_history_provider.dart';
+
+class QuizHistoryView extends ConsumerWidget {
   const QuizHistoryView({
     super.key,
+    required this.childId,
     required this.history,
     required this.hasRestoredLevels,
   });
+  final Object childId;
   final bool hasRestoredLevels;
   final QuizHistory history;
 
   @override
-  Widget build(BuildContext context) {
-    if (history.isEmpty) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final provider = quizSummariesProvider(childId);
+    final account = ref.watch(provider);
+    final summaries = account.value ?? const <QuizSummary>[];
+    final rows = history.withSummaries(summaries);
+    if (rows.isEmpty && !account.isLoading && !account.hasError) {
       return LearningScaffold(
         label: 'Riwayat kuis',
         sections: [
@@ -55,93 +64,120 @@ class QuizHistoryView extends StatelessWidget {
     }
     return LearningScaffold(
       label: 'Kemajuanku',
-      sections: const [
-        Padding(
+      sections: [
+        const Padding(
           padding: EdgeInsets.only(bottom: 16),
           child: Heading('Riwayat kuis', start: true),
         ),
+        if (account.isLoading)
+          const LinearProgressIndicator(semanticsLabel: 'Memuat hasil kuis'),
+        if (account.hasError) ...[
+          const Text('Hasil kuis dari akunmu belum bisa dibuka.'),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppLayout.gap),
+            child: PrimaryAction(
+              'Coba lagi',
+              onTap: () => ref.invalidate(provider),
+            ),
+          ),
+        ],
       ],
       trailingSliver: SliverList.separated(
-        itemCount: history.length,
+        itemCount: rows.length,
         separatorBuilder: (_, _) => const SizedBox(height: AppLayout.gap),
-        itemBuilder: (_, index) =>
-            _AttemptCard(history[history.length - 1 - index]),
+        itemBuilder: (_, index) => _AttemptCard(rows[index]),
       ),
     );
   }
 }
 
 class _AttemptCard extends StatelessWidget {
-  const _AttemptCard(this.entry);
-  final CompletedQuiz entry;
+  const _AttemptCard(this.row);
+  final QuizHistoryRow row;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final result = entry.result;
-    final path = entry.path;
-    final subject = [path.subject, ?path.topic?.name].join(' · ');
+    final entry = row.local;
+    final score = row.score;
+    final attempt = entry?.result.attempt;
+    final details = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 4,
+      children: [
+        Text(
+          '${score.subject} · Level ${score.level}',
+          style: text.labelMedium!.copyWith(color: AppColors.reward),
+        ),
+        Text(score.title, style: text.titleLarge),
+        Text(
+          entry == null
+              ? 'Kelas ${score.key.grade}'
+              : 'Kelas ${entry.key.grade} · Percobaan ${entry.attemptNumber}',
+          style: text.bodyMedium!.copyWith(color: AppColors.textSecondary),
+        ),
+        Text(
+          '${score.firstCorrect} dari ${score.total} benar',
+          style: text.labelLarge,
+        ),
+        Wrap(
+          spacing: 16,
+          runSpacing: 4,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 6,
+              children: [
+                const SizedBox.square(
+                  dimension: 20,
+                  child: IllustrationAsset('objects/earned-star'),
+                ),
+                Flexible(
+                  child: Text(
+                    '${score.stars} bintang',
+                    style: text.labelMedium,
+                  ),
+                ),
+              ],
+            ),
+            Text(
+              entry?.localOnly == true
+                  ? 'Di perangkat ini saja'
+                  : '+${score.earnedXp} XP',
+              style: text.labelMedium!.copyWith(color: AppColors.amber),
+            ),
+          ],
+        ),
+        if (attempt == null)
+          Text(
+            'Jawaban ada di perangkat lain.',
+            style: text.bodyMedium!.copyWith(color: AppColors.textSecondary),
+          ),
+      ],
+    );
+    if (attempt == null) {
+      return Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: AppColors.divider),
+        ),
+        child: details,
+      );
+    }
     return ChoiceCard(
       onTap: () => QuizReviewView.show(
         context,
-        result.attempt,
+        attempt,
         returnLabel: 'Kembali ke riwayat',
       ),
       padding: 16,
       child: Row(
         spacing: AppLayout.gap,
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 4,
-              children: [
-                Text(
-                  '$subject · Level ${entry.level}',
-                  style: text.labelMedium!.copyWith(color: AppColors.reward),
-                ),
-                Text(
-                  path.levels[entry.level - 1].title,
-                  style: text.titleLarge,
-                ),
-                Text(
-                  'Kelas ${entry.key.grade} · Percobaan ${entry.attemptNumber}',
-                  style: text.bodyMedium!.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-                Wrap(
-                  spacing: 16,
-                  runSpacing: 4,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      spacing: 6,
-                      children: [
-                        const SizedBox.square(
-                          dimension: 20,
-                          child: IllustrationAsset('objects/earned-star'),
-                        ),
-                        Flexible(
-                          child: Text(
-                            '${result.stars} bintang',
-                            style: text.labelMedium,
-                          ),
-                        ),
-                      ],
-                    ),
-                    Text(
-                      entry.localOnly
-                          ? 'Di perangkat ini saja'
-                          : '+${result.earned} XP',
-                      style: text.labelMedium!.copyWith(color: AppColors.amber),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
+          Expanded(child: details),
           const AppIcon('next', color: AppColors.primary),
         ],
       ),

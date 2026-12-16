@@ -10,6 +10,59 @@ import 'package:zhafir/features/quiz/domain/quiz_attempt.dart';
 import 'package:zhafir/shared/models/child_profile.dart';
 
 void main() {
+  test(
+    'history reads private summaries and rejects duplicate or invalid scores',
+    () async {
+      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      addTearDown(() => server.close(force: true));
+      final row = {
+        'attemptId': 'one',
+        'pathId': 'math',
+        'levelId': 'level',
+        'revision': 5,
+        'grade': 3,
+        'level': 1,
+        'subject': 'Matematika',
+        'title': 'Kebun jeruk',
+        'firstCorrect': 2,
+        'total': 3,
+        'stars': 1,
+        'earnedXp': 23,
+      };
+      var attempts = [row];
+      server.listen((req) async {
+        expect(req.uri.path, '/family/children/kid/history');
+        expect(req.headers.value('authorization'), 'Bearer session');
+        req.response.headers.contentType = ContentType.json;
+        req.response.write(jsonEncode({'attempts': attempts}));
+        await req.response.close();
+      });
+      final api = FamilyApi('http://127.0.0.1:${server.port}');
+      addTearDown(api.close);
+      final result = (await api.history('session', 'kid')).single;
+      expect(result.key, (
+        child: 'kid',
+        grade: 3,
+        path: 'math',
+        level: 'level',
+      ));
+      expect(result.firstCorrect, 2);
+      expect(result.total, 3);
+      attempts = [row, row];
+      await expectLater(
+        api.history('session', 'kid'),
+        throwsA(FamilyError.invalidData),
+      );
+      attempts = [
+        {...row, 'firstCorrect': 4},
+      ];
+      await expectLater(
+        api.history('session', 'kid'),
+        throwsA(FamilyError.invalidData),
+      );
+    },
+  );
+
   test('an oversized attempt stays intact and only an explicit rejection permits local review', () async {
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     addTearDown(() => server.close(force: true));
@@ -60,6 +113,7 @@ void main() {
         level: 1,
         attemptNumber: 1,
         pendingId: 'retry',
+        receiptId: null,
         localOnly: false,
         result: attempt.finish(10),
       ));

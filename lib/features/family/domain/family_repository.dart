@@ -27,6 +27,7 @@ typedef Family = ({
 });
 
 abstract interface class FamilyRepository {
+  Future<List<QuizSummary>> history(String child);
   Future<QuizReceipt> submitQuiz(CompletedQuiz entry);
   Future<void> requestCode(String email);
   Future<Family> signIn(String email, String code);

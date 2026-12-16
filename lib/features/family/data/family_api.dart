@@ -329,6 +329,68 @@ class FamilyApi {
     return scores;
   }
 
+  Future<List<QuizSummary>> history(String token, String child) async {
+    if (!_id.hasMatch(child)) throw FamilyError.invalidData;
+    final data = await _request(
+      '/family/children/$child/history',
+      token: token,
+    );
+    final rows = data['attempts'];
+    if (rows is! List) throw FamilyError.invalidData;
+    final ids = <String>{};
+    final results = <QuizSummary>[];
+    for (final row in rows) {
+      if (row
+          case {
+            'attemptId': final String id,
+            'pathId': final String path,
+            'levelId': final String levelId,
+            'revision': final int revision,
+            'grade': final int grade,
+            'subject': final String subject,
+            'level': final int level,
+            'title': final String title,
+            'firstCorrect': final int correct,
+            'total': final int total,
+            'stars': final int stars,
+            'earnedXp': final int xp,
+          }
+          when _id.hasMatch(id) &&
+              ids.add(id) &&
+              _id.hasMatch(path) &&
+              _id.hasMatch(levelId) &&
+              revision > 0 &&
+              grade >= 1 &&
+              grade <= 6 &&
+              level > 0 &&
+              subject.trim().isNotEmpty &&
+              title.trim().isNotEmpty &&
+              total > 0 &&
+              total <= 100 &&
+              correct >= 0 &&
+              correct <= total &&
+              stars >= 1 &&
+              stars <= 3 &&
+              xp >= 0) {
+        results.add((
+          attemptId: id,
+          key: (child: child, grade: grade, path: path, level: levelId),
+          revision: revision,
+          subject: subject,
+          level: level,
+          title: title,
+          firstCorrect: correct,
+          total: total,
+          stars: stars,
+          earnedXp: xp,
+        ));
+      } else {
+        throw FamilyError.invalidData;
+      }
+    }
+    return results;
+  }
+
   Future<void> setPin(String token, String pin, {String? code}) =>
       _request('/family/pin', token: token, body: {'pin': pin, 'code': ?code});
   Future<void> verifyPin(String token, String pin) =>

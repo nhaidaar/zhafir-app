@@ -34,6 +34,7 @@ final _history = Provider(
         ..._key(entry.key),
         'revision': entry.path.revision,
         'pendingId': entry.pendingId,
+        'receiptId': ?entry.receiptId,
         if (entry.localOnly) 'localOnly': true,
         'attempt': saveAttempt(entry.result.attempt),
         'earned': entry.result.earned,
@@ -364,6 +365,16 @@ class LocalSession {
           .lastOrNull
           ?.result;
       final bool localOnly = row['localOnly'] ?? false;
+      final String? receiptId = row['receiptId'];
+      if (receiptId != null &&
+          (!connected ||
+              localOnly ||
+              v.path.revision == 0 ||
+              !row.containsKey('pendingId') ||
+              row['pendingId'] != null ||
+              !RegExp(r'^[a-zA-Z0-9_-]{1,64}$').hasMatch(receiptId))) {
+        throw const FormatException('Invalid quiz receipt');
+      }
       if (localOnly &&
           (!connected || v.path.revision == 0 || row['pendingId'] != null)) {
         throw const FormatException('Invalid local quiz');
@@ -387,6 +398,7 @@ class LocalSession {
         level: v.number,
         attemptNumber: previous.length + 1,
         localOnly: localOnly,
+        receiptId: receiptId,
         pendingId: connected && !localOnly && v.path.revision > 0
             ? (row.containsKey('pendingId') ? row['pendingId'] : newAttemptId())
             : null,
