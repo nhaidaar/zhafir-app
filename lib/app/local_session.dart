@@ -34,6 +34,7 @@ final _history = Provider(
         ..._key(entry.key),
         'revision': entry.path.revision,
         'pendingId': entry.pendingId,
+        if (entry.localOnly) 'localOnly': true,
         'attempt': saveAttempt(entry.result.attempt),
         'earned': entry.result.earned,
         'bestXp': entry.result.bestXp,
@@ -357,8 +358,16 @@ class LocalSession {
     for (final row in (data['history'] as List).cast<_Json>()) {
       final v = visit(row);
       final attempt = loadAttempt(row['attempt']);
-      final previous = history.forLevel(v.key);
-      final prior = previous.lastOrNull;
+      final previous = history.where((item) => item.key == v.key);
+      final prior = previous
+          .where((item) => !item.localOnly)
+          .lastOrNull
+          ?.result;
+      final bool localOnly = row['localOnly'] ?? false;
+      if (localOnly &&
+          (!connected || v.path.revision == 0 || row['pendingId'] != null)) {
+        throw const FormatException('Invalid local quiz');
+      }
       final int earned = row['earned'];
       if (earned < 0) throw const FormatException('Invalid reward');
       final result = attempt.finish(
@@ -377,7 +386,8 @@ class LocalSession {
         path: v.path,
         level: v.number,
         attemptNumber: previous.length + 1,
-        pendingId: connected && v.path.revision > 0
+        localOnly: localOnly,
+        pendingId: connected && !localOnly && v.path.revision > 0
             ? (row.containsKey('pendingId') ? row['pendingId'] : newAttemptId())
             : null,
         result: (

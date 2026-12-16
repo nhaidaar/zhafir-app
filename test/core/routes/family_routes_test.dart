@@ -429,6 +429,113 @@ void main() {
   );
 
   testWidgets(
+    'recovery handles temporary failures and a receipt arriving during PIN entry',
+    (tester) async {
+      await readyForQuiz(tester);
+      api.submissionError = FamilyError.locked;
+      for (final label in [
+        'Mulai kuis',
+        '8 jeruk',
+        'Lihat hasil',
+        'Kembali ke peta',
+      ]) {
+        await tester.tapLabel(label);
+      }
+      await tester.backOne();
+      await gate(tester);
+      await tester.enter('012345');
+      await tester.tapLabel('Lanjutkan');
+      await tester.tapLabel('Hasil kuis tertunda');
+      expect(find.textContaining('Level masih terkunci'), findsOneWidget);
+      for (final failure in [
+        FamilyError.invalidData,
+        FamilyError.limited,
+        FamilyError.unavailable,
+      ]) {
+        api.submissionError = failure;
+        await tester.tapLabel('Coba lagi');
+        expect(find.text('Simpan di perangkat saja'), findsNothing);
+      }
+      api.submissionError = FamilyError.tooManyAnswers;
+      await tester.tapLabel('Coba lagi');
+      expect(find.textContaining('batas 100'), findsOneWidget);
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      for (final size in [const Size(320, 568), const Size(1024, 768)]) {
+        tester.view.physicalSize = size;
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text('Simpan di perangkat saja'));
+        await tester.pumpAndSettle();
+        await tester.checkAccessibility();
+      }
+      await tester.tapLabel('Simpan di perangkat saja');
+      api.submissionError = null;
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+      await tester.backOne();
+      expect(find.text('Ruang orang tua'), findsOneWidget);
+      final row = cache.saves.values.single.data['history'].single;
+      expect(row['localOnly'], isNull);
+      expect(row['pendingId'], isNull);
+      expect(row['earned'], 0);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
+  testWidgets(
+    'a parent can keep a missing revision for review with a fresh PIN',
+    (tester) async {
+      await readyForQuiz(tester);
+      api.submissionError = FamilyError.missing;
+      for (final label in [
+        'Mulai kuis',
+        '8 jeruk',
+        'Lihat hasil',
+        'Kembali ke peta',
+      ]) {
+        await tester.tapLabel(label);
+      }
+      await tester.backOne();
+      await gate(tester);
+      await tester.enter('012345');
+      await tester.tapLabel('Lanjutkan');
+      await tester.tapLabel('Hasil kuis tertunda');
+      expect(find.textContaining('Tari · Kelas 3'), findsOneWidget);
+      expect(find.textContaining('Jeruk dari kebun'), findsOneWidget);
+      expect(find.textContaining('Versi pelajaran'), findsOneWidget);
+      await tester.tapLabel('Simpan di perangkat saja');
+      await tester.enter('111111');
+      await tester.tapLabel('Lanjutkan');
+      expect(find.textContaining('PIN belum cocok'), findsOneWidget);
+      expect(
+        cache.saves.values.single.data['history'].single['pendingId'],
+        isNotNull,
+      );
+      await tester.enter('012345');
+      await tester.tapLabel('Lanjutkan');
+      expect(find.text('Ruang orang tua'), findsOneWidget);
+      expect(find.text('Hasil kuis tertunda'), findsNothing);
+      expect(find.text('23 XP'), findsOneWidget);
+      await tester.tapLabel('Ubah kelas');
+      expect(find.text('Ubah kelas anak'), findsOneWidget);
+      await tester.backOne();
+      await tester.tapLabel('Pengaturan keluarga');
+      await tester.tapLabel('Keluar dari akun');
+      expect(find.text('Keluar dari akun?'), findsOneWidget);
+      final sent = api.sent.length;
+      await tester.pumpWidget(const SizedBox());
+      await launch(tester);
+      expect(api.sent, hasLength(sent));
+      expect(
+        cache.saves.values.single.data['history'].single['localOnly'],
+        true,
+      );
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
+  testWidgets(
     'a grade conflict keeps the original result and lets a sibling play and sync',
     (tester) async {
       await readyForQuiz(tester);
@@ -483,6 +590,8 @@ void main() {
       await tester.tapLabel('Pengaturan keluarga');
       await tester.tapLabel('Keluar dari akun');
       expect(find.text('Simpan kemajuan dulu'), findsOneWidget);
+      expect(find.textContaining('Kelas di akun berubah'), findsOneWidget);
+      expect(find.textContaining('Tari · Kelas 3'), findsOneWidget);
       api.submissionError = null;
       await tester.tapLabel('Coba lagi');
       expect(find.text('Keluar dari akun?'), findsOneWidget);
@@ -547,6 +656,7 @@ void main() {
       await tester.tapLabel('Keluar dari akun');
       expect(find.text('Simpan kemajuan dulu'), findsOneWidget);
       expect(api.signOuts, 0);
+      expect(find.text('Simpan di perangkat saja'), findsNothing);
       api.offline = false;
       await tester.pump(const Duration(seconds: 31));
       await tester.pumpAndSettle();

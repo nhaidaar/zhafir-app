@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:zhafir/features/downloads/data/curriculum_codec.dart';
 import 'package:zhafir/features/downloads/domain/curriculum_repository.dart';
 import 'package:zhafir/features/quiz/domain/quiz.dart';
+import 'package:zhafir/features/quiz/domain/quiz_attempt.dart';
 import 'package:zhafir/features/quiz/domain/quiz_history.dart';
 import 'package:zhafir/shared/models/child_profile.dart';
 import 'package:zhafir/shared/models/study_path.dart';
@@ -88,6 +89,8 @@ class FamilyApi {
         },
         404 => FamilyError.missing,
         429 => FamilyError.limited,
+        400 ||
+        422 when path == '/quiz/submissions' => FamilyError.rejectedAnswers,
         400 || 422 => FamilyError.invalidData,
         null
             when const {
@@ -131,12 +134,31 @@ class FamilyApi {
     return readPackage(data, path, number);
   }
 
+  // The Worker expects a complete first round and then only missed questions.
+  // A correction round with no new solves leaves that queue unchanged.
+  List<Submission> _submissionAnswers(QuizAttempt attempt) {
+    final answers = attempt.answers;
+    if (answers.length <= 100) return answers;
+    final kept = <Submission>[];
+    var width = attempt.items.length;
+    var start = 0;
+    while (start < answers.length) {
+      final end = (start + width).clamp(0, answers.length);
+      final round = answers.getRange(start, end);
+      final solved = round.where((a) => a.verdict == Judgement.correct).length;
+      if (start == 0 || solved > 0) kept.addAll(round);
+      width -= solved;
+      start = end;
+    }
+    if (kept.length > 100) throw FamilyError.tooManyAnswers;
+    return kept;
+  }
+
   Future<QuizReceipt> submitQuiz(String token, CompletedQuiz entry) async {
     final attempt = entry.result.attempt;
     final id = entry.pendingId;
     if (id == null ||
         entry.path.revision < 1 ||
-        attempt.answers.length > 100 ||
         attempt.answers.any(
           (a) =>
               a.input.length > 30 ||
@@ -144,26 +166,39 @@ class FamilyApi {
         )) {
       throw FamilyError.invalidData;
     }
-    final data = await _request(
-      '/quiz/submissions',
-      token: token,
-      child: entry.key.child as String,
-      body: {
-        'attemptId': id,
-        'pathId': entry.key.path,
-        'levelId': entry.key.level,
-        'revision': entry.path.revision,
-        'expectedGrade': entry.key.grade,
-        'answers': [
-          for (final answer in attempt.answers)
-            {
-              'questionId': attempt.items[answer.index].question.id,
-              'input': answer.input,
-              'elapsedMs': ?answer.elapsedMs,
-            },
-        ],
-      },
-    );
+    final _Json data;
+    try {
+      data = await _request(
+        '/quiz/submissions',
+        token: token,
+        child: entry.key.child as String,
+        body: {
+          'attemptId': id,
+          'pathId': entry.key.path,
+          'levelId': entry.key.level,
+          'revision': entry.path.revision,
+          'expectedGrade': entry.key.grade,
+          'answers': [
+            for (final answer in _submissionAnswers(attempt))
+              {
+                'questionId': attempt.items[answer.index].question.id,
+                'input': answer.input,
+                'elapsedMs': ?answer.elapsedMs,
+              },
+          ],
+        },
+      );
+    } on FamilyError catch (error) {
+      // The Worker checks map membership and prerequisites before expectedGrade.
+      if (error != FamilyError.missing && error != FamilyError.locked) rethrow;
+      final profiles = await _profiles(token);
+      final child = profiles.children
+          .where((c) => c.id == entry.key.child)
+          .firstOrNull;
+      if (child == null) throw FamilyError.forbidden;
+      if (child.grade != entry.key.grade) throw FamilyError.gradeChanged;
+      rethrow;
+    }
     final earned = data['earnedXp'];
     final best = data['levelXp'];
     final target = attempt.additionalXp(
@@ -213,6 +248,21 @@ class FamilyApi {
   }
 
   Future<Family> family(String token) async {
+    final profiles = await _profiles(token);
+    final progress = await Future.wait([
+      for (final child in profiles.children)
+        _progress(token, child.id as String),
+    ]);
+    return (
+      pinSet: profiles.pinSet,
+      children: profiles.children,
+      scores: {for (final levels in progress) ...levels},
+    );
+  }
+
+  Future<({bool pinSet, List<ChildProfile> children})> _profiles(
+    String token,
+  ) async {
     final data = await _request('/family', token: token);
     if (data case {'pinSet': final bool pinSet, 'children': final List rows}) {
       final children = <ChildProfile>[];
@@ -240,14 +290,7 @@ class FamilyApi {
         }
         throw FamilyError.invalidData;
       }
-      final progress = await Future.wait([
-        for (final id in ids) _progress(token, id),
-      ]);
-      return (
-        pinSet: pinSet,
-        children: children,
-        scores: {for (final levels in progress) ...levels},
-      );
+      return (pinSet: pinSet, children: children);
     }
     throw FamilyError.invalidData;
   }

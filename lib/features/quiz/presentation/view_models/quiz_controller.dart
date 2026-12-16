@@ -246,6 +246,42 @@ class QuizResultsController extends _$QuizResultsController {
     state = state.where((entry) => entry.key.child != id).toList();
   }
 
+  void keepLocal(CompletedQuiz entry) {
+    final index = state.indexOf(entry);
+    if (index < 0 || entry.pendingId == null) return;
+    final updated = [...state];
+    final synced = ref.read(syncedScoresProvider)[entry.key];
+    QuizResult? previous;
+    for (final (i, item) in state.indexed) {
+      if (item.key != entry.key || item.localOnly) continue;
+      if (i < index) {
+        previous = item.result;
+        continue;
+      }
+      // Replays may have earned less because this provisional score existed.
+      final result = i == index
+          ? item.result
+          : item.result.attempt.finish(
+              item.path.levels[item.level - 1].xp,
+              previous: previous,
+              synced: synced,
+            );
+      updated[i] = (
+        key: item.key,
+        path: item.path,
+        level: item.level,
+        attemptNumber: item.attemptNumber,
+        pendingId: i == index ? null : item.pendingId,
+        localOnly: i == index,
+        result: result,
+      );
+      if (i != index) previous = result;
+    }
+    final quiz = quizControllerProvider(entry.key);
+    if (ref.read(quiz)?.attempt == entry.result.attempt) ref.invalidate(quiz);
+    state = updated;
+  }
+
   void confirm(CompletedQuiz entry, QuizReceipt receipt) {
     final index = state.indexOf(entry);
     if (index < 0 || entry.pendingId == null) return;
@@ -254,7 +290,7 @@ class QuizResultsController extends _$QuizResultsController {
     // A different device may already have earned some of the provisional XP.
     for (var i = index; i < updated.length; i++) {
       final item = updated[i];
-      if (item.key != entry.key) continue;
+      if (item.key != entry.key || item.localOnly) continue;
       final result = item.result;
       final earned = i == index
           ? receipt.earnedXp
@@ -266,6 +302,7 @@ class QuizResultsController extends _$QuizResultsController {
         level: item.level,
         attemptNumber: item.attemptNumber,
         pendingId: i == index ? null : item.pendingId,
+        localOnly: false,
         result: (
           attempt: result.attempt,
           stars: result.stars,
@@ -279,11 +316,11 @@ class QuizResultsController extends _$QuizResultsController {
   }
 
   void record(LevelKey key, QuizAttempt attempt, StudyPath path, int level) {
-    final history = state.forLevel(key);
-    if (history.any((r) => r.attempt == attempt)) return;
+    final history = state.where((entry) => entry.key == key);
+    if (history.any((entry) => entry.result.attempt == attempt)) return;
     final result = attempt.finish(
       path.levels[level - 1].xp,
-      previous: history.lastOrNull,
+      previous: history.where((entry) => !entry.localOnly).lastOrNull?.result,
       synced: ref.read(syncedScoresProvider)[key],
     );
     state = [
@@ -293,6 +330,7 @@ class QuizResultsController extends _$QuizResultsController {
         path: path,
         level: level,
         attemptNumber: history.length + 1,
+        localOnly: false,
         pendingId: path.revision > 0 ? newAttemptId() : null,
         result: result,
       ),

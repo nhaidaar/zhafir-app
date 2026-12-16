@@ -59,6 +59,7 @@ class Achievements {
       record(key, value.xp, value.stars, path);
     }
     for (final entry in history.forChild(child)) {
+      if (entry.localOnly) continue;
       final result = entry.result;
       record(
         entry.key,

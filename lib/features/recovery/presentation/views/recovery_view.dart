@@ -42,6 +42,7 @@ class RecoveryView extends StatelessWidget {
     required this.label,
     required this.intro,
     this.detail,
+    this.onKeepLocal,
     required this.primary,
     required this.onPrimary,
     required this.secondary,
@@ -135,7 +136,9 @@ class RecoveryView extends StatelessWidget {
   }
   factory RecoveryView.pending({
     bool retry = false,
-    bool blocked = false,
+    String? attempt,
+    String? reason,
+    VoidCallback? onKeepLocal,
     required VoidCallback onPrimary,
     required VoidCallback onSecondary,
   }) {
@@ -152,12 +155,11 @@ class RecoveryView extends StatelessWidget {
         sky: AppColors.honey,
       ),
       detail: InfoCard(
-        title: 'Jawaban tetap aman',
-        description: blocked
-            ? 'Akun belum menerima hasil kuis. Jawaban tetap ada di perangkat ini. Periksa kelas anak dan coba lagi.'
-            : 'Saat internet kembali, kemajuan anak akan tersimpan secara otomatis.',
+        title: attempt ?? 'Jawaban tetap aman',
+        description: reason ?? 'Saat internet kembali, kemajuan anak akan tersimpan secara otomatis.',
         icon: 'shield',
       ),
+      onKeepLocal: onKeepLocal,
       primary: retry ? 'Coba lagi' : 'Kembali belajar',
       onPrimary: onPrimary,
       secondary: 'Kembali ke pengaturan',
@@ -188,6 +190,7 @@ class RecoveryView extends StatelessWidget {
   final String label, primary, secondary;
   final FamilyIntro intro;
   final Widget? detail;
+  final VoidCallback? onKeepLocal;
   final VoidCallback onPrimary, onSecondary;
 
   @override
@@ -202,6 +205,19 @@ class RecoveryView extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           PrimaryAction(primary, onTap: onPrimary),
+          if (onKeepLocal != null) ...[
+            const Text(
+              'Jika disimpan di perangkat ini saja, jawaban tetap bisa dilihat. Hasil ini tidak akan dikirim lagi, tidak menambah XP, dan tidak membuka level.',
+              textAlign: TextAlign.center,
+            ),
+            OutlinedButton(
+              onPressed: onKeepLocal,
+              child: const Text(
+                'Simpan di perangkat saja',
+                textAlign: TextAlign.center,
+              ),
+            ),
+          ],
           OutlinedButton(
             onPressed: onSecondary,
             child: Text(secondary, textAlign: TextAlign.center),

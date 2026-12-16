@@ -84,6 +84,9 @@ The levels a child has completed on each subject or topic map in the current gra
 **Kemajuan belum terkirim (pending progress)**
 A completed quiz whose result the account has yet to confirm. Pending results block family sign-out and grade changes for the affected child. Siblings can still switch profiles and learn. Unfinished lessons and quizzes stay on the device.
 
+**Hasil di perangkat saja (local-only result)**
+An attempt a parent keeps for answer review after the account rejects it. It no longer blocks sign-out or grade changes. It cannot earn XP, unlock a badge or open the next level. The child can earn rewards on a new attempt.
+
 **Riwayat kuis (quiz history)**
 A child's completed attempts, newest first. Each entry keeps its own questions, answers, corrections, stars and XP gain.
 

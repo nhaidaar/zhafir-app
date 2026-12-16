@@ -2,11 +2,85 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zhafir/features/downloads/data/curriculum_codec.dart';
 import 'package:zhafir/features/family/data/family_api.dart';
 import 'package:zhafir/features/family/domain/family_repository.dart';
+import 'package:zhafir/features/quiz/domain/quiz.dart';
+import 'package:zhafir/features/quiz/domain/quiz_attempt.dart';
 import 'package:zhafir/shared/models/child_profile.dart';
 
 void main() {
+  test('an oversized attempt stays intact and only an explicit rejection permits local review', () async {
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(() => server.close(force: true));
+    var requests = 0;
+    server.listen((request) async {
+      await request.drain<void>();
+      request.response.statusCode = ++requests == 1 ? 422 : 200;
+      request.response.headers.contentType = ContentType.json;
+      request.response.write('{}');
+      await request.response.close();
+    });
+    final api = FamilyApi('http://127.0.0.1:${server.port}');
+    addTearDown(api.close);
+    final path = readPath({
+      'grade': 3,
+      'revision': 1,
+      'pathId': 'math',
+      'subject': {'name': 'Matematika', 'art': 'sempoa'},
+      'levels': [
+        {
+          'id': 'one',
+          'position': 1,
+          'title': 'Soal',
+          'art': 'kebun-jeruk',
+          'xp': 10,
+        },
+      ],
+    }, 3);
+    final quiz = Quiz(
+      count: 100,
+      questions: [
+        for (var i = 0; i < 100; i++)
+          Question(
+            id: 'q$i',
+            type: ActivityType.trueFalse,
+            prompt: 'Soal $i',
+            explanation: '',
+            hint: '',
+            answers: const ['Benar'],
+            options: const ['Benar', 'Salah'],
+          ),
+      ],
+    );
+    Future<void> send(QuizAttempt attempt) async {
+      await api.submitQuiz('token', (
+        key: (child: 'kid', grade: 3, path: 'math', level: 'one'),
+        path: path,
+        level: 1,
+        attemptNumber: 1,
+        pendingId: 'retry',
+        localOnly: false,
+        result: attempt.finish(10),
+      ));
+    }
+
+    var start = QuizAttempt.start(quiz);
+    QuizAttempt answer(QuizAttempt attempt, String value) =>
+        attempt.submit([value], usedHint: false, onTime: true);
+    for (var i = 0; i < 99; i++) {
+      start = answer(start, 'Benar');
+    }
+    final long = answer(answer(start, 'Salah').retry(), 'Benar');
+    await expectLater(send(long), throwsA(FamilyError.tooManyAnswers));
+    expect(requests, 0);
+    expect(long.answers.length, 101);
+    final exact = answer(start, 'Benar');
+    await expectLater(send(exact), throwsA(FamilyError.rejectedAnswers));
+    await expectLater(send(exact), throwsA(FamilyError.invalidData));
+    expect(requests, 2);
+  });
+
   test('Dio signs in with the email code and uses the signed token only for the family', () async {
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     addTearDown(() => server.close(force: true));
