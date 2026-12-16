@@ -124,6 +124,21 @@ void main() {
     expect(find.text('Terpilih 1'), findsOneWidget);
   });
 
+  testWidgets(
+    'a blank answer must fit the Worker limit without cutting the draft',
+    (tester) async {
+      await show(tester, 'c-alam-1', 'spin');
+      final input = '🌍' * 65;
+      await tester.enterText(find.byType(TextField), input);
+      await tester.pumpAndSettle();
+      expect(draft, [input]);
+      expect(
+        find.text('Jawaban terlalu panjang. Coba persingkat, ya.'),
+        findsOneWidget,
+      );
+    },
+  );
+
   testWidgets('type an answer with a word, whole number or decimal', (
     tester,
   ) async {

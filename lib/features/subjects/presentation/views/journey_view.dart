@@ -139,7 +139,7 @@ class JourneyView extends ConsumerWidget {
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const DownloadStatus(),
+            DownloadStatus(childId: profile.id),
             Wrap(
               alignment: WrapAlignment.spaceBetween,
               crossAxisAlignment: WrapCrossAlignment.center,

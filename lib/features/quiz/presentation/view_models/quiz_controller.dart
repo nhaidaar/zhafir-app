@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -174,6 +175,18 @@ class QuizController extends _$QuizController {
     state = current.copyWith(draft: List.unmodifiable(value));
   }
 
+  int? _elapsedMs(QuizState current) {
+    final seconds = current.attempt.quiz.seconds;
+    if (seconds == null) return null;
+    if (!current.timedRound) return current.attempt.answers.last.elapsedMs;
+    final deadline = Duration(seconds: seconds);
+    if (current.secondsLeft == 0) return deadline.inMilliseconds;
+    return (deadline - remaining).inMilliseconds.clamp(
+      0,
+      deadline.inMilliseconds - 1,
+    );
+  }
+
   void submit() {
     _updateTime();
     final current = state!;
@@ -182,6 +195,7 @@ class QuizController extends _$QuizController {
       current.draft,
       usedHint: current.usedHint,
       onTime: !current.timedRound || current.secondsLeft > 0,
+      elapsedMs: _elapsedMs(current),
     );
     if (attempt == current.attempt) return;
     if (attempt.passed) {
@@ -232,6 +246,38 @@ class QuizResultsController extends _$QuizResultsController {
     state = state.where((entry) => entry.key.child != id).toList();
   }
 
+  void confirm(CompletedQuiz entry, QuizReceipt receipt) {
+    final index = state.indexOf(entry);
+    if (index < 0 || entry.pendingId == null) return;
+    final updated = [...state];
+    var best = receipt.levelXp;
+    // A different device may already have earned some of the provisional XP.
+    for (var i = index; i < updated.length; i++) {
+      final item = updated[i];
+      if (item.key != entry.key) continue;
+      final result = item.result;
+      final earned = i == index
+          ? receipt.earnedXp
+          : max(0, result.bestXp - best);
+      best = max(best, result.bestXp);
+      updated[i] = (
+        key: item.key,
+        path: item.path,
+        level: item.level,
+        attemptNumber: item.attemptNumber,
+        pendingId: i == index ? null : item.pendingId,
+        result: (
+          attempt: result.attempt,
+          stars: result.stars,
+          bestStars: result.bestStars,
+          earned: min(earned, result.earned),
+          bestXp: best,
+        ),
+      );
+    }
+    state = updated;
+  }
+
   void record(LevelKey key, QuizAttempt attempt, StudyPath path, int level) {
     final history = state.forLevel(key);
     if (history.any((r) => r.attempt == attempt)) return;
@@ -247,6 +293,7 @@ class QuizResultsController extends _$QuizResultsController {
         path: path,
         level: level,
         attemptNumber: history.length + 1,
+        pendingId: path.revision > 0 ? newAttemptId() : null,
         result: result,
       ),
     ];

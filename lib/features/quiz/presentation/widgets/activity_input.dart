@@ -78,10 +78,12 @@ class ActivityInput extends StatelessWidget {
           filled: true,
           fillColor: AppColors.surface,
           errorText:
-              numeric &&
-                  value.isNotEmpty &&
-                  value.first.isNotEmpty &&
-                  !q.canSubmit(value)
+              value.isNotEmpty && value.first.length > Question.maxAnswerLength
+              ? 'Jawaban terlalu panjang. Coba persingkat, ya.'
+              : numeric &&
+                    value.isNotEmpty &&
+                    value.first.isNotEmpty &&
+                    !q.canSubmit(value)
               ? 'Tulis dengan angka, ya.'
               : null,
           errorMaxLines: 3,

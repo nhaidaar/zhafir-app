@@ -5,12 +5,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:zhafir/core/routes/subject_routes.dart';
 import 'package:zhafir/core/theme/app_theme.dart';
 import 'package:zhafir/features/downloads/presentation/view_models/curriculum_controller.dart';
+import 'package:zhafir/features/downloads/presentation/view_models/downloads_controller.dart';
 import 'package:zhafir/features/family/data/family_database.dart';
 import 'package:zhafir/features/family/data/remote_family_repository.dart';
 import 'package:zhafir/features/family/domain/family_repository.dart';
 import 'package:zhafir/features/family/presentation/view_models/family_access.dart';
 import 'package:zhafir/features/onboarding/presentation/view_models/profiles_controller.dart';
 import 'package:zhafir/features/onboarding/presentation/view_models/profiles_state.dart';
+import 'package:zhafir/features/quiz/presentation/view_models/quiz_sync_controller.dart';
 
 import 'local_session.dart';
 import 'zhafir_app.dart';
@@ -38,7 +40,14 @@ class _ConnectedAppState extends State<ConnectedApp> {
   @override
   void initState() {
     super.initState();
-    _lifecycle = AppLifecycleListener(onResume: _checkExpiry);
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        _checkExpiry();
+        if (_session != null && !_leaving) {
+          _container?.read(quizSyncProvider.notifier).sync();
+        }
+      },
+    );
     _restore();
   }
 
@@ -97,7 +106,7 @@ class _ConnectedAppState extends State<ConnectedApp> {
       subjectCatalogProvider.overrideWith(
         (ref) => ref.watch(curriculumControllerProvider),
       ),
-      flushDownloadsProvider.overrideWithValue(() async {
+      flushSessionProvider.overrideWithValue(() async {
         final session = _session;
         if (session == null) throw FamilyError.expired;
         await session.flush();
@@ -137,7 +146,15 @@ class _ConnectedAppState extends State<ConnectedApp> {
       scope: scope,
     );
     _show(scope, session: session, owner: owner);
+    if (!mounted) return;
     _checkExpiry();
+    final uploader = scope.read(quizSyncProvider.notifier);
+    scope.listen(pendingQuizzesProvider, (before, after) {
+      if (after.length > (before?.length ?? 0)) uploader.sync();
+    }, fireImmediately: true);
+    scope.listen(downloadsProvider.select((s) => s.offline), (_, offline) {
+      if (!offline) uploader.sync();
+    });
   }
 
   void _checkExpiry() {
@@ -174,6 +191,7 @@ class _ConnectedAppState extends State<ConnectedApp> {
       _retry = null;
     });
     _expiry?.cancel();
+    _container?.invalidate(quizSyncProvider);
     try {
       final owner = _owner;
       if (reason == FamilyExit.expired || reason == FamilyExit.lastProfile) {

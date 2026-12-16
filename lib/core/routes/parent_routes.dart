@@ -24,6 +24,8 @@ import 'package:zhafir/features/parent/presentation/views/removal_complete_view.
 import 'package:zhafir/features/parent/presentation/views/sign_out_view.dart';
 import 'package:zhafir/features/quiz/domain/quiz_history.dart';
 import 'package:zhafir/features/quiz/presentation/view_models/quiz_controller.dart';
+import 'package:zhafir/features/quiz/presentation/view_models/quiz_sync_controller.dart';
+import 'package:zhafir/features/quiz/presentation/view_models/quiz_sync_state.dart';
 import 'package:zhafir/features/recovery/presentation/views/recovery_view.dart';
 import 'package:zhafir/shared/models/child_profile.dart';
 
@@ -169,7 +171,9 @@ final parentRoutes = [
   ),
   _accountRoute(
     'sign-out',
-    (context, ref, _) => ref.watch(downloadsProvider).pending.isNotEmpty
+    (context, ref, _) => ref.watch(pendingQuizzesProvider).isNotEmpty
+        ? _pendingResults(context, ref)
+        : ref.watch(downloadsProvider).pending.isNotEmpty
         ? RecoveryView.pending(
             onSecondary: context.pop,
             onPrimary: () =>
@@ -201,9 +205,13 @@ final parentRoutes = [
       );
     });
   }),
-  _parentRoute(
-    'change-grade',
-    (context, ref, access, profile) => ChangeGradeView(
+  _parentRoute('change-grade', (context, ref, access, profile) {
+    if (ref
+        .watch(pendingQuizzesProvider)
+        .any((entry) => entry.key.child == profile.id)) {
+      return _pendingResults(context, ref);
+    }
+    return ChangeGradeView(
       profile: profile,
       onChoose: (grade) async {
         if (grade != profile.grade) {
@@ -244,9 +252,19 @@ final parentRoutes = [
         }
         context.pop();
       },
-    ),
-  ),
+    );
+  }),
 ];
+
+Widget _pendingResults(BuildContext context, WidgetRef ref) =>
+    RecoveryView.pending(
+      retry: true,
+      blocked:
+          ref.watch(quizSyncProvider) == QuizSyncState.blocked &&
+          !ref.watch(downloadsProvider).offline,
+      onPrimary: ref.read(quizSyncProvider.notifier).sync,
+      onSecondary: context.pop,
+    );
 
 // An empty family has no child from which to enter parent settings.
 GoRoute _accountRoute(

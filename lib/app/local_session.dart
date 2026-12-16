@@ -33,6 +33,7 @@ final _history = Provider(
       {
         ..._key(entry.key),
         'revision': entry.path.revision,
+        'pendingId': entry.pendingId,
         'attempt': saveAttempt(entry.result.attempt),
         'earned': entry.result.earned,
         'bestXp': entry.result.bestXp,
@@ -221,6 +222,12 @@ class LocalSession {
             container.read(profilesControllerProvider).profiles.isNotEmpty;
         container.read(syncedScoresProvider.notifier).restore(cached.scores);
         written = container.read(syncedScoresProvider);
+        // Give pre-sync results a durable ID before the first upload.
+        if ((cached.data['history'] as List).cast<_Json>().any(
+          (row) => (row['revision'] ?? 0) > 0 && !row.containsKey('pendingId'),
+        )) {
+          await session._persist(container.read(_snapshot));
+        }
       } else {
         final local = cached == null
             ? ProfilesState([])
@@ -370,6 +377,9 @@ class LocalSession {
         path: v.path,
         level: v.number,
         attemptNumber: previous.length + 1,
+        pendingId: connected && v.path.revision > 0
+            ? (row.containsKey('pendingId') ? row['pendingId'] : newAttemptId())
+            : null,
         result: (
           attempt: attempt,
           stars: result.stars,

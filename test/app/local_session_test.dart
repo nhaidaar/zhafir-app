@@ -12,12 +12,14 @@ import 'package:zhafir/features/downloads/presentation/view_models/curriculum_co
 import 'package:zhafir/features/downloads/presentation/view_models/downloads_controller.dart';
 import 'package:zhafir/features/family/data/family_database.dart';
 import 'package:zhafir/features/family/domain/family_repository.dart';
+import 'package:zhafir/features/family/presentation/view_models/family_access.dart';
 import 'package:zhafir/features/lessons/presentation/view_models/lesson_controller.dart';
 import 'package:zhafir/features/lessons/presentation/view_models/lesson_state.dart';
 import 'package:zhafir/features/onboarding/presentation/view_models/profiles_controller.dart';
 import 'package:zhafir/features/onboarding/presentation/view_models/profiles_state.dart';
 import 'package:zhafir/features/parent/presentation/view_models/family_settings_controller.dart';
 import 'package:zhafir/features/quiz/data/quiz_catalog.dart';
+import 'package:zhafir/features/quiz/data/saved_attempt.dart';
 import 'package:zhafir/features/quiz/domain/quiz.dart';
 import 'package:zhafir/features/quiz/domain/quiz_attempt.dart';
 import 'package:zhafir/features/quiz/domain/quiz_history.dart';
@@ -67,6 +69,110 @@ void main() {
     child: session.container.read(profilesControllerProvider).profiles.first,
     path: paths.firstWhere((path) => path.id == 'b-mtk'),
   );
+  test('Batch 6 timed results keep their grade, timing and retry IDs across offline Drift restarts', () async {
+    final child = ChildProfile(
+      'Ayu',
+      Avatar.bird,
+      3,
+      Companion.rubi,
+      null,
+      'kid',
+    );
+    final db = FamilyDatabase(File('${dir.path}/history.sqlite'));
+    addTearDown(db.close);
+    final path = readPath({
+      'grade': 3,
+      'revision': 5,
+      'pathId': 'map',
+      'subject': {'name': 'Matematika', 'art': 'sempoa'},
+      'levels': [
+        {
+          'id': 'quiz',
+          'position': 1,
+          'title': 'Soal',
+          'art': 'kebun-jeruk',
+          'xp': 35,
+        },
+      ],
+    }, 3);
+    final bank = (await loadQuizCatalog(rootBundle))['b-mtk-2']!;
+    final quiz = Quiz(
+      questions: bank.questions,
+      count: 2,
+      seconds: 90,
+      shuffle: false,
+    );
+    final key = levelKey((child: child, path: path), 1);
+    final bundled = game().path;
+    session.container.dispose();
+    session = await LocalSession.connected(db, 'owner', (
+      children: [child],
+      scores: {},
+      pinSet: true,
+    ));
+    final results = session.container.read(
+      quizResultsControllerProvider.notifier,
+    );
+    final late = QuizAttempt.start(quiz)
+        .submit(['1'], usedHint: false, onTime: true)
+        .submit(['Salah'], usedHint: false, onTime: false)
+        .retry()
+        .submit(['3'], usedHint: false, onTime: true);
+    results.record(key, late, path, 1);
+    results.record(
+      key,
+      QuizAttempt.start(quiz)
+          .submit(['3'], usedHint: false, onTime: true)
+          .submit(['Salah'], usedHint: false, onTime: true),
+      path,
+      1,
+    );
+    results.record(
+      levelKey((child: child, path: bundled), 2),
+      late,
+      bundled,
+      2,
+    );
+    await session.finish();
+    final old = (await db.read('owner'))!;
+    for (final row in old.data['history']) {
+      row.remove('pendingId');
+      for (final answer in row['attempt']['answers']) {
+        answer.remove('elapsedMs');
+      }
+    }
+    await db.save('owner', old.data);
+    Future<QuizHistory> reopen() async {
+      session.container.dispose();
+      session = await LocalSession.connected(db, 'owner', null);
+      return session.container.read(quizResultsControllerProvider);
+    }
+
+    final history = await reopen();
+    expect(history.first.result.attempt.answers.map((a) => a.elapsedMs), [
+      89999,
+      90000,
+      90000,
+    ]);
+    expect(history.last.pendingId, isNull);
+    final ids = history.take(2).map((entry) => entry.pendingId).toSet();
+    expect(ids, hasLength(2));
+    expect(ids, isNot(contains(null)));
+    final restored = await reopen();
+    expect(restored.take(2).map((entry) => entry.pendingId).toSet(), ids);
+    final controller = session.container.read(
+      quizResultsControllerProvider.notifier,
+    );
+    controller.confirm(restored.first, (levelXp: 30, earnedXp: 0));
+    controller.confirm(restored.first, (levelXp: 30, earnedXp: 0));
+    await session.finish();
+    final after = await reopen();
+    expect(after.first.pendingId, isNull);
+    expect(after[1].pendingId, restored[1].pendingId);
+    expect(after[1].result.earned, 5);
+    expect(after[1].result.bestXp, 35);
+    expect(after.first.key, key);
+  });
   test('a downloaded package stays on its revision across restarts, grade refresh and removal', () async {
     final child = ChildProfile(
       'Dara',
@@ -134,7 +240,7 @@ void main() {
             curriculumRepositoryProvider.overrideWithValue(
               _Curriculum(lesson, quiz),
             ),
-            flushDownloadsProvider.overrideWithValue(() async {
+            flushSessionProvider.overrideWithValue(() async {
               if (fail) throw FamilyError.storage;
               await session.flush();
             }),
@@ -306,6 +412,10 @@ void main() {
     final history = session.container.read(quizResultsControllerProvider);
     expect(history.xpFor(g.child.id), 15);
     expect(history.single.result.attempt.answers, hasLength(2));
+    final answers =
+        saveAttempt(history.single.result.attempt)['answers'] as List;
+    expect(answers.first['elapsedMs'], isA<int>());
+    expect(answers.last['elapsedMs'], greaterThanOrEqualTo(1000));
     expect(
       history.xpFor(
         session.container.read(profilesControllerProvider).profiles.last.id,

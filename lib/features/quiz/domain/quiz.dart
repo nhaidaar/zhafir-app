@@ -33,6 +33,8 @@ enum BlankMode {
 enum Judgement { correct, partial, incorrect }
 
 class Question {
+  static const maxAnswerLength = 128;
+
   const Question({
     required this.id,
     required this.type,

@@ -2,6 +2,8 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:zhafir/features/downloads/data/curriculum_codec.dart';
 import 'package:zhafir/features/downloads/domain/curriculum_repository.dart';
+import 'package:zhafir/features/quiz/domain/quiz.dart';
+import 'package:zhafir/features/quiz/domain/quiz_history.dart';
 import 'package:zhafir/shared/models/child_profile.dart';
 import 'package:zhafir/shared/models/study_path.dart';
 
@@ -78,10 +80,15 @@ class FamilyApi {
       throw switch (error.response?.statusCode) {
         401 => token == null ? FamilyError.invalidCode : FamilyError.expired,
         403 => FamilyError.forbidden,
-        409 when child != null => FamilyError.locked,
+        409 when child != null => switch (error.response?.data) {
+          {'code': 'LevelLocked'} => FamilyError.locked,
+          {'code': 'GradeChanged'} => FamilyError.gradeChanged,
+          {'code': 'AttemptIdReused'} => FamilyError.conflict,
+          _ => FamilyError.invalidData,
+        },
         404 => FamilyError.missing,
         429 => FamilyError.limited,
-        400 => FamilyError.invalidData,
+        400 || 422 => FamilyError.invalidData,
         null
             when const {
               DioExceptionType.connectionError,
@@ -122,6 +129,61 @@ class FamilyApi {
       child: child,
     );
     return readPackage(data, path, number);
+  }
+
+  Future<QuizReceipt> submitQuiz(String token, CompletedQuiz entry) async {
+    final attempt = entry.result.attempt;
+    final id = entry.pendingId;
+    if (id == null ||
+        entry.path.revision < 1 ||
+        attempt.answers.length > 100 ||
+        attempt.answers.any(
+          (a) =>
+              a.input.length > 30 ||
+              a.input.any((v) => v.length > Question.maxAnswerLength),
+        )) {
+      throw FamilyError.invalidData;
+    }
+    final data = await _request(
+      '/quiz/submissions',
+      token: token,
+      child: entry.key.child as String,
+      body: {
+        'attemptId': id,
+        'pathId': entry.key.path,
+        'levelId': entry.key.level,
+        'revision': entry.path.revision,
+        'expectedGrade': entry.key.grade,
+        'answers': [
+          for (final answer in attempt.answers)
+            {
+              'questionId': attempt.items[answer.index].question.id,
+              'input': answer.input,
+              'elapsedMs': ?answer.elapsedMs,
+            },
+        ],
+      },
+    );
+    final earned = data['earnedXp'];
+    final best = data['levelXp'];
+    final target = attempt.additionalXp(
+      entry.path.levels[entry.level - 1].xp,
+      0,
+    );
+    if (data['attemptId'] != id ||
+        data['total'] != attempt.items.length ||
+        data['firstCorrect'] != attempt.firstCorrect ||
+        data['stars'] != entry.result.stars ||
+        earned is! int ||
+        best is! int ||
+        earned < 0 ||
+        earned > best ||
+        earned > target ||
+        best < target ||
+        (earned > 0 && best != target)) {
+      throw FamilyError.invalidData;
+    }
+    return (earnedXp: earned, levelXp: best);
   }
 
   Future<void> requestCode(String email) async {

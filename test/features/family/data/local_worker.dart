@@ -1,9 +1,9 @@
 import 'dart:io';
 
-import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zhafir/features/family/data/family_api.dart';
 import 'package:zhafir/features/family/domain/family_repository.dart';
+import 'package:zhafir/features/quiz/domain/quiz_attempt.dart';
 import 'package:zhafir/shared/models/child_profile.dart';
 
 void main() {
@@ -69,56 +69,64 @@ void main() {
       api.download(token, sibling, map, 1),
       throwsA(FamilyError.missing),
     );
-    final dio = Dio(
-      BaseOptions(
-        baseUrl: api.origin,
-        followRedirects: false,
-        headers: {'Authorization': 'Bearer $token', 'X-Child-Id': childId},
-      ),
-    );
-    addTearDown(() => dio.close(force: true));
-    Future<void> quiz(String attempt, List<int> times, int xp) async {
-      final response = await dio.post(
-        '/quiz/submissions',
-        data: {
-          'attemptId': attempt,
-          'pathId': 'b-bhs',
-          'levelId': 'b-bhs-1',
-          'expectedGrade': 3,
-          'revision': 1,
-          'answers': [
-            {
-              'questionId': 'bike',
-              'input': ['Sepeda'],
-              'elapsedMs': times[0],
-            },
-            {
-              'questionId': 'care',
-              'input': ['Memeriksa rem', 'Memompa ban'],
-              'elapsedMs': times[1],
-            },
-            {
-              'questionId': 'part',
-              'input': ['Ban'],
-              'elapsedMs': times[2],
-            },
-          ],
-        },
+    final key = (child: childId, grade: 3, path: 'b-bhs', level: 'b-bhs-1');
+    Future<void> quiz(
+      String id,
+      List<int> times,
+      int xp, {
+      bool correctLast = true,
+    }) async {
+      final bank = package.quiz;
+      var attempt = QuizAttempt.fromDraw(bank, [
+        for (final q in bank.questions) (question: q, choices: q.options),
+      ]);
+      for (final (i, q) in bank.questions.indexed) {
+        attempt = attempt.submit(
+          i == 2 && !correctLast ? ['roda'] : q.answers,
+          usedHint: false,
+          onTime: times[i] < 90000,
+          elapsedMs: times[i],
+        );
+      }
+      if (!correctLast) {
+        attempt = attempt.retry().submit(
+          ['Ban'],
+          usedHint: false,
+          onTime: false,
+          elapsedMs: 90000,
+        );
+      }
+      final entry = (
+        key: key,
+        path: map,
+        level: 1,
+        attemptNumber: 1,
+        pendingId: id,
+        result: attempt.finish(35),
       );
-      expect(response.data['earnedXp'], xp);
+      final receipt = await api.submitQuiz(token, entry);
+      expect(receipt.earnedXp, xp);
+      expect(await api.submitQuiz(token, entry), receipt);
     }
 
-    final key = (child: childId, grade: 3, path: 'b-bhs', level: 'b-bhs-1');
     await quiz('late', [90000, 91000, 92000], 0);
     expect((await api.family(second.token)).scores, {key: (xp: 0, stars: 1)});
     final next = await api.download(token, childId, map, 2);
     expect(next.path.levels[1].lesson, isNotNull);
-    await quiz('correct', [1000, 1200, 90000], 23);
+    await quiz('correct', [1000, 1200, 90000], 23, correctLast: false);
+    await expectLater(
+      quiz('correct', [1000, 1200, 1234], 0),
+      throwsA(FamilyError.conflict),
+    );
     expect((await api.family(second.token)).scores, {key: (xp: 23, stars: 1)});
     await quiz('improved', [1000, 1200, 1234], 12);
     await quiz('again', [1000, 1200, 1234], 0);
     await api.edit(token, childId, pin, name: 'Dewi', grade: 4);
     expect((await api.family(second.token)).scores, {key: (xp: 35, stars: 3)});
+    await expectLater(
+      quiz('new-grade', [1000, 1200, 1234], 0),
+      throwsA(FamilyError.gradeChanged),
+    );
     final kids = (await api.family(second.token)).children;
     expect(kids.map((c) => c.name), ['Dewi', 'Tari']);
     expect(kids.map((c) => c.grade), [4, 1]);

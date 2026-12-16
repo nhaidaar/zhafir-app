@@ -1,3 +1,4 @@
+import 'package:zhafir/features/quiz/domain/quiz_history.dart';
 import 'package:zhafir/shared/models/child_profile.dart';
 import 'package:zhafir/shared/models/study_path.dart';
 
@@ -8,6 +9,8 @@ enum FamilyError implements Exception {
   forbidden,
   limited,
   locked,
+  gradeChanged,
+  conflict,
   unsupported,
   storage,
   unavailable,
@@ -22,6 +25,7 @@ typedef Family = ({
 });
 
 abstract interface class FamilyRepository {
+  Future<QuizReceipt> submitQuiz(CompletedQuiz entry);
   Future<void> requestCode(String email);
   Future<Family> signIn(String email, String code);
   Future<void> verifyPin(String pin);

@@ -134,25 +134,31 @@ class RecoveryView extends StatelessWidget {
     );
   }
   factory RecoveryView.pending({
+    bool retry = false,
+    bool blocked = false,
     required VoidCallback onPrimary,
     required VoidCallback onSecondary,
   }) {
     return RecoveryView(
       label: 'Orang tua',
-      intro: const FamilyIntro(
+      intro: FamilyIntro(
         title: 'Simpan kemajuan dulu',
-        description: 'Masih ada kemajuan anak yang belum tersimpan di akun. Sambungkan internet dan tunggu sampai selesai sebelum keluar.',
+        description: retry
+            ? 'Tunggu sampai hasil kuis tersimpan di akun sebelum mengubah kelas atau keluar.'
+            : 'Masih ada kemajuan anak yang belum tersimpan di akun. Sambungkan internet dan tunggu sampai selesai sebelum keluar.',
         icon: 'sync',
         pose: 'think',
         height: 200,
         sky: AppColors.honey,
       ),
-      detail: const InfoCard(
+      detail: InfoCard(
         title: 'Jawaban tetap aman',
-        description: 'Saat internet kembali, kemajuan anak akan tersimpan secara otomatis.',
+        description: blocked
+            ? 'Akun belum menerima hasil kuis. Jawaban tetap ada di perangkat ini. Periksa kelas anak dan coba lagi.'
+            : 'Saat internet kembali, kemajuan anak akan tersimpan secara otomatis.',
         icon: 'shield',
       ),
-      primary: 'Kembali belajar',
+      primary: retry ? 'Coba lagi' : 'Kembali belajar',
       onPrimary: onPrimary,
       secondary: 'Kembali ke pengaturan',
       onSecondary: onSecondary,
