@@ -24,6 +24,12 @@ void main() {
     tester.view.physicalSize = const Size(390, 844);
     addTearDown(tester.view.reset);
     FlutterSecureStorage.setMockInitialValues({});
+    tester.binding.defaultBinaryMessenger.setMockStreamHandler(
+      const EventChannel('dev.fluttercommunity.plus/connectivity_status'),
+      MockStreamHandler.inline(
+        onListen: (_, events) => events.success(['wifi']),
+      ),
+    );
     await tester.runAsync(() async {
       final directory = await Directory.systemTemp.createTemp(
         'zhafir-connected',
