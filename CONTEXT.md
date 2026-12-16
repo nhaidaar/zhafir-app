@@ -22,7 +22,7 @@ An ordered sequence of learning objectives across a phase.
 ## Adventure
 
 **Akun orang tua (parent account)**  
-The account an adult uses to manage their children's profiles.
+The account an adult uses to manage their children's profiles. Connected sign-in uses an email code. A six-digit parent PIN protects settings and profile changes. PIN recovery and data removal require a fresh email code.
 
 **Profil anak (child profile)**  
 One child's grade, companion, progress, and XP. Siblings keep separate profiles even on a shared device.

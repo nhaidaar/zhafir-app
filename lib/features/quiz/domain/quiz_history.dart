@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:zhafir/shared/models/study_path.dart';
 
 import 'quiz_attempt.dart';
@@ -23,19 +25,34 @@ extension QuizProgress on QuizHistory {
       if (entry.key.child == child) entry,
   ];
 
-  int xpFor(Object child) => fold(
+  int xpFor(Object child) => bestScores().xpFor(child);
+
+  LevelScores bestScores([LevelScores synced = const {}]) {
+    final scores = {...synced};
+    for (final entry in this) {
+      final prior = scores[entry.key];
+      scores[entry.key] = (
+        xp: max(prior?.xp ?? 0, entry.result.bestXp),
+        stars: max(prior?.stars ?? 0, entry.result.bestStars),
+      );
+    }
+    return scores;
+  }
+}
+
+extension LevelProgress on LevelScores {
+  int xpFor(Object child) => entries.fold(
     0,
-    (sum, entry) => entry.key.child == child ? sum + entry.result.earned : sum,
+    (sum, entry) => entry.key.child == child ? sum + entry.value.xp : sum,
   );
 
   ({int completed, int earned}) pathProgress(Adventure game) {
-    final best = {for (final entry in this) entry.key: entry.result.bestXp};
     var completed = 0, earned = 0;
     for (int i = 1; i <= game.path.levels.length; i++) {
-      final xp = best[levelKey(game, i)];
-      if (xp == null) break;
+      final result = this[levelKey(game, i)];
+      if (result == null) break;
       completed++;
-      earned += xp;
+      earned += result.xp;
     }
     return (completed: completed, earned: earned);
   }

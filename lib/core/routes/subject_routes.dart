@@ -73,7 +73,7 @@ String? _validateLevel(BuildContext context, GoRouterState state) {
   final results = ProviderScope.containerOf(
     context,
     listen: false,
-  ).read(quizResultsControllerProvider);
+  ).read(levelScoresProvider);
   return number <= results.pathProgress(game).completed + 1 ? null : '/';
 }
 
@@ -165,9 +165,10 @@ final subjectRoutes = [
     builder: (_, s) => Consumer(
       builder: (context, ref, _) => BadgesView(
         achievements: Achievements(
-          ref
-              .watch(quizResultsControllerProvider)
-              .forChild((s.extra as ChildProfile).id),
+          ref.watch(quizResultsControllerProvider),
+          child: (s.extra as ChildProfile).id,
+          synced: ref.watch(syncedScoresProvider),
+          paths: ref.watch(subjectCatalogProvider).value ?? const [],
         ),
       ),
     ),
@@ -177,6 +178,10 @@ final subjectRoutes = [
     redirect: (_, s) => s.extra is ChildProfile ? null : '/',
     builder: (_, s) => Consumer(
       builder: (context, ref, _) => QuizHistoryView(
+        hasRestoredLevels: ref
+            .watch(syncedScoresProvider)
+            .keys
+            .any((key) => key.child == (s.extra as ChildProfile).id),
         history: ref
             .watch(quizResultsControllerProvider)
             .forChild((s.extra as ChildProfile).id),
@@ -195,7 +200,7 @@ final subjectRoutes = [
           (paths) => ProgressView(
             profile: profile,
             paths: paths,
-            history: ref.watch(quizResultsControllerProvider),
+            scores: ref.watch(levelScoresProvider),
           ),
         );
       },
@@ -282,6 +287,7 @@ final subjectRoutes = [
             );
           }
           return QuizView(
+            paths: ref.watch(subjectCatalogProvider).value ?? [game.path],
             game: game,
             number: number,
             quiz: quiz,
@@ -342,7 +348,7 @@ final subjectRoutes = [
           );
         }
         final progress = ref.watch(
-          quizResultsControllerProvider.select((r) => r.pathProgress(game)),
+          levelScoresProvider.select((r) => r.pathProgress(game)),
         );
         return AdventureView(
           adventure: game,

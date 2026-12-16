@@ -22,4 +22,13 @@ class ProfileDraft {
   Avatar avatar;
   int grade;
   Companion companion;
+
+  ChildProfile toProfile({String? pathId}) => ChildProfile(
+    name,
+    avatar,
+    grade,
+    companion,
+    pathId ?? (grade == saved?.grade ? saved?.pathId : null),
+    saved?.id,
+  );
 }

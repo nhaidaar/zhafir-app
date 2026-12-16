@@ -5,6 +5,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zhafir/features/downloads/presentation/view_models/downloads_controller.dart';
 import 'package:zhafir/features/downloads/presentation/view_models/downloads_state.dart';
+import 'package:zhafir/features/family/data/family_database.dart';
+import 'package:zhafir/features/family/domain/family_repository.dart';
+import 'package:zhafir/features/family/presentation/view_models/family_access.dart';
 import 'package:zhafir/features/lessons/presentation/view_models/lesson_controller.dart';
 import 'package:zhafir/features/lessons/presentation/view_models/lesson_state.dart';
 import 'package:zhafir/features/onboarding/presentation/view_models/profiles_controller.dart';
@@ -26,6 +29,8 @@ final _history = Provider(
         ..._key(entry.key),
         'attempt': saveAttempt(entry.result.attempt),
         'earned': entry.result.earned,
+        'bestXp': entry.result.bestXp,
+        'bestStars': entry.result.bestStars,
       },
   ],
 );
@@ -108,26 +113,105 @@ _Json _lesson(LessonState state) => {
 };
 
 class LocalSession {
-  LocalSession._(this._file);
-  final File _file;
-  final container = ProviderContainer();
+  LocalSession._(this.container, this._persist);
+  final ProviderContainer container;
+  final Future<void> Function(_Json) _persist;
   final saveFailed = ValueNotifier(false);
   Future<void>? _writing;
+  late final ProviderSubscription<_Json> _changes;
   _Json? _pending;
 
   static Future<LocalSession> open(File file, List<StudyPath> paths) async {
-    final session = LocalSession._(file);
+    final session = LocalSession._(ProviderContainer(), (snapshot) async {
+      final tmp = File('${file.path}.tmp');
+      await tmp.writeAsString(jsonEncode(snapshot), flush: true);
+      await tmp.rename(file.path);
+    });
     try {
       if (await file.exists()) {
         session._restore(jsonDecode(await file.readAsString()) as _Json, paths);
       }
-      session.container.listen(_snapshot, (_, next) {
-        session._pending = next;
-        session._save();
-      });
+      session._listen();
       return session;
     } catch (_) {
       session.container.dispose();
+      rethrow;
+    }
+  }
+
+  void _listen() {
+    _changes = container.listen(_snapshot, (_, next) {
+      _pending = next;
+      _save();
+    });
+  }
+
+  static Future<LocalSession> connected(
+    FamilyDatabase db,
+    String owner,
+    List<StudyPath> paths,
+    Family? fresh, {
+    ProviderContainer? scope,
+  }) async {
+    final container = scope ?? ProviderContainer();
+    final access = container.read(familyAccessProvider);
+    LevelScores? written;
+    final session = LocalSession._(container, (snapshot) async {
+      final scores = container.read(syncedScoresProvider);
+      await db.save(owner, {
+        ...snapshot,
+        if (access != null) 'hasParentPin': access.pinSet,
+      }, identical(scores, written) ? null : scores);
+      written = scores;
+    });
+    try {
+      final cached = await db.read(owner);
+      if (cached != null) session._restore(cached.data, paths);
+      final profiles = container.read(profilesControllerProvider.notifier);
+      if (fresh == null) {
+        if (cached == null) throw FamilyError.offline;
+        if (!container.read(profilesControllerProvider).signedIn) {
+          throw FamilyError.expired;
+        }
+        access?.pinSet =
+            cached.data['hasParentPin'] ??
+            container.read(profilesControllerProvider).profiles.isNotEmpty;
+        container.read(syncedScoresProvider.notifier).restore(cached.scores);
+        written = container.read(syncedScoresProvider);
+      } else {
+        final local = cached == null
+            ? ProfilesState([])
+            : container.read(profilesControllerProvider);
+        for (final child in local.profiles) {
+          if (!fresh.children.any((p) => p.id == child.id)) {
+            container
+                .read(familySettingsControllerProvider.notifier)
+                .removeChild(child.id);
+          }
+        }
+        final children = <ChildProfile>[];
+        for (final child in fresh.children) {
+          final previous = local.find(child.id);
+          final path = previous?.grade == child.grade ? previous?.pathId : null;
+          children.add(
+            ChildProfile(
+              child.name,
+              child.avatar,
+              child.grade,
+              child.companion,
+              path,
+              child.id,
+            ),
+          );
+        }
+        profiles.restore(ProfilesState(children, signedIn: true));
+        container.read(syncedScoresProvider.notifier).restore(fresh.scores);
+        await session._persist(container.read(_snapshot));
+      }
+      session._listen();
+      return session;
+    } catch (_) {
+      container.dispose();
       rethrow;
     }
   }
@@ -207,6 +291,13 @@ class LocalSession {
         v.path.levels[v.number - 1].xp,
         previous: prior,
       );
+      final int bestXp = row['bestXp'] ?? (prior?.bestXp ?? 0) + earned;
+      final int bestStars = row['bestStars'] ?? result.bestStars;
+      if (bestXp < (prior?.bestXp ?? 0) + earned ||
+          bestStars < result.bestStars ||
+          bestStars > 3) {
+        throw const FormatException('Invalid best score');
+      }
       history.add((
         key: v.key,
         path: v.path,
@@ -215,9 +306,9 @@ class LocalSession {
         result: (
           attempt: attempt,
           stars: result.stars,
-          bestStars: result.bestStars,
+          bestStars: bestStars,
           earned: earned,
-          bestXp: (prior?.bestXp ?? 0) + earned,
+          bestXp: bestXp,
         ),
       ));
     }
@@ -278,6 +369,15 @@ class LocalSession {
     ));
   }
 
+  // Stop late changes from recreating a family after a successful erase.
+  Future<void> finish() async {
+    if (!_changes.closed) {
+      await container.pump();
+      _changes.close();
+    }
+    await _save();
+  }
+
   Future<void> flush() async {
     await container.pump();
     await _save();
@@ -287,15 +387,13 @@ class LocalSession {
       _writing ??= _write().whenComplete(() => _writing = null);
 
   Future<void> _write() async {
-    final tmp = File('${_file.path}.tmp');
     while (_pending != null) {
       final snapshot = _pending!;
       _pending = null;
       try {
-        await tmp.writeAsString(jsonEncode(snapshot), flush: true);
-        await tmp.rename(_file.path);
+        await _persist(snapshot);
         saveFailed.value = false;
-      } on FileSystemException {
+      } on Exception {
         _pending ??= snapshot;
         saveFailed.value = true;
         return;

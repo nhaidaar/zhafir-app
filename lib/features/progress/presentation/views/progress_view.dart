@@ -21,19 +21,19 @@ class ProgressView extends StatelessWidget {
     super.key,
     required this.profile,
     required this.paths,
-    required this.history,
+    required this.scores,
   });
 
   final ChildProfile profile;
   final List<StudyPath> paths;
-  final QuizHistory history;
+  final LevelScores scores;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final maps = {
       for (final path in paths)
-        path: history.pathProgress((child: profile, path: path)),
+        path: scores.pathProgress((child: profile, path: path)),
     };
     final completed = maps.values.fold(0, (sum, item) => sum + item.completed);
     final total = paths.fold(0, (sum, path) => sum + path.levels.length);
@@ -64,7 +64,7 @@ class ProgressView extends StatelessWidget {
                       style: text.labelMedium!.copyWith(color: AppColors.amber),
                     ),
                     Text(
-                      '${history.xpFor(profile.id)} XP',
+                      '${scores.xpFor(profile.id)} XP',
                       style: text.displaySmall!.copyWith(
                         color: AppColors.amber,
                       ),

@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import 'package:zhafir/shared/models/study_path.dart';
+
 import 'quiz.dart';
 
 typedef Submission = ({
@@ -48,9 +50,9 @@ class QuizAttempt {
 
   int timedXp(int maximum) => maximum * firstCorrect ~/ items.length;
 
-  int additionalXp(int maximum, QuizResult? previous) {
+  int additionalXp(int maximum, int previousXp) {
     final xp = quiz.seconds == null ? maximum : timedXp(maximum);
-    return max(0, xp - (previous?.bestXp ?? 0));
+    return max(0, xp - previousXp);
   }
 
   Map<int, Submission> get latest => {
@@ -73,7 +75,7 @@ class QuizAttempt {
     return QuizAttempt._(quiz, items, mistakes, answers, answers.length);
   }
 
-  QuizResult finish(int maximum, {QuizResult? previous}) {
+  QuizResult finish(int maximum, {QuizResult? previous, LevelScore? synced}) {
     if (!passed) throw StateError('Quiz incomplete');
     final accuracy = firstCorrect * 100 ~/ items.length;
     final stars = accuracy >= 90
@@ -81,13 +83,14 @@ class QuizAttempt {
         : accuracy >= 70
         ? 2
         : 1;
-    final earned = additionalXp(maximum, previous);
+    final best = max(previous?.bestXp ?? 0, synced?.xp ?? 0);
+    final earned = additionalXp(maximum, best);
     return (
       attempt: this,
       stars: stars,
-      bestStars: max(previous?.bestStars ?? 0, stars),
+      bestStars: max(max(previous?.bestStars ?? 0, synced?.stars ?? 0), stars),
       earned: earned,
-      bestXp: (previous?.bestXp ?? 0) + earned,
+      bestXp: best + earned,
     );
   }
 

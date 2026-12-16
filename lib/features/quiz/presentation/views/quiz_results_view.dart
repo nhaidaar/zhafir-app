@@ -22,6 +22,7 @@ class QuizResultsView extends StatelessWidget {
     required this.recap,
     required this.badges,
     required this.history,
+    this.synced,
     required this.game,
     required this.number,
     required this.exitLabel,
@@ -33,6 +34,7 @@ class QuizResultsView extends StatelessWidget {
   final bool recap;
   final int badges;
   final List<QuizResult> history;
+  final LevelScore? synced;
   final Adventure game;
   final String exitLabel;
   final int number;
@@ -96,12 +98,15 @@ class QuizResultsView extends StatelessWidget {
       );
     }
 
-    final replay = history.length > 1;
+    final replay = history.length > 1 || synced != null;
+    final priorStars = history.length > 1
+        ? history[history.length - 2].bestStars
+        : 0;
     final finished = number == game.path.levels.length;
     final improved =
         replay &&
         (result.earned > 0 ||
-            result.stars > history[history.length - 2].bestStars);
+            (result.stars > priorStars && result.stars > (synced?.stars ?? 0)));
     final title = replay
         ? improved
               ? 'Rekor baru!'

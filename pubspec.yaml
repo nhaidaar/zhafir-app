@@ -7,9 +7,12 @@ environment:
   sdk: ^3.14.3
 
 dependencies:
+  dio: ^5.11.1
+  drift: ^2.36.0
   flutter:
     sdk: flutter
   flutter_riverpod: ^3.5.0
+  flutter_secure_storage: ^11.2.0
   flutter_svg: ^2.3.0
   go_router: ^18.2.0
   material_ui: ^1.13.0
@@ -23,8 +26,10 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   riverpod_generator: ^4.0.10
   build_runner: ^2.17.1
+  drift_dev: ^2.36.0
 
 flutter:
+  default-flavor: local
   assets:
     - assets/branding/
     - assets/characters/

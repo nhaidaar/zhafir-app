@@ -18,14 +18,14 @@ class ParentProgressView extends StatelessWidget {
     super.key,
     required this.profile,
     required this.paths,
-    required this.history,
+    required this.scores,
     required this.last,
     required this.stage,
   });
 
   final ChildProfile profile;
   final List<StudyPath> paths;
-  final QuizHistory history;
+  final LevelScores scores;
   final LessonVisit? last;
   final String? stage;
 
@@ -37,7 +37,7 @@ class ParentProgressView extends StatelessWidget {
     final completed = paths.fold(
       0,
       (sum, path) =>
-          sum + history.pathProgress((child: profile, path: path)).completed,
+          sum + scores.pathProgress((child: profile, path: path)).completed,
     );
     return LearningScaffold(
       label: 'Orang tua',
@@ -54,7 +54,7 @@ class ParentProgressView extends StatelessWidget {
                 for (final (label, value, color, background) in [
                   (
                     'Total XP',
-                    '${history.xpFor(profile.id)}',
+                    '${scores.xpFor(profile.id)}',
                     AppColors.amber,
                     AppColors.honey,
                   ),

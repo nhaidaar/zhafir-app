@@ -35,6 +35,7 @@ class FamilySettingsController extends _$FamilySettingsController {
     }
     ref.read(lessonVisitsProvider.notifier).removeChild(id);
     ref.read(quizResultsControllerProvider.notifier).removeChild(id);
+    ref.read(syncedScoresProvider.notifier).removeChild(id);
     ref.read(downloadsProvider.notifier).removeChild(id);
     ref.read(profilesControllerProvider.notifier).removeChild(id);
   }

@@ -1,0 +1,32 @@
+import 'package:zhafir/shared/models/child_profile.dart';
+import 'package:zhafir/shared/models/study_path.dart';
+
+enum FamilyError implements Exception {
+  offline,
+  expired,
+  invalidCode,
+  forbidden,
+  limited,
+  unavailable,
+  invalidData,
+  missing,
+}
+
+typedef Family = ({
+  bool pinSet,
+  List<ChildProfile> children,
+  LevelScores scores,
+});
+
+abstract interface class FamilyRepository {
+  Future<void> requestCode(String email);
+  Future<Family> signIn(String email, String code);
+  Future<void> verifyPin(String pin);
+  Future<void> setPin(String pin, {String? code});
+  Future<void> confirmationCode();
+  Future<ChildProfile> add(ChildProfile profile, String pin);
+  Future<void> edit(ChildProfile original, ChildProfile updated, String pin);
+  Future<void> withdraw(String id, String code);
+  Future<void> deleteAccount(String code);
+  Future<void> signOut();
+}

@@ -1,0 +1,632 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:zhafir/app/connected_app.dart';
+import 'package:zhafir/features/family/data/family_database.dart';
+import 'package:zhafir/features/family/data/remote_family_repository.dart';
+import 'package:zhafir/features/family/domain/family_repository.dart';
+import 'package:zhafir/shared/models/child_profile.dart';
+import 'package:zhafir/shared/models/study_path.dart';
+
+import 'route_tester.dart';
+
+class _Cache extends Fake implements FamilyDatabase {
+  final saves = <String, CachedFamily>{};
+  bool failWrite = false;
+  bool failErase = false;
+  @override
+  Future<CachedFamily?> read(String owner) async => saves[owner];
+  @override
+  Future<void> save(
+    String owner,
+    Map<String, dynamic> data, [
+    LevelScores? scores,
+  ]) async {
+    if (failWrite) throw Exception('Storage full');
+    saves[owner] = (data: data, scores: scores ?? saves[owner]!.scores);
+  }
+
+  @override
+  Future<void> erase(String owner) async {
+    if (failErase) throw Exception('Storage unavailable');
+    saves.remove(owner);
+  }
+}
+
+class _Family extends Fake implements RemoteFamilyRepository {
+  final children = <ChildProfile>[];
+  int challenges = 0;
+  FamilyError? error;
+  bool deleted = false;
+  int signOuts = 0;
+  bool requireCode = false;
+  bool offline = false;
+  int addCalls = 0;
+  LevelScores scores = {};
+  void existing() {
+    pin = '012345';
+    parentId = 'family';
+    expiresAt = DateTime.now().add(const Duration(days: 1));
+    children.addAll([
+      ChildProfile('Tari', Avatar.earth, 3, Companion.bilu, null, 'a'),
+      ChildProfile('Ayu', Avatar.bird, 1, Companion.rubi, null, 'b'),
+    ]);
+    scores = {
+      (child: 'a', grade: 3, path: 'b-mtk', level: 'b-mtk-1'): (
+        xp: 23,
+        stars: 2,
+      ),
+    };
+  }
+
+  @override
+  Future<void> verifyPin(String pin) async {
+    if (error != null) throw error!;
+    if (this.pin != pin) throw FamilyError.forbidden;
+  }
+
+  @override
+  Future<void> edit(
+    ChildProfile original,
+    ChildProfile updated,
+    String pin,
+  ) async {
+    await verifyPin(pin);
+    children[children.indexWhere((c) => c.id == original.id)] = updated;
+  }
+
+  @override
+  Future<void> confirmationCode() async {
+    challenges++;
+  }
+
+  @override
+  Future<void> withdraw(String id, String code) async {
+    if (code != '765432' || challenges == 0) throw FamilyError.forbidden;
+    children.removeWhere((c) => c.id == id);
+    scores.removeWhere((key, _) => key.child == id);
+  }
+
+  @override
+  Future<void> deleteAccount(String code) async {
+    if (code != '765432' || challenges == 0) throw FamilyError.forbidden;
+    deleted = true;
+    children.clear();
+    await forget();
+  }
+
+  @override
+  Future<void> forget() async {
+    parentId = null;
+    expiresAt = null;
+  }
+
+  @override
+  Future<void> signOut() async {
+    if (error != null) throw error!;
+    signOuts++;
+    await forget();
+  }
+
+  String? pin;
+  String? email;
+  @override
+  String? parentId;
+  @override
+  String get origin => 'https://example.test';
+  @override
+  DateTime? expiresAt;
+  Family get family =>
+      (pinSet: pin != null, children: children, scores: scores);
+  @override
+  Future<({String parentId, Family? family})?> restore() async =>
+      parentId == null
+      ? null
+      : (parentId: parentId!, family: offline ? null : family);
+  @override
+  Future<void> requestCode(String email) async {
+    this.email = email;
+  }
+
+  @override
+  Future<Family> signIn(String email, String code) async {
+    if (email != this.email || code != '012345') throw FamilyError.invalidCode;
+    parentId = 'family';
+    expiresAt = DateTime.now().add(const Duration(days: 1));
+    return family;
+  }
+
+  @override
+  Future<void> setPin(String pin, {String? code}) async {
+    if ((this.pin != null || requireCode) && code != '765432') {
+      throw FamilyError.forbidden;
+    }
+    this.pin = pin;
+  }
+
+  @override
+  Future<ChildProfile> add(ChildProfile child, String pin) async {
+    addCalls++;
+    if (error != null) throw error!;
+    if (pin != this.pin) throw FamilyError.forbidden;
+    final saved = ChildProfile(
+      child.name,
+      child.avatar,
+      child.grade,
+      child.companion,
+      null,
+      'server-id',
+    );
+    children.add(saved);
+    return saved;
+  }
+}
+
+extension on WidgetTester {
+  Future<void> enter(String value, {int index = 0}) async {
+    final field = find.byType(TextField).at(index);
+    await ensureVisible(field);
+    await enterText(field, value);
+    await pumpAndSettle();
+  }
+}
+
+void main() {
+  setUpRouteTests();
+  late _Family api;
+  late _Cache cache;
+  setUp(() {
+    api = _Family();
+    cache = _Cache();
+  });
+  Future<void> launch(WidgetTester tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ConnectedApp(repository: api, db: cache, paths: catalog),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> journey(WidgetTester tester) async {
+    api.existing();
+    await launch(tester);
+    expect(find.text('Dara'), findsNothing);
+    for (final label in [
+      'Tari',
+      'Aku siap!',
+      'Simpan teman',
+      'Selesai',
+      'Matematika',
+    ]) {
+      await tester.tapLabel(label);
+    }
+    expect(find.text('23 XP'), findsOneWidget);
+  }
+
+  Future<void> gate(WidgetTester tester) async {
+    await tester.tap(find.byTooltip('Ruang orang tua'));
+    await tester.pumpAndSettle();
+    await tester.tapLabel('Konfirmasi akses');
+    expect(find.text('Masukkan PIN orang tua'), findsOneWidget);
+  }
+
+  Future<void> settings(WidgetTester tester) async {
+    await journey(tester);
+    await gate(tester);
+    await tester.enter('012345');
+    await tester.tapLabel('Lanjutkan');
+    await tester.tapLabel('Pengaturan keluarga');
+  }
+
+  testWidgets(
+    'new parents verify email and consent before a child can be created with a confirmed PIN',
+    (tester) async {
+      await launch(tester);
+      await tester.tapLabel('Mulai bersama');
+      await tester.tapLabel('Kirim kode');
+      expect(api.email, isNull);
+      await tester.enter('  ibu@example.test ');
+      await tester.tapLabel('Kirim kode');
+      expect(api.email, 'ibu@example.test');
+      await tester.enter('987654');
+      await tester.tapLabel('Masuk');
+      expect(find.textContaining('Kode belum cocok'), findsOneWidget);
+      expect(cache.saves, isEmpty);
+      await tester.enter('012345');
+      await tester.tapLabel('Masuk');
+      expect(find.text('Dara'), findsNothing);
+      await tester.tapLabel('Belum setuju');
+      expect(api.children, isEmpty);
+      await tester.tapLabel('Tinjau izin');
+      await tester.tapLabel('Saya setuju');
+      await tester.fillName('Nara');
+      for (final action in [
+        'Jeruk',
+        'Kelas 3',
+        'Pilih bersama',
+        'Bilu',
+        'Simpan teman',
+      ]) {
+        await tester.tapLabel(action);
+      }
+      expect(find.text('Buat PIN orang tua'), findsOneWidget);
+      await tester.enter('001234');
+      await tester.enter('001233', index: 1);
+      await tester.tapLabel('Simpan PIN');
+      expect(api.pin, isNull);
+      expect(api.children, isEmpty);
+      await tester.enter('001234', index: 1);
+      await tester.tapLabel('Simpan PIN');
+      expect(api.pin, '001234');
+      expect(api.children.single.name, 'Nara');
+      expect(api.children.single.companion, Companion.bilu);
+      expect(api.children.single.grade, 3);
+      expect(api.children.single.avatar, Avatar.orange);
+      expect(find.text('Bilu siap menemanimu!'), findsOneWidget);
+      final data = cache.saves.values.single.data;
+      expect(data['profiles'].single['id'], 'server-id');
+      for (final secret in ['001234', '012345', 'ibu@example.test']) {
+        expect(data.toString(), isNot(contains(secret)));
+      }
+      await tester.tapLabel('Selesai');
+      expect(find.text('Matematika'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
+  testWidgets(
+    'siblings switch without a PIN, parent gate handles offline, wrong PIN, fresh email recovery and edits',
+    (tester) async {
+      await journey(tester);
+      await tester.tapLabel('Tari');
+      await tester.tapLabel('Ayu');
+      expect(find.text('Kelas 1'), findsOneWidget);
+      await tester.backOne();
+      await tester.backOne();
+      await gate(tester);
+      api.error = FamilyError.offline;
+      await tester.enter('012345');
+      await tester.tapLabel('Lanjutkan');
+      expect(find.textContaining('ke internet'), findsOneWidget);
+      api.error = null;
+      await tester.enter('000000');
+      await tester.tapLabel('Lanjutkan');
+      expect(find.textContaining('PIN belum cocok'), findsOneWidget);
+      await tester.tapLabel('Lupa PIN?');
+      expect(api.challenges, 1);
+      await tester.enter('765432');
+      await tester.enter('005432', index: 1);
+      await tester.enter('005432', index: 2);
+      await tester.tapLabel('Simpan PIN');
+      expect(api.pin, '005432');
+      await tester.tapLabel('Ubah nama');
+      await tester.tapLabel('Ubah nama');
+      await tester.enter('Rara');
+      await tester.tapLabel('Simpan nama');
+      await tester.enter('005432');
+      await tester.tapLabel('Lanjutkan');
+      expect(api.children.first.name, 'Rara');
+      await tester.tapLabel('Ubah kelas');
+      await tester.tapLabel('Kelas 4');
+      await tester.enter('000000');
+      await tester.tapLabel('Lanjutkan');
+      expect(api.children.first.grade, 3);
+      await tester.enter('005432');
+      await tester.tapLabel('Lanjutkan');
+      expect(api.children.first.grade, 4);
+      expect(api.children.first.id, 'a');
+      expect(api.children.last.grade, 1);
+      expect(find.text('23 XP'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+  testWidgets(
+    'a revoked session replaces the child stack and sign-in restores local choices',
+    (tester) async {
+      await journey(tester);
+      await gate(tester);
+      api.error = FamilyError.expired;
+      await tester.enter('012345');
+      await tester.tapLabel('Lanjutkan');
+      expect(find.textContaining('Sesi Anda berakhir'), findsOneWidget);
+      expect(find.text('Tari', skipOffstage: false), findsNothing);
+      expect(cache.saves.values.single.data['profiles'].first['path'], 'b-mtk');
+      api.error = null;
+      await tester.enter('ibu@example.test');
+      await tester.tapLabel('Kirim kode');
+      await tester.enter('012345');
+      await tester.tapLabel('Masuk');
+      expect(find.text('Tari'), findsOneWidget);
+      expect(cache.saves.values.single.data['profiles'].first['path'], 'b-mtk');
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
+  testWidgets(
+    'withdrawing consent requires a fresh code and erases only that child across local saves',
+    (tester) async {
+      await settings(tester);
+      for (final label in [
+        'Izin data anak',
+        'Tarik izin dan hapus profil',
+        'Konfirmasi dan hapus',
+      ]) {
+        await tester.tapLabel(label);
+      }
+      expect(api.challenges, 1);
+      await tester.enter('000000');
+      await tester.tapLabel('Hapus profil');
+      expect(api.children, hasLength(2));
+      expect(cache.saves.values.single.scores, isNotEmpty);
+      await tester.enter('765432');
+      await tester.tapLabel('Hapus profil');
+      expect(api.children.single.name, 'Ayu');
+      expect(cache.saves.values.single.scores, isEmpty);
+      expect(
+        cache.saves.values.single.data.toString(),
+        isNot(contains('Tari')),
+      );
+      await tester.tapLabel('Pilih profil lain');
+      expect(find.text('Ayu'), findsOneWidget);
+      expect(find.text('Tari'), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
+  testWidgets(
+    'account deletion waits for email confirmation and removes only the active family',
+    (tester) async {
+      cache.saves['other'] = (data: {'saved': true}, scores: {});
+      await settings(tester);
+      for (final label in [
+        'Hapus akun',
+        'Lanjut hapus akun',
+        'Konfirmasi dan hapus',
+      ]) {
+        await tester.tapLabel(label);
+      }
+      expect(api.challenges, 1);
+      expect(api.deleted, isFalse);
+      await tester.enter('765432');
+      await tester.tapLabel('Hapus akun keluarga');
+      expect(api.deleted, isTrue);
+      expect(cache.saves.keys, ['other']);
+      expect(find.text('Akun sudah dihapus'), findsOneWidget);
+      await tester.tapLabel('Kembali ke awal');
+      expect(find.text('Mulai bersama'), findsOneWidget);
+      expect(find.text('Tari', skipOffstage: false), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'sign-out failures leave the family open, success forgets the session without erasing scores',
+    (tester) async {
+      await settings(tester);
+      await tester.tapLabel('Keluar dari akun');
+      api.error = FamilyError.offline;
+      await tester.tapLabel('Simpan dan keluar');
+      expect(find.textContaining('ke internet'), findsOneWidget);
+      expect(api.parentId, 'family');
+      expect(cache.saves.values.single.data['signedIn'], isTrue);
+      api.error = null;
+      await tester.tapLabel('Simpan dan keluar');
+      expect(api.signOuts, 1);
+      expect(api.parentId, isNull);
+      expect(cache.saves.values.single.data['signedIn'], isFalse);
+      expect(cache.saves.values.single.scores, isNotEmpty);
+      expect(find.text('Mulai bersama'), findsOneWidget);
+      expect(find.text('Tari', skipOffstage: false), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'a storage failure after sign-out locks the screen and retries only the local save',
+    (tester) async {
+      await settings(tester);
+      await tester.tapLabel('Keluar dari akun');
+      cache.failWrite = true;
+      await tester.tapLabel('Simpan dan keluar');
+      expect(find.text('Coba lagi'), findsOneWidget);
+      expect(find.text('Tari', skipOffstage: false), findsNothing);
+      cache.failWrite = false;
+      await tester.tapLabel('Coba lagi');
+      expect(api.signOuts, 1);
+      expect(cache.saves.values.single.data['signedIn'], false);
+      expect(find.text('Mulai bersama'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'a failed local erase can finish without another email or deleting another account',
+    (tester) async {
+      await settings(tester);
+      for (final label in [
+        'Hapus akun',
+        'Lanjut hapus akun',
+        'Konfirmasi dan hapus',
+      ]) {
+        await tester.tapLabel(label);
+      }
+      cache.failErase = true;
+      await tester.enter('765432');
+      await tester.tapLabel('Hapus akun keluarga');
+      expect(find.text('Coba lagi'), findsOneWidget);
+      expect(find.text('Tari', skipOffstage: false), findsNothing);
+      cache.failErase = false;
+      await tester.tapLabel('Coba lagi');
+      expect(api.challenges, 1);
+      expect(cache.saves, isEmpty);
+      expect(find.text('Akun sudah dihapus'), findsOneWidget);
+    },
+  );
+
+  testWidgets('a child cannot return to sign-in by backing out of the picker', (
+    tester,
+  ) async {
+    api.existing();
+    await launch(tester);
+    await tester.backOne();
+    expect(find.text('Siapa yang belajar?'), findsOneWidget);
+    expect(find.text('Sudah punya akun'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a parent with no child can leave before giving consent', (
+    tester,
+  ) async {
+    api.parentId = 'family';
+    await launch(tester);
+    expect(find.text('Belum ada profil anak'), findsOneWidget);
+    await tester.tapLabel('Keluar dari akun');
+    await tester.tapLabel('Simpan dan keluar');
+    expect(api.signOuts, 1);
+    expect(api.children, isEmpty);
+    expect(find.text('Mulai bersama'), findsOneWidget);
+  });
+  testWidgets(
+    'an active session locks at its deadline, even with no parent action',
+    (tester) async {
+      api.existing();
+      api.expiresAt = DateTime.now().add(const Duration(seconds: 20));
+      await launch(tester);
+      expect(find.text('Tari'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 22));
+      await tester.pumpAndSettle();
+      expect(api.parentId, isNull);
+      expect(find.text('Tari', skipOffstage: false), findsNothing);
+      expect(find.textContaining('Sesi Anda berakhir'), findsOneWidget);
+      expect(cache.saves.values.single.scores, isNotEmpty);
+    },
+  );
+
+  testWidgets('the last withdrawal signs out without deleting the parent', (
+    tester,
+  ) async {
+    api.existing();
+    api.children.removeLast();
+    await launch(tester);
+    expect(tester.getCenter(find.text('Tari')).dx, closeTo(195, 1));
+    for (final label in [
+      'Tari',
+      'Aku siap!',
+      'Simpan teman',
+      'Selesai',
+      'Matematika',
+    ]) {
+      await tester.tapLabel(label);
+    }
+    await gate(tester);
+    await tester.enter('012345');
+    for (final label in [
+      'Lanjutkan',
+      'Pengaturan keluarga',
+      'Izin data anak',
+      'Tarik izin dan hapus profil',
+      'Konfirmasi dan hapus',
+    ]) {
+      await tester.tapLabel(label);
+    }
+    await tester.enter('765432');
+    await tester.tapLabel('Hapus profil');
+    expect(api.children, isEmpty);
+    expect(api.deleted, isFalse);
+    expect(api.parentId, isNull);
+    expect(cache.saves.values.single.scores, isEmpty);
+    expect(cache.saves.values.single.data['profiles'], isEmpty);
+    await tester.tapLabel('Kembali ke awal');
+    expect(find.text('Mulai bersama'), findsOneWidget);
+  });
+
+  testWidgets(
+    'an empty family reopened offline still offers first PIN setup and a delayed setup requires fresh email',
+    (tester) async {
+      api.parentId = 'family';
+      await launch(tester);
+      await tester.pumpWidget(const SizedBox());
+      api.offline = true;
+      await launch(tester);
+      await tester.tapLabel('Tambah profil');
+      await tester.tapLabel('Saya setuju');
+      await tester.fillName('Nara');
+      for (final label in [
+        'Jeruk',
+        'Kelas 3',
+        'Pilih bersama',
+        'Simpan teman',
+      ]) {
+        await tester.tapLabel(label);
+      }
+      expect(find.text('Buat PIN orang tua'), findsOneWidget);
+      api.offline = false;
+      api.requireCode = true;
+      await tester.enter('000321');
+      await tester.enter('000321', index: 1);
+      await tester.tapLabel('Simpan PIN');
+      expect(api.challenges, 1);
+      expect(api.addCalls, 0);
+      await tester.enter('765432');
+      await tester.enter('000321', index: 1);
+      await tester.enter('000321', index: 2);
+      api.error = FamilyError.offline;
+      await tester.tapLabel('Simpan PIN');
+      expect(api.pin, '000321');
+      expect(api.children, isEmpty);
+      expect(cache.saves.values.single.data['profiles'], isEmpty);
+      api.error = null;
+      await tester.enter('000321');
+      await tester.tapLabel('Lanjutkan');
+      expect(api.children.single.name, 'Nara');
+      expect(api.challenges, 1);
+    },
+  );
+
+  testWidgets(
+    'parents can request and resend a code with large type, keyboard and rotation',
+    (tester) async {
+      await launch(tester);
+      tester.view.physicalSize = const Size(320, 568);
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpAndSettle();
+      await tester.tapLabel('Sudah punya akun');
+      tester.view.viewInsets = const FakeViewPadding(bottom: 286);
+      await tester.pumpAndSettle();
+      await tester.enter('ibu@example.test');
+      await tester.tapLabel('Kirim kode');
+      tester.view.resetViewInsets();
+      tester.view.physicalSize = const Size(844, 390);
+      await tester.pumpAndSettle();
+      await tester.tapLabel('Kirim ulang kode');
+      expect(find.text('Kode baru sudah dikirim.'), findsOneWidget);
+      await tester.tapLabel('Ganti email');
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller!.text,
+        'ibu@example.test',
+      );
+      tester.view.physicalSize = const Size(1024, 768);
+      tester.platformDispatcher.textScaleFactorTestValue = 1;
+      await tester.pumpAndSettle();
+      await tester.checkAccessibility();
+    },
+  );
+
+  testWidgets(
+    'a successful sign-in with unavailable storage retries the cache without reusing an email code',
+    (tester) async {
+      await launch(tester);
+      await tester.tapLabel('Sudah punya akun');
+      await tester.enter('ibu@example.test');
+      await tester.tapLabel('Kirim kode');
+      await tester.enter('012345');
+      cache.failWrite = true;
+      await tester.tapLabel('Masuk');
+      expect(find.text('Coba lagi'), findsOneWidget);
+      expect(find.byType(TextField), findsNothing);
+      cache.failWrite = false;
+      await tester.tapLabel('Coba lagi');
+      expect(find.text('Izin untuk belajar'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+}

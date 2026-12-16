@@ -15,43 +15,74 @@ import 'package:zhafir/shared/widgets/illustration_asset.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late StudyPath path;
+  late List<StudyPath> paths;
   late List<Question> questions;
   final dara = ChildProfile('Dara', Avatar.bird, 3);
   setUpAll(() async {
-    path = (await loadSubjectCatalog(rootBundle))
-        .singleWhere((p) => p.id == 'b-mtk');
+    paths = await loadSubjectCatalog(rootBundle);
+    path = paths.singleWhere((p) => p.id == 'b-mtk');
     questions = (await loadQuizCatalog(rootBundle))['b-mtk-1']!.questions;
     await (FontLoader(
       'DM Sans',
     )..addFont(rootBundle.load('assets/fonts/DMSans.ttf'))).load();
   });
   int exits = 0;
-  Widget app({ChildProfile? child, int count = 2, int? seconds, bool? hints}) =>
-      ProviderScope(
-        overrides: [
-          quizClockProvider.overrideWithValue(
-            TestWidgetsFlutterBinding.instance.clock.stopwatch,
-          ),
-        ],
-        child: MaterialApp(
-          theme: AppTheme.light,
-          home: QuizView(
-            game: (child: child ?? dara, path: path),
-            number: 1,
-            quiz: Quiz(
-              questions: questions,
-              count: count,
-              seconds: seconds,
-              hints: hints,
-              shuffle: false,
-              shuffleChoices: false,
-            ),
-            onBack: () {},
-            onExit: () => exits++,
-            exitLabel: 'Kembali ke peta',
-          ),
+  Widget app({
+    ChildProfile? child,
+    int count = 2,
+    int? seconds,
+    bool? hints,
+    int number = 1,
+  }) => ProviderScope(
+    overrides: [
+      quizClockProvider.overrideWithValue(
+        TestWidgetsFlutterBinding.instance.clock.stopwatch,
+      ),
+    ],
+    child: MaterialApp(
+      theme: AppTheme.light,
+      home: QuizView(
+        paths: paths,
+        game: (child: child ?? dara, path: path),
+        number: number,
+        quiz: Quiz(
+          questions: questions,
+          count: count,
+          seconds: seconds,
+          hints: hints,
+          shuffle: false,
+          shuffleChoices: false,
         ),
+        onBack: () {},
+        onExit: () => exits++,
+        exitLabel: 'Kembali ke peta',
+      ),
+    ),
+  );
+
+  testWidgets(
+    'finishing another map never celebrates a first-map badge already restored on a different subject',
+    (tester) async {
+      tester.sizeFor(const Size(390, 844));
+      await tester.pumpWidget(app(count: 1, number: 2));
+      final scope = ProviderScope.containerOf(
+        tester.element(find.byType(QuizView)),
+        listen: false,
       );
+      final other = paths.firstWhere((p) => p.id == 'b-bhs');
+      scope.read(syncedScoresProvider.notifier).restore({
+        levelKey((child: dara, path: path), 1): (xp: 0, stars: 1),
+        levelKey((child: dara, path: other), 1): (xp: 0, stars: 1),
+        levelKey((child: dara, path: other), 2): (xp: 0, stars: 1),
+      });
+      await tester.pumpAndSettle();
+      await tester.pick('Mulai kuis');
+      await tester.pick('8 jeruk');
+      await tester.pick('Lihat hasil');
+      expect(find.text('Peta selesai!'), findsOneWidget);
+      expect(find.text('1 lencana baru!'), findsOneWidget);
+    },
+  );
 
   testWidgets('the timed quiz keeps the clock, question and progress aligned', (
     tester,

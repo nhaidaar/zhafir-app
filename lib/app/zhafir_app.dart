@@ -5,7 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:zhafir/app/local_session.dart';
 import 'package:zhafir/core/routes/app_router.dart';
 import 'package:zhafir/core/routes/onboarding_routes.dart';
+import 'package:zhafir/core/routes/parent_routes.dart';
 import 'package:zhafir/core/theme/app_theme.dart';
+import 'package:zhafir/features/family/presentation/view_models/family_access.dart';
 import 'package:zhafir/features/onboarding/presentation/view_models/profiles_controller.dart';
 import 'package:zhafir/features/parent/presentation/view_models/family_settings_controller.dart';
 import 'package:zhafir/features/quiz/presentation/view_models/quiz_controller.dart';
@@ -13,8 +15,22 @@ import 'package:zhafir/shared/widgets/learning_scaffold.dart';
 import 'package:zhafir/shared/widgets/primary_action.dart';
 
 final _routerProvider = Provider<GoRouter>((ref) {
+  final access = ref.read(familyAccessProvider);
+  final removed = switch (access?.exit) {
+    FamilyExit.deleted => Removed.account,
+    FamilyExit.lastProfile => Removed.lastProfile,
+    _ => null,
+  };
   final router = createAppRouter(
     onboardingRoutes,
+    start: removed != null
+        ? '/removed'
+        : access?.startConsent == true
+        ? '/consent'
+        : access?.exit == FamilyExit.expired
+        ? '/parent'
+        : null,
+    extra: removed,
     signedIn: ref.read(profilesControllerProvider).signedIn,
   );
   ref.onDispose(router.dispose);
@@ -41,7 +57,7 @@ class ZhafirApp extends StatelessWidget {
             }
           });
           return MaterialApp.router(
-            title: 'Zhafir',
+            title: appFlavor == 'staging' ? 'Zhafir (Staging)' : 'Zhafir',
             debugShowCheckedModeBanner: false,
             locale: _indonesia,
             supportedLocales: const [_indonesia],
@@ -82,9 +98,15 @@ class ZhafirApp extends StatelessWidget {
 }
 
 class StorageProblem extends StatelessWidget {
-  const StorageProblem({super.key, required this.onRetry, this.saving = false});
+  const StorageProblem({
+    super.key,
+    required this.onRetry,
+    this.saving = false,
+    this.message,
+  });
   final VoidCallback onRetry;
   final bool saving;
+  final String? message;
 
   @override
   Widget build(BuildContext context) {
@@ -95,7 +117,7 @@ class StorageProblem extends StatelessWidget {
         Text(
           saving
               ? 'Kemajuanmu belum tersimpan. Jangan tutup aplikasi. Minta orang tua memeriksa ruang penyimpanan.'
-              : 'Data keluarga belum bisa dibuka. Minta orang tua untuk mencoba lagi.',
+              : message ?? 'Data keluarga belum bisa dibuka. Minta orang tua untuk mencoba lagi.',
           textAlign: TextAlign.center,
         ),
         PrimaryAction('Coba lagi', onTap: onRetry),

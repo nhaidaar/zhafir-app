@@ -42,7 +42,7 @@ final class ProfilesControllerProvider
 }
 
 String _$profilesControllerHash() =>
-    r'53cf2d092c586e77c4e5ed658f5978e24d75e94e';
+    r'14a5b9eaf35f5a925a7b418edcd2aa31d0e0118a';
 
 abstract class _$ProfilesController extends $Notifier<ProfilesState> {
   ProfilesState build();

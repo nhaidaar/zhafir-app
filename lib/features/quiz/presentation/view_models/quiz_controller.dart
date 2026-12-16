@@ -12,6 +12,25 @@ import 'quiz_state.dart';
 
 part 'quiz_controller.g.dart';
 
+final syncedScoresProvider =
+    NotifierProvider<SyncedScoresController, LevelScores>(
+      SyncedScoresController.new,
+    );
+
+class SyncedScoresController extends Notifier<LevelScores> {
+  @override
+  LevelScores build() => const {};
+  void restore(LevelScores scores) => state = Map.unmodifiable(scores);
+  void removeChild(Object id) =>
+      state = {...state}..removeWhere((key, _) => key.child == id);
+}
+
+final levelScoresProvider = Provider(
+  (ref) => ref
+      .watch(quizResultsControllerProvider)
+      .bestScores(ref.watch(syncedScoresProvider)),
+);
+
 final quizClockProvider = Provider<Stopwatch Function()>((_) => Stopwatch.new);
 
 // Snapshot the result once per visit so a new attempt can still celebrate.
@@ -219,6 +238,7 @@ class QuizResultsController extends _$QuizResultsController {
     final result = attempt.finish(
       path.levels[level - 1].xp,
       previous: history.lastOrNull,
+      synced: ref.read(syncedScoresProvider)[key],
     );
     state = [
       ...state,

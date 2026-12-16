@@ -2,10 +2,13 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:zhafir/features/downloads/presentation/view_models/downloads_controller.dart';
+import 'package:zhafir/features/family/presentation/view_models/family_access.dart';
+import 'package:zhafir/features/family/presentation/views/verification_view.dart';
 import 'package:zhafir/features/lessons/presentation/view_models/lesson_controller.dart';
 import 'package:zhafir/features/onboarding/presentation/view_models/profiles_controller.dart';
 import 'package:zhafir/features/onboarding/presentation/view_models/profiles_state.dart';
 import 'package:zhafir/features/onboarding/presentation/views/nickname_view.dart';
+import 'package:zhafir/features/onboarding/presentation/widgets/profile_actions.dart';
 import 'package:zhafir/features/parent/presentation/view_models/family_settings_controller.dart';
 import 'package:zhafir/features/parent/presentation/views/change_grade_view.dart';
 import 'package:zhafir/features/parent/presentation/views/confirm_removal_view.dart';
@@ -24,7 +27,7 @@ import 'package:zhafir/shared/models/child_profile.dart';
 
 import 'subject_routes.dart';
 
-// A simulated confirmation belongs to this visit and never goes in the URL.
+// Approval belongs to this visit. No PIN or credential goes in the URL.
 class _ParentAccess {
   const _ParentAccess(this.childId);
   final Object childId;
@@ -32,29 +35,43 @@ class _ParentAccess {
 
 const _signIn = '/parent?returning=true';
 
-enum _Removed { profile, lastProfile, account }
+enum Removed { profile, lastProfile, account }
 
 final parentRoutes = [
   GoRoute(
     path: 'parent-gate',
     redirect: (_, state) => state.extra is ChildProfile ? null : _signIn,
     builder: (context, state) => ParentGateView(
-      onConfirm: () => context.pushReplacement(
-        '/family',
-        extra: _ParentAccess((state.extra as ChildProfile).id),
-      ),
+      onConfirm: () async {
+        final family = ProviderScope.containerOf(
+          context,
+          listen: false,
+        ).read(familyAccessProvider);
+        if (family != null) {
+          final approved = await VerificationView.confirm(
+            context,
+            family,
+            onPin: family.repository.verifyPin,
+          );
+          if (!context.mounted || !approved) return;
+        }
+        context.pushReplacement(
+          '/family',
+          extra: _ParentAccess((state.extra as ChildProfile).id),
+        );
+      },
     ),
   ),
   _parentRoute(
     'family',
     (context, ref, access, profile) => ParentHomeView(
       profile: profile,
-      xp: ref.watch(quizResultsControllerProvider).xpFor(profile.id),
+      xp: ref.watch(levelScoresProvider).xpFor(profile.id),
       onRename: () async {
         final draft = ProfileDraft(profile);
         await NicknameView.edit(context, draft);
         if (context.mounted && draft.name != profile.name) {
-          ref.read(profilesControllerProvider.notifier).save(draft);
+          await saveProfile(context, ref, draft);
         }
       },
       onProgress: () => context.push('/child-progress', extra: access),
@@ -81,67 +98,86 @@ final parentRoutes = [
     'remove-profile',
     (context, ref, access, profile) => ConfirmRemovalView(
       name: profile.name,
-      onConfirm: () {
+      onConfirm: () async {
+        final family = ref.read(familyAccessProvider);
+        if (family != null) {
+          final confirmed = await VerificationView.confirm(
+            context,
+            family,
+            onRemove: (code) =>
+                family.repository.withdraw(profile.id as String, code),
+            removalLabel: 'Hapus profil',
+          );
+          if (!context.mounted || !confirmed) return;
+        }
         ref
             .read(familySettingsControllerProvider.notifier)
             .removeChild(profile.id);
         final empty = ref.read(profilesControllerProvider).profiles.isEmpty;
+        if (empty && family != null) {
+          return family.leave(FamilyExit.lastProfile);
+        }
         context.go(
           '/removed',
-          extra: empty ? _Removed.lastProfile : _Removed.profile,
+          extra: empty ? Removed.lastProfile : Removed.profile,
         );
       },
     ),
   ),
-  _parentRoute(
+  _accountRoute(
     'delete-account',
-    (context, ref, access, profile) => DeleteAccountView(
+    (context, ref, access) => DeleteAccountView(
       onContinue: () => context.push('/confirm-account', extra: access),
     ),
   ),
-  _parentRoute(
+  _accountRoute(
     'confirm-account',
-    (context, ref, access, profile) => ConfirmRemovalView(
+    (context, ref, _) => ConfirmRemovalView(
       name: null,
-      onConfirm: () {
+      onConfirm: () async {
+        final family = ref.read(familyAccessProvider);
+        if (family != null) {
+          final confirmed = await VerificationView.confirm(
+            context,
+            family,
+            onRemove: family.repository.deleteAccount,
+            removalLabel: 'Hapus akun keluarga',
+          );
+          if (!context.mounted || !confirmed) return;
+        }
         ref.read(familySettingsControllerProvider.notifier).deleteAccount();
-        context.go('/removed', extra: _Removed.account);
+        if (family != null) return family.leave(FamilyExit.deleted);
+        context.go('/removed', extra: Removed.account);
       },
     ),
   ),
   GoRoute(
     path: 'removed',
-    redirect: (_, state) => state.extra is _Removed ? null : '/',
+    redirect: (_, state) => state.extra is Removed ? null : '/',
     builder: (context, state) {
-      final hasProfiles = state.extra == _Removed.profile;
+      final hasProfiles = state.extra == Removed.profile;
       return RemovalCompleteView(
         hasProfiles: hasProfiles,
-        account: state.extra == _Removed.account,
+        account: state.extra == Removed.account,
         onDone: () => hasProfiles
             ? context.go('/profiles', extra: true)
             : context.go('/'),
       );
     },
   ),
-  _parentRoute(
+  _accountRoute(
     'sign-out',
-    (context, ref, access, profile) =>
-        ref.watch(downloadsProvider).pending.isNotEmpty
+    (context, ref, _) => ref.watch(downloadsProvider).pending.isNotEmpty
         ? RecoveryView.pending(
             onSecondary: context.pop,
             onPrimary: () =>
                 Navigator.of(context).popUntil(ModalRoute.withName('journey')),
           )
-        : SignOutView(
-            onConfirm: () {
-              ref.read(familySettingsControllerProvider.notifier).signOut();
-              context.go('/');
-            },
-          ),
+        : const SignOutView(),
   ),
   _parentRoute('child-progress', (context, ref, access, profile) {
     return forGrade(ref, profile, (paths) {
-      final history = ref.watch(quizResultsControllerProvider);
+      final scores = ref.watch(levelScoresProvider);
       final last = ref
           .watch(lessonVisitsProvider)
           .where(
@@ -153,11 +189,11 @@ final parentRoutes = [
       return ParentProgressView(
         profile: profile,
         paths: paths,
-        history: history,
+        scores: scores,
         last: last,
         stage: last == null
             ? null
-            : history.forLevel(last.key).isNotEmpty
+            : scores.containsKey(last.key)
             ? 'Selesai'
             : ref.watch(lessonsProvider(last.key)).stage.label,
       );
@@ -167,7 +203,7 @@ final parentRoutes = [
     'change-grade',
     (context, ref, access, profile) => ChangeGradeView(
       profile: profile,
-      onChoose: (grade) {
+      onChoose: (grade) async {
         if (grade != profile.grade) {
           final paths = ref.read(subjectCatalogProvider).value ?? const [];
           final current = paths
@@ -181,15 +217,39 @@ final parentRoutes = [
                     p.topic?.name == current?.topic?.name,
               )
               .firstOrNull;
-          ref
-              .read(profilesControllerProvider.notifier)
-              .save(ProfileDraft(profile)..grade = grade, pathId: next?.id);
+          final saved = await saveProfile(
+            context,
+            ref,
+            ProfileDraft(profile)..grade = grade,
+            pathId: next?.id,
+          );
+          if (!context.mounted || !saved) return;
         }
         context.pop();
       },
     ),
   ),
 ];
+
+// An empty family has no child from which to enter parent settings.
+GoRoute _accountRoute(
+  String path,
+  Widget Function(BuildContext, WidgetRef, Object?) build,
+) => GoRoute(
+  path: path,
+  redirect: (context, state) {
+    if (state.extra is _ParentAccess) return null;
+    final scope = ProviderScope.containerOf(context, listen: false);
+    final profiles = scope.read(profilesControllerProvider);
+    return scope.read(familyAccessProvider) != null &&
+            profiles.signedIn &&
+            profiles.profiles.isEmpty
+        ? null
+        : _signIn;
+  },
+  builder: (_, state) =>
+      Consumer(builder: (context, ref, _) => build(context, ref, state.extra)),
+);
 
 GoRoute _parentRoute(
   String path,
