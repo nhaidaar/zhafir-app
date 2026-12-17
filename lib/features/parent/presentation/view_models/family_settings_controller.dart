@@ -11,8 +11,10 @@ part 'family_settings_controller.g.dart';
 
 @Riverpod(keepAlive: true)
 class FamilySettingsController extends _$FamilySettingsController {
+  static const _defaults = (sound: true, vibration: true, reduceMotion: false);
+
   @override
-  FamilySettingsState build() => (sound: true, reduceMotion: false);
+  FamilySettingsState build() => _defaults;
 
   void restore(FamilySettingsState saved) => state = saved;
 
@@ -25,11 +27,23 @@ class FamilySettingsController extends _$FamilySettingsController {
     ref.read(profilesControllerProvider.notifier).setSignedIn(false);
   }
 
-  void toggleSound() =>
-      state = (sound: !state.sound, reduceMotion: state.reduceMotion);
+  void toggleSound() => state = (
+    sound: !state.sound,
+    vibration: state.vibration,
+    reduceMotion: state.reduceMotion,
+  );
 
-  void toggleMotion() =>
-      state = (sound: state.sound, reduceMotion: !state.reduceMotion);
+  void toggleVibration() => state = (
+    sound: state.sound,
+    vibration: !state.vibration,
+    reduceMotion: state.reduceMotion,
+  );
+
+  void toggleMotion() => state = (
+    sound: state.sound,
+    vibration: state.vibration,
+    reduceMotion: !state.reduceMotion,
+  );
 
   void removeChild(Object id) {
     for (final visit in ref.read(lessonVisitsProvider)) {
@@ -50,6 +64,6 @@ class FamilySettingsController extends _$FamilySettingsController {
     }
     ref.read(downloadsProvider.notifier).clear();
     ref.read(profilesControllerProvider.notifier).setSignedIn(false);
-    state = (sound: true, reduceMotion: false);
+    state = _defaults;
   }
 }

@@ -28,6 +28,22 @@ Map<String, Quiz> get shortMathQuizzes => {
 };
 
 extension RouteTester on WidgetTester {
+  List<String> watchFeedback() {
+    final cues = <String>[];
+    final messenger = binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'SystemSound.play' ||
+          call.method == 'HapticFeedback.vibrate') {
+        cues.add(call.arguments as String);
+      }
+      return null;
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+    return cues;
+  }
+
   Future<void> launch({
     Size size = const Size(390, 844),
     double scale = 1,

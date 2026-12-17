@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -45,6 +44,9 @@ extension on WidgetTester {
 void main() {
   setUpRouteTests();
 
+  const click = 'SystemSoundType.click';
+  const pulse = 'HapticFeedbackType.lightImpact';
+
   testWidgets('only unsynced work blocks family sign-out until sync finishes', (
     tester,
   ) async {
@@ -90,6 +92,7 @@ void main() {
     'an offline quiz answer protects the whole family after switching children',
     (tester) async {
       await tester.journey();
+      final cues = tester.watchFeedback();
       await tester.finishOrangePractice();
       await tester.tapLabel('Mulai kuis');
       await tester.backOne();
@@ -101,12 +104,14 @@ void main() {
         'Level tersimpan',
         'Kebun jeruk',
         'Lanjutkan kuis',
-        '8 jeruk',
-        'Lihat hasil',
-        'Kembali ke level tersimpan',
       ]) {
         await tester.tapLabel(label);
       }
+      expect(cues, isEmpty);
+      await tester.tapLabel('8 jeruk');
+      expect(cues, [click, pulse]);
+      await tester.tapLabel('Lihat hasil');
+      await tester.tapLabel('Kembali ke level tersimpan');
       await tester.backOne();
       expect(find.text('35 XP'), findsOneWidget);
       for (final label in [
@@ -125,7 +130,9 @@ void main() {
       expect(find.text('Simpan kemajuan dulu'), findsOneWidget);
       await tester.tapLabel('Kembali ke pengaturan');
       expect(find.text('Pengaturan keluarga'), findsOneWidget);
+      expect(cues, [click, pulse]);
     },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
   );
 
   testWidgets('family screens have accessible labels, targets and contrast', (
@@ -399,29 +406,44 @@ void main() {
       expect(find.text('Waktu dijeda'), findsOneWidget);
       expect(find.text('Soal 2 dari 2'), findsOneWidget);
       await tester.tapLabel('Lanjutkan kuis');
+      final cues = tester.watchFeedback();
       await tester.tapLabel('Kirim jawaban');
       expect(find.text('+15 XP'), findsOneWidget);
+      expect(cues, [click, pulse]);
     },
   );
 
+  testWidgets('muted quiz completion gives one light pulse after corrections', (
+    tester,
+  ) async {
+    await tester.journey();
+    await tester.familySettings();
+    await tester.tapLabel('Efek suara');
+    await tester.tapLabel('Selesai');
+    await tester.tapLabel('Kembali belajar');
+    await tester.finishOrangePractice();
+    await tester.tapLabel('Mulai kuis');
+    final cues = tester.watchFeedback();
+    await tester.tapLabel('6 jeruk');
+    expect(cues, isEmpty);
+    await tester.tapLabel('Lihat hasil');
+    await tester.tapLabel('Coba lagi');
+    cues.clear();
+    await tester.tapLabel('8 jeruk');
+    expect(cues, [pulse]);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
   testWidgets(
-    'family preferences control quiz sound and motion across visits',
+    'family preferences control quiz sound, vibration and motion across visits',
     (tester) async {
-      var sounds = 0;
-      final messenger = tester.binding.defaultBinaryMessenger;
-      messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
-        if (call.method == 'SystemSound.play') sounds++;
-        return null;
-      });
-      addTearDown(
-        () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
-      );
+      final cues = tester.watchFeedback();
       await tester.journey();
       await tester.familySettings();
       expect(
         tester.widgetList<Switch>(find.byType(Switch)).map((s) => s.value),
-        [true, false],
+        [true, true, false],
       );
+      await tester.tapLabel('Getaran');
       await tester.tapLabel('Efek suara');
       await tester.tapLabel('Kurangi gerakan');
       await tester.tapLabel('Selesai');
@@ -433,11 +455,11 @@ void main() {
         isTrue,
       );
       await tester.completeFirstLevel();
-      expect(sounds, 0);
+      expect(cues, isEmpty);
       await tester.familySettings();
       expect(
         tester.widgetList<Switch>(find.byType(Switch)).map((s) => s.value),
-        [false, true],
+        [false, false, true],
       );
       await tester.tapLabel('Efek suara');
       await tester.tapLabel('Kurangi gerakan');
@@ -459,10 +481,10 @@ void main() {
       ]) {
         await tester.tapLabel(label);
       }
-      expect(sounds, 1);
+      expect(cues, [click]);
       await tester.tapLabel('Kembali ke level tersimpan');
       await tester.tapLabel('Kebun jeruk');
-      expect(sounds, 1);
+      expect(cues, [click]);
     },
     variant: TargetPlatformVariant.only(TargetPlatform.iOS),
   );

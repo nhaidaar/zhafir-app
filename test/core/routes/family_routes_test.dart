@@ -391,6 +391,7 @@ void main() {
       expect(cache.saves.values.single.data['downloads'], isEmpty);
       expect(cache.saves.values.single.data['history'].single['earned'], 40);
       await tester.pumpWidget(const SizedBox());
+      final cues = tester.watchFeedback();
       api.offline = false;
       await launch(tester);
       expect(api.sent, hasLength(2));
@@ -400,6 +401,7 @@ void main() {
       await tester.pumpWidget(const SizedBox());
       await launch(tester);
       expect(api.sent, hasLength(2));
+      expect(cues, isEmpty);
       await tester.pumpWidget(const SizedBox());
     },
   );

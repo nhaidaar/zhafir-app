@@ -50,11 +50,9 @@ class ZhafirApp extends StatelessWidget {
         builder: (context, ref, _) {
           final settings = ref.watch(familySettingsControllerProvider);
           ref.listen(quizResultsControllerProvider, (before, after) {
-            if (settings.sound &&
-                before != null &&
-                after.length > before.length) {
-              SystemSound.play(SystemSoundType.click);
-            }
+            if (before == null || after.length <= before.length) return;
+            if (settings.sound) SystemSound.play(SystemSoundType.click);
+            if (settings.vibration) HapticFeedback.lightImpact();
           });
           return MaterialApp.router(
             title: appFlavor == 'staging' ? 'Zhafir (Staging)' : 'Zhafir',

@@ -74,7 +74,7 @@ class ParentHomeView extends StatelessWidget {
           ),
           FamilyOption(
             title: 'Pengaturan keluarga',
-            description: 'Suara, gerakan, dan akun',
+            description: 'Suara, getaran, gerakan, dan akun',
             icon: 'settings',
             onTap: onSettings,
           ),

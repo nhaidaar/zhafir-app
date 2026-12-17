@@ -148,6 +148,7 @@ class QuizQuestion extends StatelessWidget {
             children: [
               if (!instant)
                 FilledButton(
+                  style: const ButtonStyle(enableFeedback: false),
                   onPressed:
                       question.canSubmit(state.draft) &&
                           state.draft.every(

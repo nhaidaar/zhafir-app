@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -605,6 +606,27 @@ void main() {
     expect(session.container.read(provider), isNull);
   });
 
+  test(
+    'older saves enable vibration without changing sound or motion',
+    () async {
+      final settings = familySettingsControllerProvider;
+      session.container.read(settings.notifier)
+        ..toggleSound()
+        ..toggleMotion();
+      await session.flush();
+      final legacy =
+          jsonDecode(await file.readAsString()) as Map<String, dynamic>;
+      legacy.remove('vibration');
+      await file.writeAsString(jsonEncode(legacy));
+      await restart();
+      expect(session.container.read(settings), (
+        sound: false,
+        vibration: true,
+        reduceMotion: true,
+      ));
+    },
+  );
+
   test('a failed replacement leaves the last good save intact and retry saves the newest changes', () async {
     final c = session.container;
     final settings = c.read(familySettingsControllerProvider.notifier);
@@ -612,6 +634,7 @@ void main() {
     await session.flush();
     final original = await file.readAsString();
     final obstacle = await Directory('${file.path}.tmp').create();
+    settings.toggleVibration();
     settings.toggleMotion();
     await session.flush();
     expect(session.saveFailed.value, isTrue);
@@ -622,6 +645,7 @@ void main() {
     await restart();
     expect(session.container.read(familySettingsControllerProvider), (
       sound: false,
+      vibration: false,
       reduceMotion: true,
     ));
   });
@@ -660,10 +684,12 @@ void main() {
       ..grade = 5;
     session.container.read(profiles.notifier).save(draft);
     session.container.read(settings.notifier).toggleMotion();
+    session.container.read(settings.notifier).toggleVibration();
     await restart();
     expect(session.container.read(profiles).signedIn, isTrue);
     expect(session.container.read(profiles).find(draft.saved!.id)?.grade, 5);
     expect(session.container.read(settings).reduceMotion, isTrue);
+    expect(session.container.read(settings).vibration, isFalse);
     session.container.read(settings.notifier).removeChild(draft.saved!.id);
     session.container.read(settings.notifier).signOut();
     await restart();
@@ -680,6 +706,7 @@ void main() {
     await restart();
     expect(session.container.read(profiles).signedIn, isFalse);
     expect(session.container.read(settings).reduceMotion, isFalse);
+    expect(session.container.read(settings).vibration, isTrue);
   });
 
   test('connected restarts keep answers, local path and XP within the signed-in account, separate from preview', () async {
