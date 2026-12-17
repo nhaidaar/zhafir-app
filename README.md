@@ -78,7 +78,9 @@ On **Perjalananku**, tap the child's name or avatar to switch between existing p
 
 - **Kemajuan belajar** shows lifetime XP, completed levels in the current grade and the last level opened in that grade.
 - **Ubah nama** changes the selected child's nickname. **Ubah kelas** keeps the subject and topic when available. Return to an earlier grade to resume its progress. **Pilih profil lain** opens the family picker with profile management.
-- [**Pengaturan keluarga**](https://www.figma.com/design/Z1qNlKUv5LuWaCrTjK921B/Zhafir?node-id=159-106537) controls the system click on quiz completion and reduced motion across profiles. The app also respects the device's reduced motion setting.
+- [**Pengaturan keluarga**](https://www.figma.com/design/Z1qNlKUv5LuWaCrTjK921B/Zhafir?node-id=159-106537) controls **Efek suara**, **Getaran** and **Kurangi gerakan** independently for all profiles on this device. Vibration defaults to on, including for older saves. The app also respects the device's reduced motion setting.
+
+When a quiz result is recorded, the app requests one system click and one light pulse if enabled and supported. This works offline and on replays that earn 0 XP. Opening the result or syncing later does not repeat the cues.
 
 | Confirmed action | Effect on this device |
 | --- | --- |

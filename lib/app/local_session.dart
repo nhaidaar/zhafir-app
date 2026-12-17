@@ -122,6 +122,7 @@ final _snapshot = Provider<_Json>((ref) {
         },
     ],
     'sound': preferences.sound,
+    'vibration': preferences.vibration,
     'reduceMotion': preferences.reduceMotion,
   };
 });
@@ -468,6 +469,7 @@ class LocalSession {
     container.read(lessonVisitsProvider.notifier).restore(visits);
     container.read(familySettingsControllerProvider.notifier).restore((
       sound: data['sound'] as bool,
+      vibration: data['vibration'] as bool? ?? true,
       reduceMotion: data['reduceMotion'] as bool,
     ));
   }

@@ -38,6 +38,13 @@ class FamilySettingsView extends ConsumerWidget {
               onTap: controller.toggleSound,
             ),
             FamilyOption(
+              icon: 'device',
+              title: 'Getaran',
+              description: 'Getaran ringan saat kuis selesai.',
+              value: settings.vibration,
+              onTap: controller.toggleVibration,
+            ),
+            FamilyOption(
               icon: 'settings',
               title: 'Kurangi gerakan',
               description: 'Tampilkan hasil tanpa animasi.',

@@ -98,6 +98,7 @@ class ActivityInput extends StatelessWidget {
       children: [
         for (final (i, option) in item.choices.indexed)
           ChoiceCard(
+            enableFeedback: false,
             selected: value.contains(option),
             onTap: () => q.type == ActivityType.multipleChoice
                 ? toggle(option)

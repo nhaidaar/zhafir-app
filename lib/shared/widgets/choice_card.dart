@@ -12,6 +12,7 @@ class ChoiceCard extends StatelessWidget {
     required this.child,
     this.selected,
     this.checkOnly = false,
+    this.enableFeedback = true,
     this.radius = 22,
     this.padding = AppLayout.gap,
   });
@@ -19,6 +20,7 @@ class ChoiceCard extends StatelessWidget {
   final Widget child;
   final bool? selected;
   final bool checkOnly;
+  final bool enableFeedback;
   final double radius;
   final double padding;
 
@@ -47,6 +49,7 @@ class ChoiceCard extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: onTap,
+            enableFeedback: enableFeedback,
             child: Stack(
               alignment: Alignment.center,
               children: [
