@@ -95,3 +95,19 @@ A one-time achievement for a child. Earning a badge leaves the child's XP unchan
 
 **Target XP (XP milestone)**
 A total of 50, 100 or 150 XP that unlocks a badge. The child keeps earned badges and total XP when changing grades.
+
+**Koin (coins)**
+
+A child earns the level’s coins once on first confirmed completion, even at zero XP. The same level in another grade or path has its own reward. Replays leave coins unchanged.
+
+**Hari berturut-turut (daily streak)**
+
+Consecutive days with at least one completed quiz, including replays, counted in Jakarta time. After a missed day the next quiz starts a new streak. The child keeps the best streak.
+
+**Aksesori (accessory)**
+
+A cosmetic item a child buys once with coins and can use with any companion. A companion wears one item at a time.
+
+**Buku stiker (sticker book)**
+
+A child’s collection of six free stickers, one for each earned badge.

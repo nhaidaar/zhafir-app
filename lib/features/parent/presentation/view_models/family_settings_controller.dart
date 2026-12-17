@@ -2,6 +2,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:zhafir/features/downloads/presentation/view_models/downloads_controller.dart';
 import 'package:zhafir/features/lessons/presentation/view_models/lesson_controller.dart';
 import 'package:zhafir/features/onboarding/presentation/view_models/profiles_controller.dart';
+import 'package:zhafir/features/progress/presentation/view_models/rewards_controller.dart';
 import 'package:zhafir/features/quiz/presentation/view_models/quiz_controller.dart';
 import 'package:zhafir/features/quiz/presentation/view_models/quiz_sync_controller.dart';
 
@@ -54,6 +55,8 @@ class FamilySettingsController extends _$FamilySettingsController {
     ref.read(lessonVisitsProvider.notifier).removeChild(id);
     ref.read(quizResultsControllerProvider.notifier).removeChild(id);
     ref.read(syncedScoresProvider.notifier).removeChild(id);
+    ref.invalidate(rewardSyncProvider(id));
+    ref.read(rewardsControllerProvider.notifier).removeChild(id);
     ref.read(downloadsProvider.notifier).removeChild(id);
     ref.read(profilesControllerProvider.notifier).removeChild(id);
   }

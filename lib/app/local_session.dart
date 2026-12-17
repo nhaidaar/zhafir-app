@@ -16,6 +16,9 @@ import 'package:zhafir/features/lessons/presentation/view_models/lesson_state.da
 import 'package:zhafir/features/onboarding/presentation/view_models/profiles_controller.dart';
 import 'package:zhafir/features/onboarding/presentation/view_models/profiles_state.dart';
 import 'package:zhafir/features/parent/presentation/view_models/family_settings_controller.dart';
+import 'package:zhafir/features/progress/data/rewards_codec.dart';
+import 'package:zhafir/features/progress/presentation/view_models/rewards_controller.dart';
+import 'package:zhafir/features/progress/presentation/view_models/rewards_state.dart';
 import 'package:zhafir/features/quiz/data/quiz_catalog.dart';
 import 'package:zhafir/features/quiz/data/saved_attempt.dart';
 import 'package:zhafir/features/quiz/domain/quiz_history.dart';
@@ -34,6 +37,7 @@ final _history = Provider(
         ..._key(entry.key),
         'revision': entry.path.revision,
         'pendingId': entry.pendingId,
+        'completedDay': ?entry.completedDay,
         'receiptId': ?entry.receiptId,
         if (entry.localOnly) 'localOnly': true,
         'attempt': saveAttempt(entry.result.attempt),
@@ -64,6 +68,7 @@ final _snapshot = Provider<_Json>((ref) {
   final downloads = ref.watch(downloadsProvider);
   final visits = ref.watch(lessonVisitsProvider);
   final preferences = ref.watch(familySettingsControllerProvider);
+  final rewards = ref.watch(rewardsControllerProvider);
   final current = ref.watch(curriculumControllerProvider);
   // Keep map metadata for older attempts even after the download is removed.
   final maps = <String, StudyPath>{
@@ -119,6 +124,14 @@ final _snapshot = Provider<_Json>((ref) {
           'grade': child.grade,
           'companion': child.companion.name,
           'path': child.pathId,
+          if (rewards[child.id] case final saved?)
+            'rewards': {
+              'balance': saved.rewards.balance,
+              'days': saved.rewards.days.toList(),
+              'prices': saved.rewards.prices,
+              'owned': saved.rewards.owned.toList(),
+              'equipped': ?saved.equipped,
+            },
         },
     ],
     'sound': preferences.sound,
@@ -290,6 +303,20 @@ class LocalSession {
     container
         .read(profilesControllerProvider.notifier)
         .restore(ProfilesState(profiles, signedIn: data['signedIn']));
+    final rewards = <Object, SavedRewards>{};
+    for (final row in data['profiles']) {
+      if (row.containsKey('rewards')) {
+        final saved = row['rewards'];
+        if (saved is! _Json) throw const FormatException('Invalid rewards');
+        final items = readRewards(saved);
+        final String? equipped = saved['equipped'];
+        if (equipped != null && !items.owned.contains(equipped)) {
+          throw const FormatException('Unknown equipped item');
+        }
+        rewards[row['id']] = (rewards: items, equipped: equipped);
+      }
+    }
+    container.read(rewardsControllerProvider.notifier).restore(rewards);
     final maps = <String, StudyPath>{};
     for (final entry in (data['maps'] as _Json? ?? {}).entries) {
       final _Json json = entry.value;
@@ -366,6 +393,10 @@ class LocalSession {
           .lastOrNull
           ?.result;
       final bool localOnly = row['localOnly'] ?? false;
+      final int? day = row['completedDay'];
+      if (day != null && day < 0) {
+        throw const FormatException('Invalid quiz day');
+      }
       final String? receiptId = row['receiptId'];
       if (receiptId != null &&
           (!connected ||
@@ -399,6 +430,7 @@ class LocalSession {
         level: v.number,
         attemptNumber: previous.length + 1,
         localOnly: localOnly,
+        completedDay: day,
         receiptId: receiptId,
         pendingId: connected && !localOnly && v.path.revision > 0
             ? (row.containsKey('pendingId') ? row['pendingId'] : newAttemptId())

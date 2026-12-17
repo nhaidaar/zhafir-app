@@ -49,6 +49,7 @@ void main() {
       original.lesson!.material,
     );
     for (final change in [
+      {'coins': 0},
       {'grade': 2},
       {'revision': 1},
       {'id': 'other'},

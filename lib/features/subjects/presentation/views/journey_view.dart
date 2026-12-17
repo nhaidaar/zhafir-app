@@ -6,6 +6,8 @@ import 'package:zhafir/core/theme/app_colors.dart';
 import 'package:zhafir/core/theme/app_theme.dart';
 import 'package:zhafir/features/downloads/presentation/widgets/download_status.dart';
 import 'package:zhafir/features/lessons/presentation/view_models/lesson_controller.dart';
+import 'package:zhafir/features/progress/presentation/view_models/rewards_controller.dart';
+import 'package:zhafir/features/progress/presentation/widgets/dressed_companion.dart';
 import 'package:zhafir/features/quiz/domain/quiz_history.dart';
 import 'package:zhafir/features/quiz/presentation/view_models/quiz_controller.dart';
 import 'package:zhafir/shared/models/child_profile.dart';
@@ -47,6 +49,7 @@ class JourneyView extends ConsumerWidget {
           );
     final text = Theme.of(context).textTheme;
     final friend = profile.companion;
+    final equipped = ref.watch(rewardsControllerProvider)[profile.id]?.equipped;
     final largeText = MediaQuery.textScalerOf(context).scale(20) > 26;
     final narrow = largeText && MediaQuery.sizeOf(context).width < 480;
     final subject = path.topic?.name ?? path.subject;
@@ -185,11 +188,16 @@ class JourneyView extends ConsumerWidget {
                         height: 147,
                         radius: 0,
                         children: [
-                          Art(
-                            'characters/${friend.name}-wave',
-                            largeText ? 97 : 185,
-                            0,
-                            148,
+                          Positioned(
+                            left: largeText ? 97 : 185,
+                            top: 0,
+                            width: 148,
+                            height: 148,
+                            child: equipped == null
+                                ? IllustrationAsset(
+                                    'characters/${friend.name}-wave',
+                                  )
+                                : DressedCompanion(friend, equipped),
                           ),
                           const Art('objects/sparkle', 310, 16, 18),
                         ],
@@ -287,7 +295,7 @@ class JourneyView extends ConsumerWidget {
             ),
             const SizedBox(height: 12),
             row(
-              IllustrationAsset('characters/${friend.name}-ready'),
+              DressedCompanion(friend, equipped),
               friend.label,
               'Ganti teman belajar',
               onChangeFriend,

@@ -65,6 +65,13 @@ Tap the XP medal on **Perjalananku** to open [**Kemajuanku**](https://www.figma.
 - **Pelajaran** shows completed levels and XP on each map for the child's current grade. Tap a subject or IPAS topic to open that map. Completing a timed quiz with 0 XP still advances the map.
 - **Lencanaku** shows six badges. Children earn them for finishing their first level, earning three stars in one quiz, completing a map and reaching 50, 100 and 150 XP. Each badge unlocks once and adds no extra XP.
 - **Riwayat kuis** combines local attempts with confirmed results from the same child’s account. Each entry shows the score, stars and XP gain. A replay has its own entry even if it adds 0 XP. Tap a local result to review questions, late answers, corrections and explanations. Results from another device show only a summary.
+- **Buku stiker** gives one free sticker for each earned badge, including earlier badges. Locked spaces explain how to earn each sticker.
+- **Hari berturut-turut** counts one day for any completed quiz, including replays and zero-XP finishes. The day changes at midnight WIB. A missed day resets the current count, and the best stays on the profile.
+- **Toko aksesori** lets the child confirm spending 10 coins for a bow, 20 for a hat or 30 for a crown. Preview the item on the companion before buying. Tap **Pakai** to wear one item or **Lepas** to take it off. The chosen outfit appears on **Perjalananku**.
+
+The first confirmed completion of each grade, path and level earns the downloaded coin amount, initially 10. Earlier confirmed levels get 10 each. Replays can improve XP. A purchase uses confirmed coins online and is safe to retry. The child keeps the balance and items across grades and devices. Open **Kemajuanku** online to refresh. The last saved items can be worn offline, and each device remembers what the child wears. The standalone preview simulates the shop in its separate save.
+
+A pending quiz keeps the day it was played, even across offline restarts. Undated history, dates ahead of the Worker’s WIB day and results kept only for review do not earn streak days. Accurate offline dates rely on the device clock.
 
 Opening history fetches account results online. Local attempts without a matching receipt appear first, followed by the most recently received results. A quiz finished offline can arrive later. If the request fails, local reviews remain available. Tap **Coba lagi** to refresh. The standalone preview shows local results only.
 

@@ -58,6 +58,12 @@ List<PathEntry> readSubjects(Map<String, dynamic> data, int grade) =>
       return entries;
     });
 
+int _coins(Map<String, dynamic> data) {
+  final int coins = data.containsKey('coins') ? data['coins'] : 10;
+  _check(coins >= 0);
+  return coins;
+}
+
 StudyPath readPath(
   Map<String, dynamic> data,
   int grade, [
@@ -79,6 +85,7 @@ StudyPath readPath(
       title: _text(row['title']),
       art: _id(row['art']),
       xp: xp,
+      coins: _coins(row),
       lesson: null,
     ));
   }
@@ -123,7 +130,8 @@ LevelPackage readPackage(
         data['id'] == level.id &&
         data['title'] == level.title &&
         data['art'] == level.art &&
-        data['xp'] == level.xp,
+        data['xp'] == level.xp &&
+        _coins(data) == level.coins,
   );
   return (
     path: withLesson(path, number, readDownloadedLesson(data['lesson'])),
@@ -161,6 +169,7 @@ StudyPath withLesson(StudyPath path, int number, Lesson lesson) {
     title: level.title,
     art: level.art,
     xp: level.xp,
+    coins: level.coins,
     lesson: lesson,
   );
   return (
@@ -194,6 +203,7 @@ Map<String, dynamic> savePath(StudyPath path) => {
         'title': l.title,
         'art': l.art,
         'xp': l.xp,
+        'coins': l.coins,
       },
   ],
 };

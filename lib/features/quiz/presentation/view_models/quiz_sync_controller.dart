@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:zhafir/features/downloads/presentation/view_models/downloads_controller.dart';
 import 'package:zhafir/features/family/domain/family_repository.dart';
 import 'package:zhafir/features/family/presentation/view_models/family_access.dart';
+import 'package:zhafir/features/progress/presentation/view_models/rewards_controller.dart';
 import 'package:zhafir/features/quiz/domain/quiz_history.dart';
 import 'package:zhafir/shared/models/study_path.dart';
 
@@ -87,6 +88,10 @@ class QuizSyncController extends Notifier<QuizSyncState> {
             .read(quizResultsControllerProvider.notifier)
             .confirm(entry, receipt);
         await flush();
+        if (!ref.mounted) return;
+        // Refresh independently so a failed balance read never retries a confirmed quiz.
+        ref.invalidate(rewardSyncProvider(entry.key.child));
+        ref.read(rewardSyncProvider(entry.key.child));
       } on FamilyError catch (error) {
         if (!ref.mounted) return;
         if (error == FamilyError.expired) {

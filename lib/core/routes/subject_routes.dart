@@ -20,6 +20,7 @@ import 'package:zhafir/features/progress/domain/achievements.dart';
 import 'package:zhafir/features/progress/presentation/views/badges_view.dart';
 import 'package:zhafir/features/progress/presentation/views/progress_view.dart';
 import 'package:zhafir/features/progress/presentation/views/quiz_history_view.dart';
+import 'package:zhafir/features/progress/presentation/views/shop_view.dart';
 import 'package:zhafir/features/quiz/data/quiz_catalog.dart';
 import 'package:zhafir/features/quiz/domain/quiz.dart';
 import 'package:zhafir/features/quiz/domain/quiz_history.dart';
@@ -207,19 +208,26 @@ final subjectRoutes = [
         return _contentProblem(context, child, issue: issue);
       },
     ),
-  GoRoute(
-    path: 'badges',
-    redirect: (_, s) => s.extra is ChildProfile ? null : '/',
-    builder: (_, s) => Consumer(
-      builder: (context, ref, _) => BadgesView(
-        achievements: Achievements(
-          ref.watch(quizResultsControllerProvider),
-          child: (s.extra as ChildProfile).id,
-          synced: ref.watch(syncedScoresProvider),
-          paths: ref.watch(subjectCatalogProvider).value ?? const [],
+  for (final page in ['badges', 'stickers'])
+    GoRoute(
+      path: page,
+      redirect: (_, s) => s.extra is ChildProfile ? null : '/',
+      builder: (_, s) => Consumer(
+        builder: (context, ref, _) => BadgesView(
+          stickers: page == 'stickers',
+          achievements: Achievements(
+            ref.watch(quizResultsControllerProvider),
+            child: (s.extra as ChildProfile).id,
+            synced: ref.watch(syncedScoresProvider),
+            paths: ref.watch(subjectCatalogProvider).value ?? const [],
+          ),
         ),
       ),
     ),
+  GoRoute(
+    path: 'shop',
+    redirect: (_, s) => s.extra is ChildProfile ? null : '/',
+    builder: (_, s) => ShopView(profile: s.extra as ChildProfile),
   ),
   GoRoute(
     path: 'history',

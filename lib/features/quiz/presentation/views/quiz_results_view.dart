@@ -21,6 +21,7 @@ class QuizResultsView extends StatelessWidget {
     required this.attempt,
     required this.recap,
     required this.badges,
+    required this.coins,
     required this.history,
     this.synced,
     required this.game,
@@ -33,6 +34,7 @@ class QuizResultsView extends StatelessWidget {
   final QuizAttempt attempt;
   final bool recap;
   final int badges;
+  final int? coins;
   final List<QuizResult> history;
   final LevelScore? synced;
   final Adventure game;
@@ -152,6 +154,25 @@ class QuizResultsView extends StatelessWidget {
             ],
           ),
         ),
+        if (!recap)
+          Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            children: [
+              const SizedBox.square(
+                dimension: 24,
+                child: IllustrationAsset('rewards/coin'),
+              ),
+              Text(
+                coins == null
+                    ? 'Cek koin di Kemajuanku.'
+                    : 'Koinmu sekarang $coins',
+                textAlign: TextAlign.center,
+                style: text.labelLarge,
+              ),
+            ],
+          ),
         Text(
           game.path.levels[number - 1].title,
           textAlign: TextAlign.center,

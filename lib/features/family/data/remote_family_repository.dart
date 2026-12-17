@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:zhafir/features/downloads/data/curriculum_codec.dart';
 import 'package:zhafir/features/downloads/domain/curriculum_repository.dart';
+import 'package:zhafir/features/progress/domain/rewards.dart';
 import 'package:zhafir/features/quiz/domain/quiz_history.dart';
 import 'package:zhafir/shared/models/child_profile.dart';
 import 'package:zhafir/shared/models/study_path.dart';
@@ -96,6 +97,10 @@ class RemoteFamilyRepository implements FamilyRepository, CurriculumRepository {
     ]);
     return package;
   }
+
+  @override
+  Future<Rewards> rewards(String child, {Purchase? purchase}) =>
+      _authorized((token) => _api.rewards(token, child, purchase: purchase));
 
   @override
   Future<List<QuizSummary>> history(String child) =>

@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:zhafir/core/theme/app_colors.dart';
@@ -13,10 +14,12 @@ import 'package:zhafir/shared/widgets/heading.dart';
 import 'package:zhafir/shared/widgets/illustration_asset.dart';
 import 'package:zhafir/shared/widgets/learning_scaffold.dart';
 
+import '../../domain/rewards.dart';
+import '../view_models/rewards_controller.dart';
 import '../widgets/progress_item.dart';
 import '../widgets/progress_meter.dart';
 
-class ProgressView extends StatelessWidget {
+class ProgressView extends ConsumerWidget {
   const ProgressView({
     super.key,
     required this.profile,
@@ -29,7 +32,11 @@ class ProgressView extends StatelessWidget {
   final LevelScores scores;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(rewardSyncProvider(profile.id));
+    final rewards = ref.watch(rewardsProvider(profile.id));
+    final today = ref.watch(todayProvider);
+    final run = streak(rewards.days, today);
     final text = Theme.of(context).textTheme;
     final maps = {
       for (final path in paths)
@@ -112,12 +119,50 @@ class ProgressView extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
+        Container(
+          decoration: BoxDecoration(
+            color: AppColors.lavender,
+            borderRadius: BorderRadius.circular(22),
+          ),
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 6,
+            children: [
+              Wrap(
+                spacing: 12,
+                runSpacing: 8,
+                alignment: WrapAlignment.spaceBetween,
+                children: [
+                  Text(
+                    '${run.current} hari berturut-turut',
+                    style: text.titleMedium,
+                  ),
+                  Text('Rekor ${run.best} hari', style: text.labelMedium),
+                ],
+              ),
+              Text(
+                rewards.days.contains(today)
+                    ? 'Kuis hari ini selesai. Sampai besok!'
+                    : run.current > 0
+                    ? 'Selesaikan satu kuis hari ini untuk lanjut.'
+                    : run.best > 0
+                    ? 'Selamat datang kembali! Ayo mulai lagi.'
+                    : 'Selesaikan satu kuis setiap hari, termasuk kuis yang pernah kamu mainkan.',
+              ),
+              Text('${rewards.balance} koin', style: text.labelLarge),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
         ChoiceGrid(
           columns: expanded ? 1 : 2,
           children: [
             for (final (label, asset, route) in const [
               ('Lencanaku', 'objects/medal', '/badges'),
               ('Riwayat kuis', 'objects/quiz', '/history'),
+              ('Buku stiker', 'objects/book', '/stickers'),
+              ('Toko aksesori', 'rewards/coin', '/shop'),
             ])
               ChoiceCard(
                 onTap: () => context.push(route, extra: profile),

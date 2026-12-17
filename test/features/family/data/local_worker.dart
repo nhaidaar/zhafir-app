@@ -56,7 +56,7 @@ void main() {
     );
     final maps = await api.paths(3);
     final map = maps.singleWhere((path) => path.id == 'b-bhs');
-    expect(map.revision, 1);
+    expect(map.levels.first.coins, 10);
     expect(map.levels.first.lesson, isNull);
     final package = await api.download(token, childId, map, 1);
     expect(package.path.levels.first.lesson!.practice, isNotEmpty);
@@ -110,6 +110,7 @@ void main() {
         path: map,
         level: 1,
         attemptNumber: 1,
+        completedDay: id == 'late' ? 20000 : 20001,
         pendingId: id,
         receiptId: null,
         localOnly: false,
@@ -123,6 +124,16 @@ void main() {
 
     await quiz('late', [90000, 91000, 92000], 0);
     expect((await api.family(second.token)).scores, {key: (xp: 0, stars: 1)});
+    final earned = await api.rewards(second.token, childId);
+    expect(earned.balance, 10);
+    expect(earned.days, {20000});
+    final bought = await api.rewards(
+      token,
+      childId,
+      purchase: (item: 'bow', price: 10),
+    );
+    expect(bought.balance, 0);
+    expect(bought.owned, {'bow'});
     final next = await api.download(token, childId, map, 2);
     expect(next.path.levels[1].lesson, isNotNull);
     await quiz('correct', [1000, 1200, 90000], 23, correctLast: false);
@@ -141,6 +152,11 @@ void main() {
     await quiz('improved', [1000, 1200, 1234], 12);
     await quiz('again', [1000, 1200, 1234], 0);
     await api.edit(token, childId, pin, name: 'Dewi', grade: 4);
+    final restored = await api.rewards(second.token, childId);
+    expect(restored.days, {20000, 20001});
+    expect(restored.owned, {'bow'});
+    expect(restored.balance, 0);
+    expect((await api.rewards(second.token, sibling)).owned, isEmpty);
     final history = await api.history(second.token, childId);
     expect(history.map((row) => row.attemptId), [
       'again',
@@ -150,7 +166,10 @@ void main() {
       'late',
     ]);
     expect(history.map((row) => row.earnedXp), [0, 12, 0, 23, 0]);
-    expect(history.every((row) => row.key == key && row.revision == 1), isTrue);
+    expect(
+      history.every((row) => row.key == key && row.revision == map.revision),
+      isTrue,
+    );
     expect(await api.history(second.token, sibling), isEmpty);
     expect((await api.family(second.token)).scores, {key: (xp: 35, stars: 3)});
     await expectLater(

@@ -268,6 +268,7 @@ class QuizResultsController extends _$QuizResultsController {
             );
       updated[i] = (
         key: item.key,
+        completedDay: item.completedDay,
         path: item.path,
         level: item.level,
         attemptNumber: item.attemptNumber,
@@ -299,6 +300,7 @@ class QuizResultsController extends _$QuizResultsController {
       best = max(best, result.bestXp);
       updated[i] = (
         key: item.key,
+        completedDay: item.completedDay,
         path: item.path,
         level: item.level,
         attemptNumber: item.attemptNumber,
@@ -332,6 +334,7 @@ class QuizResultsController extends _$QuizResultsController {
         path: path,
         level: level,
         attemptNumber: history.length + 1,
+        completedDay: quizDay(DateTime.now()),
         localOnly: false,
         pendingId: path.revision > 0 ? newAttemptId() : null,
         receiptId: null,

@@ -21,6 +21,7 @@ Future<List<StudyPath>> loadSubjectCatalog(AssetBundle bundle) async {
               title: item['title'] as String,
               art: item['art'] as String,
               xp: item['xp'] as int,
+              coins: 10,
               lesson: parseLesson(item['lesson'] as Map<String, dynamic>),
             ),
         ],

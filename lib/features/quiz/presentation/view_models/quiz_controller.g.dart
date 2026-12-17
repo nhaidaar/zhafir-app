@@ -139,7 +139,7 @@ final class QuizResultsControllerProvider
 }
 
 String _$quizResultsControllerHash() =>
-    r'f147204f4dd53b3bc33403b352884317971cb886';
+    r'0dbc727e695d9126a3a521a4812242e5232b3d96';
 
 abstract class _$QuizResultsController extends $Notifier<QuizHistory> {
   QuizHistory build();
