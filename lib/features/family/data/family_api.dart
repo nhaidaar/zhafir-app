@@ -4,6 +4,8 @@ import 'package:zhafir/features/downloads/data/curriculum_codec.dart';
 import 'package:zhafir/features/downloads/domain/curriculum_repository.dart';
 import 'package:zhafir/features/quiz/domain/quiz.dart';
 import 'package:zhafir/features/quiz/domain/quiz_attempt.dart';
+import 'package:zhafir/features/progress/data/rewards_codec.dart';
+import 'package:zhafir/features/progress/domain/rewards.dart';
 import 'package:zhafir/features/quiz/domain/quiz_history.dart';
 import 'package:zhafir/shared/models/child_profile.dart';
 import 'package:zhafir/shared/models/study_path.dart';
@@ -87,6 +89,7 @@ class FamilyApi {
           {'code': 'AttemptIdReused'} => FamilyError.conflict,
           _ => FamilyError.invalidData,
         },
+        409 when path.endsWith('/purchases') => FamilyError.conflict,
         404 => FamilyError.missing,
         429 => FamilyError.limited,
         400 ||
@@ -178,6 +181,7 @@ class FamilyApi {
           'levelId': entry.key.level,
           'revision': entry.path.revision,
           'expectedGrade': entry.key.grade,
+          'completedDay': ?entry.completedDay,
           'answers': [
             for (final answer in _submissionAnswers(attempt))
               {
@@ -327,6 +331,31 @@ class FamilyApi {
       }
     }
     return scores;
+  }
+
+  Future<Rewards> rewards(
+    String token,
+    String child, {
+    Purchase? purchase,
+  }) async {
+    if (!_id.hasMatch(child)) throw FamilyError.invalidData;
+    final action = purchase == null ? 'rewards' : 'purchases';
+    final data = await _request(
+      '/family/children/$child/$action',
+      token: token,
+      body: purchase == null
+          ? null
+          : {'item': purchase.item, 'price': purchase.price},
+    );
+    try {
+      final result = readRewards(data);
+      if (purchase != null && !result.owned.contains(purchase.item)) {
+        throw FamilyError.invalidData;
+      }
+      return result;
+    } on FormatException {
+      throw FamilyError.invalidData;
+    }
   }
 
   Future<List<QuizSummary>> history(String token, String child) async {

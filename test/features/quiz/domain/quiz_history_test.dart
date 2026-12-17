@@ -13,7 +13,16 @@ void main() {
     subject: 'Matematika',
     art: 'sempoa',
     topic: null,
-    levels: [(id: 'one', title: 'Jeruk', art: 'jeruk', xp: 35, lesson: null)],
+    levels: [
+      (
+        id: 'one',
+        title: 'Jeruk',
+        art: 'jeruk',
+        xp: 35,
+        coins: 10,
+        lesson: null,
+      ),
+    ],
   );
   const quiz = Quiz(
     count: 1,
@@ -38,6 +47,7 @@ void main() {
     path: path,
     level: 1,
     attemptNumber: 1,
+    completedDay: null,
     pendingId: pending,
     receiptId: receipt,
     localOnly: localOnly,

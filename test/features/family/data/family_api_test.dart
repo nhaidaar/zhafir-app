@@ -112,6 +112,7 @@ void main() {
         path: path,
         level: 1,
         attemptNumber: 1,
+        completedDay: null,
         pendingId: 'retry',
         receiptId: null,
         localOnly: false,

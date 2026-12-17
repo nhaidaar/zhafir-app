@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:zhafir/core/theme/app_colors.dart';
 import 'package:zhafir/core/theme/app_layout.dart';
 import 'package:zhafir/features/progress/domain/achievements.dart';
+import 'package:zhafir/features/progress/presentation/view_models/rewards_controller.dart';
 import 'package:zhafir/shared/models/study_path.dart';
 import 'package:zhafir/shared/widgets/app_badge.dart';
 import 'package:zhafir/shared/widgets/heading.dart';
@@ -254,7 +255,21 @@ class QuizView extends ConsumerWidget {
       );
     } else if (state.phase == QuizPhase.review) {
       final recap = state.attempt == reviewOnEntry;
+      final confirmed =
+          state.attempt.passed &&
+          !recap &&
+          records.any(
+            (entry) =>
+                entry.result.attempt == state.attempt &&
+                entry.pendingId == null &&
+                !entry.localOnly,
+          );
+      final showBalance =
+          confirmed && ref.watch(rewardSyncProvider(game.child.id)).hasValue;
       screen = QuizResultsView(
+        coins: showBalance
+            ? ref.watch(rewardsProvider(game.child.id)).balance
+            : null,
         attempt: state.attempt,
         recap: recap,
         badges: recap

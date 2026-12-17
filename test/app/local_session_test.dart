@@ -20,6 +20,8 @@ import 'package:zhafir/features/onboarding/presentation/view_models/profiles_con
 import 'package:zhafir/features/onboarding/presentation/view_models/profiles_state.dart';
 import 'package:zhafir/features/parent/presentation/view_models/family_settings_controller.dart';
 import 'package:zhafir/features/progress/domain/achievements.dart';
+import 'package:zhafir/features/progress/domain/rewards.dart';
+import 'package:zhafir/features/progress/presentation/view_models/rewards_controller.dart';
 import 'package:zhafir/features/quiz/data/quiz_catalog.dart';
 import 'package:zhafir/features/quiz/data/saved_attempt.dart';
 import 'package:zhafir/features/quiz/domain/quiz.dart';
@@ -71,6 +73,35 @@ void main() {
     child: session.container.read(profilesControllerProvider).profiles.first,
     path: paths.firstWhere((path) => path.id == 'b-mtk'),
   );
+  test('preview purchases and equipped items persist only for their owner until deletion', () async {
+    final adventure = game();
+    final child = adventure.child.id;
+    final path = adventure.path;
+    final quiz = (await loadQuizCatalog(rootBundle))['b-mtk-2']!;
+    final one = Quiz(count: 1, questions: quiz.questions, shuffle: false);
+    final attempt = QuizAttempt.start(one)
+        .submit(['3'], usedHint: false, onTime: true);
+    session.container
+        .read(quizResultsControllerProvider.notifier)
+        .record(levelKey(adventure, 2), attempt, path, 2);
+    final shop = session.container.read(rewardsControllerProvider.notifier);
+    await shop.buy(child, (item: 'bow', price: 10));
+    shop.equip(child, 'bow');
+    await restart();
+    expect(
+      session.container.read(rewardsControllerProvider)[child]?.equipped,
+      'bow',
+    );
+    expect(session.container.read(rewardsProvider(child)).balance, 0);
+    expect(session.container.read(rewardsProvider(child)).days, hasLength(1));
+    session.container
+        .read(familySettingsControllerProvider.notifier)
+        .deleteAccount();
+    expect(session.container.read(rewardsControllerProvider), isEmpty);
+    await restart();
+    expect(session.container.read(rewardsControllerProvider), isEmpty);
+  });
+
   test('local-only answers survive Drift without rewards and replay can earn full XP', () async {
     final child = ChildProfile(
       'Ayu',
@@ -121,6 +152,9 @@ void main() {
     final history = scope.read(quizResultsControllerProvider);
     expect(history.single.pendingId, isNull);
     expect(history.single.localOnly, isTrue);
+    final rewards = childRewards(const Rewards(), history, preview: false);
+    expect(rewards.days, isEmpty);
+    expect(rewards.balance, 0);
     expect(history.single.result.attempt.answers.single.input, ['3']);
     expect(scope.read(levelScoresProvider), isEmpty);
     expect(
@@ -216,6 +250,7 @@ void main() {
     final old = (await db.read('owner'))!;
     for (final row in old.data['history']) {
       row.remove('pendingId');
+      row.remove('completedDay');
       for (final answer in row['attempt']['answers']) {
         answer.remove('elapsedMs');
       }
@@ -234,6 +269,7 @@ void main() {
       90000,
     ]);
     expect(history.last.pendingId, isNull);
+    expect(history.first.completedDay, isNull);
     final ids = history.take(2).map((entry) => entry.pendingId).toSet();
     expect(ids, hasLength(2));
     expect(ids, isNot(contains(null)));
@@ -669,7 +705,13 @@ void main() {
   });
 
   test('unknown or damaged saves are never silently reset', () async {
-    for (final content in ['{', '{"version":42}']) {
+    session.container
+        .read(familySettingsControllerProvider.notifier)
+        .toggleMotion();
+    await session.flush();
+    final damaged = jsonDecode(await file.readAsString());
+    damaged['profiles'].first['rewards'] = 'broken';
+    for (final content in ['{', '{"version":42}', jsonEncode(damaged)]) {
       await file.writeAsString(content);
       await expectLater(LocalSession.open(file, paths), throwsFormatException);
       expect(await file.readAsString(), content);

@@ -27,7 +27,12 @@ String newAttemptId() {
   ).join();
 }
 
+int quizDay(DateTime time) =>
+    time.toUtc().add(const Duration(hours: 7)).millisecondsSinceEpoch ~/
+    Duration.millisecondsPerDay;
+
 typedef CompletedQuiz = ({
+  int? completedDay,
   String? pendingId,
   String? receiptId,
   bool localOnly,

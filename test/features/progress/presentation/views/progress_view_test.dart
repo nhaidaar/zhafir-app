@@ -116,6 +116,66 @@ void main() {
     },
   );
 
+  testWidgets(
+    'the sticker book follows existing badges, including restored and zero-XP levels',
+    (tester) async {
+      final key = levelKey((child: child, path: paths.first), 1);
+      scope.read(syncedScoresProvider.notifier).restore({
+        key: (xp: 0, stars: 1),
+      });
+      final router = await open(tester, size: const Size(320, 568), scale: 2);
+      await tester.pick('Buku stiker');
+      expect(find.text('1 dari 6 stiker'), findsOneWidget);
+      expect(find.text('Stiker Beru'), findsOneWidget);
+      expect(find.text('Raih 3 bintang dalam satu kuis.'), findsOneWidget);
+      for (final path in paths) {
+        complete(path, 1);
+        complete(path, 2);
+      }
+      await tester.pumpAndSettle();
+      expect(find.text('6 dari 6 stiker'), findsOneWidget);
+      expect(find.textContaining(RegExp('^Stiker ')), findsNWidgets(6));
+      router.push('/stickers', extra: ChildProfile('Ayu', Avatar.bird, 1));
+      await tester.pumpAndSettle();
+      expect(find.text('0 dari 6 stiker'), findsOneWidget);
+    },
+  );
+
+  testWidgets('daily progress counts a zero XP quiz and a replay once', (
+    tester,
+  ) async {
+    complete(paths.first, 1, late: true);
+    complete(paths.first, 1, late: true);
+    await open(tester);
+    expect(find.text('1 hari berturut-turut'), findsOneWidget);
+    expect(find.text('Rekor 1 hari'), findsOneWidget);
+    expect(find.text('10 koin'), findsOneWidget);
+  });
+
+  testWidgets(
+    'preview confirms a purchase once and lets the child wear or remove it',
+    (tester) async {
+      complete(paths.first, 1, late: true);
+      complete(paths.first, 1);
+      await open(tester, size: const Size(320, 568), scale: 2);
+      await tester.pick('Toko aksesori');
+      await tester.pick('Beli pita');
+      await tester.pick('Batal');
+      expect(find.text('10 koin'), findsOneWidget);
+      await tester.pick('Beli pita');
+      await tester.pick('Gunakan 10 koin');
+      expect(find.text('0 koin'), findsOneWidget);
+      await tester.pick('Pakai pita');
+      expect(find.text('Lepas pita'), findsOneWidget);
+      tester.view.physicalSize = const Size(1024, 768);
+      await tester.pumpAndSettle();
+      await tester.pick('Lepas pita');
+      expect(find.text('Pakai pita'), findsOneWidget);
+      expect(find.text('Beli pita'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('large type keeps map names and the back destination intact', (
     tester,
   ) async {
@@ -237,6 +297,12 @@ void main() {
       }
 
       await check();
+      for (final label in ['Buku stiker', 'Toko aksesori']) {
+        await tester.pick(label);
+        await check();
+        router.pop();
+        await tester.pumpAndSettle();
+      }
       await tester.pick('Lencanaku');
       await check();
       router.pop();

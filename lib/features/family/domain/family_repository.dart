@@ -1,3 +1,4 @@
+import 'package:zhafir/features/progress/domain/rewards.dart';
 import 'package:zhafir/features/quiz/domain/quiz_history.dart';
 import 'package:zhafir/shared/models/child_profile.dart';
 import 'package:zhafir/shared/models/study_path.dart';
@@ -27,6 +28,7 @@ typedef Family = ({
 });
 
 abstract interface class FamilyRepository {
+  Future<Rewards> rewards(String child, {Purchase? purchase});
   Future<List<QuizSummary>> history(String child);
   Future<QuizReceipt> submitQuiz(CompletedQuiz entry);
   Future<void> requestCode(String email);

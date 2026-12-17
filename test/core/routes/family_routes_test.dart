@@ -10,6 +10,7 @@ import 'package:zhafir/features/downloads/domain/curriculum_repository.dart';
 import 'package:zhafir/features/family/data/family_database.dart';
 import 'package:zhafir/features/family/data/remote_family_repository.dart';
 import 'package:zhafir/features/family/domain/family_repository.dart';
+import 'package:zhafir/features/progress/domain/rewards.dart';
 import 'package:zhafir/features/quiz/domain/quiz_history.dart';
 import 'package:zhafir/shared/models/child_profile.dart';
 import 'package:zhafir/shared/models/study_path.dart';
@@ -45,6 +46,14 @@ class _Family extends Fake implements RemoteFamilyRepository {
   final requests = <String>[];
   final sent = <CompletedQuiz>[];
   final summaries = <QuizSummary>[];
+  @override
+  Future<Rewards> rewards(String child, {Purchase? purchase}) async {
+    if (offline) throw FamilyError.offline;
+    return purchase == null
+        ? const Rewards(balance: 10)
+        : Rewards(owned: {purchase.item});
+  }
+
   @override
   Future<List<QuizSummary>> history(String child) async {
     if (offline) throw FamilyError.offline;
@@ -398,6 +407,10 @@ void main() {
       expect(api.sent.last.pendingId, first.pendingId);
       expect(api.sent.last.result.attempt.answers.single.input, ['8 jeruk']);
       expect(cache.saves.values.single.data['history'].single['earned'], 0);
+      expect(
+        cache.saves.values.single.data['profiles'].first['rewards']?['balance'],
+        10,
+      );
       await tester.pumpWidget(const SizedBox());
       await launch(tester);
       expect(api.sent, hasLength(2));
@@ -422,6 +435,54 @@ void main() {
     await tester.finishOrangePractice();
     expect(api.sent, isEmpty);
   }
+
+  testWidgets(
+    'confirmed accessories survive an offline restart and can be removed without spending',
+    (tester) async {
+      api.existing();
+      api.custom = true;
+      await launch(tester);
+      for (final label in [
+        'Tari',
+        'Aku siap!',
+        'Simpan teman',
+        'Selesai',
+        'Hitung bersama',
+      ]) {
+        await tester.tapLabel(label);
+      }
+      await tester.tap(find.byTooltip('Lihat kemajuan'));
+      await tester.pumpAndSettle();
+      for (final action in [
+        'Toko aksesori',
+        'Beli pita',
+        'Gunakan 10 koin',
+        'Pakai pita',
+      ]) {
+        await tester.tapLabel(action);
+      }
+      expect(find.text('Lepas pita'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      api.offline = true;
+      await launch(tester);
+      for (final label in [
+        'Tari',
+        'Aku siap!',
+        'Simpan teman',
+        'Selesai',
+        'Perjalananku',
+      ]) {
+        await tester.tapLabel(label);
+      }
+      await tester.tap(find.byTooltip('Lihat kemajuan'));
+      await tester.pumpAndSettle();
+      await tester.tapLabel('Toko aksesori');
+      expect(find.text('0 koin'), findsOneWidget);
+      await tester.tapLabel('Lepas pita');
+      expect(find.text('Pakai pita'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
 
   testWidgets(
     'a second device shows each score without adding XP or opening answers',
@@ -559,6 +620,7 @@ void main() {
       for (final entry in api.sent) {
         expect(entry.pendingId, first.pendingId);
         expect(entry.key, first.key);
+        expect(entry.completedDay, first.completedDay);
         expect(entry.path.revision, 5);
         expect(entry.result.attempt.answers.single.input, ['8 jeruk']);
       }
@@ -623,11 +685,15 @@ void main() {
     expect(api.sent, isEmpty);
     cache.failWrite = false;
     await tester.tapLabel('Coba lagi');
+    final savedDay =
+        cache.saves.values.single.data['history'].single['completedDay'];
+    expect(savedDay, isA<int>());
     final id = cache.saves.values.single.data['history'].single['pendingId'];
     expect(id, isNotEmpty);
     await tester.pump(const Duration(seconds: 31));
     await tester.pumpAndSettle();
     expect(api.sent.single.pendingId, id);
+    expect(api.sent.single.completedDay, savedDay);
     await tester.pumpWidget(const SizedBox());
   });
 

@@ -246,6 +246,7 @@ void main() {
       expect(find.text('Kebun jeruk'), findsOneWidget);
       expect(find.text('Level 2 terbuka!'), findsOneWidget);
       expect(find.text('+35 XP'), findsOneWidget);
+      expect(find.text('Koinmu sekarang 10'), findsOneWidget);
       expect(find.text('1 lencana baru!'), findsOneWidget);
       expect(find.bySemanticsLabel('1 dari 3 bintang'), findsOneWidget);
       await tester.pick('Main lagi');
@@ -255,6 +256,7 @@ void main() {
       expect(find.text('+0 XP'), findsOneWidget);
       expect(find.bySemanticsLabel('3 dari 3 bintang'), findsOneWidget);
       expect(find.text('Rekor baru!'), findsOneWidget);
+      expect(find.text('Koinmu sekarang 10'), findsOneWidget);
       expect(find.text('Level 2 terbuka!'), findsNothing);
       expect(find.text('1 lencana baru!'), findsOneWidget);
       await tester.pick('Main lagi');
