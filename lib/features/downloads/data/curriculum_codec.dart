@@ -1,4 +1,7 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/services.dart';
+import 'package:zhafir/shared/models/lesson_png.dart';
 import 'package:zhafir/features/family/domain/family_repository.dart';
 import 'package:zhafir/features/quiz/data/quiz_catalog.dart';
 import 'package:zhafir/features/subjects/data/subject_catalog.dart';
@@ -139,13 +142,43 @@ LevelPackage readPackage(
   );
 });
 
+Future<void> requireLessonArtwork(AssetManifest manifest, Lesson lesson) async {
+  for (final key in lesson.artwork.toSet()) {
+    if (!key.startsWith(lessonPngPrefix)) {
+      requireArtwork(manifest, [key]);
+      continue;
+    }
+    try {
+      final codec = await ui.instantiateImageCodec(lessonPngBytes(key));
+      try {
+        _check(codec.frameCount == 1);
+        (await codec.getNextFrame()).image.dispose();
+      } finally {
+        codec.dispose();
+      }
+    } on Exception {
+      throw FamilyError.invalidData;
+    }
+  }
+}
+
 Lesson readDownloadedLesson(Map<String, dynamic> data) {
   final lesson = parseLesson(data);
+  var uploads = 0;
+  for (final key in lesson.artwork) {
+    if (!key.startsWith(lessonPngPrefix)) {
+      _check(RegExp(r'^(subjects|objects|levels)/[a-z0-9-]+$').hasMatch(key));
+      continue;
+    }
+    _check(++uploads <= 4);
+    try {
+      lessonPngBytes(key);
+    } on FormatException {
+      throw FamilyError.invalidData;
+    }
+  }
   _check(
     lesson.artwork.isNotEmpty &&
-        lesson.artwork.every(
-          (a) => RegExp(r'^(subjects|objects|levels)/[a-z0-9-]+$').hasMatch(a),
-        ) &&
         lesson.material.trim().isNotEmpty &&
         lesson.example.trim().isNotEmpty &&
         lesson.pattern.every((count) => count > 0) &&

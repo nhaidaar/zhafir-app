@@ -18,6 +18,29 @@ void main() {
     );
   });
 
+  test('only bounded, decodable lesson PNGs can replace bundled art', () async {
+    final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
+    final original = (await loadSubjectCatalog(rootBundle)).first.levels.first;
+    final data = saveLesson(original.lesson!);
+    const png =
+        'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+    final lesson = readDownloadedLesson({
+      ...data,
+      'artwork': [png, 'subjects/sempoa'],
+    });
+    await requireLessonArtwork(manifest, lesson);
+    for (final images in [
+      ['https://example.invalid/image.png'],
+      ['data:image/png;base64,YWJj'],
+      List.filled(5, png),
+    ]) {
+      expect(
+        () => readDownloadedLesson({...data, 'artwork': images}),
+        throwsA(FamilyError.invalidData),
+      );
+    }
+  });
+
   test('download rejects a stale revision, missing lesson, invalid practice and unknown schema', () async {
     final original = (await loadSubjectCatalog(rootBundle)).first.levels.first;
     final row = {
