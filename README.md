@@ -123,7 +123,7 @@ The [question banks](assets/data/quizzes.json) cover all 33 distinct [level IDs]
 ## Download levels and play offline
 
 1. After sign-in or restart, select a child. Opening the subject picker fetches maps for that grade. If the request fails, the app uses the last saved maps for the account and grade.
-2. Choose a level and tap **Mulai belajar**. The Worker checks the child's access. Flutter validates the map revision, lesson, practice, quiz and bundled artwork keys before opening the level. The package includes answers for offline feedback. Drift stores it separately for each child, grade, path and level.
+2. Choose a level and tap **Mulai belajar**. The Worker checks the child's access. Flutter validates the map revision, lesson, practice, quiz, bundled artwork keys and embedded lesson PNGs before opening the level. The authenticated download includes the exact PNGs for the selected revision. They stay in the saved lesson for offline play, including after an editor replaces the originals. The package includes answers for offline feedback. Drift stores it separately for each child, grade, path and level.
 3. Disconnect and restart. Choose the same child and open **Level tersimpan** to resume or replay. Saved work keeps its original material and questions when a new curriculum is published.
 4. Use **Kelola unduhan** to remove a package. Progress, attempts and XP stay on the device. Downloading unfinished work again requests the original revision. Fresh downloads use the current map revision.
 

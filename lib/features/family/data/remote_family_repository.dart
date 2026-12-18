@@ -91,8 +91,11 @@ class RemoteFamilyRepository implements FamilyRepository, CurriculumRepository {
     final package = await _authorized(
       (token) => _api.download(token, child, path, number),
     );
+    await requireLessonArtwork(
+      await _manifest,
+      package.path.levels[number - 1].lesson!,
+    );
     requireArtwork(await _manifest, [
-      ...package.path.levels[number - 1].lesson!.artwork,
       for (final question in package.quiz.questions) ...question.images.values,
     ]);
     return package;

@@ -398,7 +398,12 @@ void main() {
       ],
     }, 3);
     final old = remote(1);
-    final lesson = game().path.levels.first.lesson!;
+    const png =
+        'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+    final lesson = readDownloadedLesson({
+      ...saveLesson(game().path.levels.first.lesson!),
+      'artwork': [png],
+    });
     final quiz = (await loadQuizCatalog(rootBundle))['b-mtk-1']!;
     final db = FamilyDatabase(File('${dir.path}/cache.sqlite'));
     addTearDown(db.close);
@@ -450,6 +455,7 @@ void main() {
     final saved = downloads.find((child: child, path: current), 1)!;
     expect(saved.path.revision, 1);
     expect(saved.path.levels.single.lesson!.material, lesson.material);
+    expect(saved.path.levels.single.lesson!.artwork, [png]);
     expect(saved.quiz!.questions.first.prompt, quiz.questions.first.prompt);
     expect(c.read(lessonProvider(g, 1)).step, 1);
     c.read(downloadsProvider.notifier).remove(saved);

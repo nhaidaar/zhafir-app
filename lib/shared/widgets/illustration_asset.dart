@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:rive/rive.dart' as rive;
+import 'package:zhafir/shared/models/lesson_png.dart';
 
 class IllustrationAsset extends StatelessWidget {
   const IllustrationAsset(this.asset, {super.key, this.label});
@@ -13,6 +14,14 @@ class IllustrationAsset extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (asset.startsWith(lessonPngPrefix)) {
+      return Image.memory(
+        lessonPngBytes(asset),
+        fit: BoxFit.contain,
+        semanticLabel: label,
+        excludeFromSemantics: label == null,
+      );
+    }
     final stillAsset = asset.endsWith('-idle')
         ? asset.replaceFirst('-idle', '-ready')
         : asset;
